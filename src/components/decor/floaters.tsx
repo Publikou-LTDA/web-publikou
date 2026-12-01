@@ -88,7 +88,7 @@ export function Floaters({ items, className }: { items: Floater[]; className?: s
       {items.map((item, i) => {
         const loop = LOOP[item.motion ?? "bob"]
         return (
-          <motion.div key={i} className={cn("absolute", item.y && "will-change-transform", item.className)} style={item.y ? { y: item.y } : undefined}>
+          <motion.div key={i} className={cn("absolute", item.className)} style={item.y ? { y: item.y } : undefined}>
             <div
               className="floater size-full"
               style={{

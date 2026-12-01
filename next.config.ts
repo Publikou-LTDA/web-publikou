@@ -1,7 +1,10 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
-  /* config options here */
-};
+  experimental: {
+    // `radix-ui` is a barrel of every primitive; import only the ones in use.
+    optimizePackageImports: ["radix-ui"],
+  },
+}
 
-export default nextConfig;
+export default nextConfig

@@ -4,7 +4,9 @@ import Link from "next/link"
 import { useRef } from "react"
 import { motion, useScroll, useTransform } from "motion/react"
 import { ArrowUpIcon } from "lucide-react"
+import { cn } from "cn"
 import { Logo } from "@/components/brand/logo"
+import { buttonVariants } from "@/components/ui/button"
 import { Floaters } from "@/components/decor/floaters"
 import { NAV_LINKS } from "./content"
 
@@ -58,14 +60,14 @@ export function SiteFooter() {
       </div>
       <div className="relative mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-6 text-sm text-muted-foreground">
         <span>© {new Date().getFullYear()} Publikou</span>
-        <a href="#topo" className="press inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 hover:bg-muted hover:text-foreground">
-          Voltar ao topo <ArrowUpIcon className="size-3.5" />
+        <a href="#topo" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "font-normal text-muted-foreground hover:text-foreground")}>
+          Voltar ao topo <ArrowUpIcon className="size-3.5 group-hover/button:-translate-y-0.5" />
         </a>
       </div>
       <motion.p
         aria-hidden
         style={{ y: wordY, opacity: wordOpacity, color: "var(--primary-line)", fontSize: "clamp(84px, 21vw, 300px)" }}
-        className="pointer-events-none text-center will-change-[transform,opacity] font-heading leading-[0.78] font-bold tracking-tighter select-none"
+        className="pointer-events-none text-center font-heading leading-[0.78] font-bold tracking-tighter select-none"
       >
         publikou
       </motion.p>

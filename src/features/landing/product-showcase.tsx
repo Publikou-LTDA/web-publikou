@@ -73,24 +73,24 @@ export function ProductShowcase() {
 
   return (
     <section className="relative mx-auto max-w-6xl px-4 pb-24" style={{ perspective: 1400 }} aria-label="Prévia do sistema">
-      <motion.div ref={ref} style={{ rotateX, scale, transformOrigin: "center top" }} className="relative rounded-[30px] border border-border bg-background p-2 shadow-lg will-change-transform">
+      <motion.div ref={ref} style={{ rotateX, scale, transformOrigin: "center top" }} className="relative rounded-[30px] border border-border bg-background p-2 shadow-lg">
         <AppPreview />
       </motion.div>
-      <motion.div style={{ y: chipA }} className="absolute top-[18%] -left-2 hidden will-change-transform items-center gap-3 rounded-3xl border border-border bg-background p-3 pr-5 shadow-lg md:flex lg:-left-10">
+      <motion.div style={{ y: chipA }} className="absolute top-[18%] -left-2 hidden items-center gap-3 rounded-3xl border border-border bg-background p-3 pr-5 shadow-lg md:flex lg:-left-10">
         <CompatRing percent={94} size={52} />
         <div>
           <p className="text-sm font-semibold">Muito compatível</p>
           <p className="text-xs text-muted-foreground">Exclusiva para ME/EPP</p>
         </div>
       </motion.div>
-      <motion.div style={{ y: chipB }} className="absolute top-[6%] -right-2 hidden will-change-transform items-center gap-3 rounded-3xl border border-border bg-background p-3 pr-5 shadow-lg md:flex lg:-right-8">
+      <motion.div style={{ y: chipB }} className="absolute top-[6%] -right-2 hidden items-center gap-3 rounded-3xl border border-border bg-background p-3 pr-5 shadow-lg md:flex lg:-right-8">
         <Logo symbol height={30} />
         <div>
           <p className="text-sm font-semibold">3 novas compras para você</p>
           <p className="text-xs text-muted-foreground">hoje às 06:12</p>
         </div>
       </motion.div>
-      <motion.div style={{ y: chipC }} className="absolute right-[8%] bottom-[10%] hidden will-change-transform rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-lg md:block">
+      <motion.div style={{ y: chipC }} className="absolute right-[8%] bottom-[10%] hidden rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-lg md:block">
         R$ 48.320 · encerra em 2 dias
       </motion.div>
     </section>

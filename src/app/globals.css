@@ -216,7 +216,7 @@
 }
 
 @utility press {
-  transition: transform 160ms var(--ease-out-expo), background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  transition: transform 160ms var(--ease-out-expo), background-color 200ms ease, color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
   &:active:not(:disabled) {
     transform: scale(0.97);
   }
@@ -245,7 +245,6 @@
 @utility floater {
   animation-iteration-count: infinite;
   animation-fill-mode: both;
-  will-change: transform;
   [data-paused] & {
     animation-play-state: paused;
   }

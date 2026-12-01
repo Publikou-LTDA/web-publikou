@@ -2,6 +2,7 @@ import Link from "next/link"
 import { CheckIcon, MinusIcon } from "lucide-react"
 import { cn } from "cn"
 import { Rings } from "@/components/decor/rings"
+import { buttonVariants } from "@/components/ui/button"
 import { formatPrice } from "@/lib/format"
 import type { Plan } from "@/types/api"
 
@@ -86,10 +87,7 @@ export function PlanCard({ plan, highlighted = false, current = false, ctaHref =
         ) : (
           <Link
             href={ctaHref}
-            className={cn(
-              "press grid h-11 w-full place-items-center rounded-full text-sm font-semibold",
-              highlighted ? "bg-white text-primary-ink" : "bg-primary-soft text-primary-ink hover:bg-primary-line"
-            )}
+            className={cn(buttonVariants({ variant: highlighted ? "white" : "secondary", size: "lg" }), "w-full")}
           >
             {cta}
           </Link>
