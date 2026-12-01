@@ -28,12 +28,14 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0073c1",
+  themeColor: "#18181b",
+  colorScheme: "dark",
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR" className={`${inter.variable} ${outfit.variable} ${jetbrains.variable}`}>
+    // The site uses the dark (black) theme by default.
+    <html lang="pt-BR" className={`dark ${inter.variable} ${outfit.variable} ${jetbrains.variable}`}>
       <body className="min-h-dvh bg-background text-foreground antialiased">{children}</body>
     </html>
   )

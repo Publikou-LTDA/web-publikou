@@ -137,6 +137,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* black and neutral grays */
   --background: #18181b;
   --foreground: #ededef;
