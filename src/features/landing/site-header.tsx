@@ -15,9 +15,9 @@ export function SiteHeader() {
 
   return (
     <>
-      <motion.div style={{ scaleX }} className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-primary" aria-hidden />
+      <motion.div style={{ scaleX }} className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-primary will-change-transform" aria-hidden />
       <header className="fixed inset-x-0 top-3 z-40 px-3">
-        <div className="mx-auto grid h-14 max-w-6xl grid-cols-[1fr_auto_1fr] items-center rounded-full border border-border bg-background/80 pr-2 pl-5 shadow-xs backdrop-blur-md">
+        <div className="mx-auto grid h-14 max-w-6xl grid-cols-[1fr_auto_1fr] items-center rounded-full border border-border bg-background/95 pr-2 pl-5 shadow-xs">
           <Link href="/" className="justify-self-start" aria-label="Publikou, página inicial">
             <Logo height={22} />
           </Link>

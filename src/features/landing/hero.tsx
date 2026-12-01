@@ -26,11 +26,11 @@ export function Hero() {
 
   return (
     <section ref={ref} className="relative overflow-hidden pt-36 pb-10 sm:pt-44">
-      <motion.div style={{ y: ringsY }} className="absolute -top-24 -left-40 size-[620px] opacity-80">
+      <motion.div style={{ y: ringsY }} className="absolute -top-24 -left-40 size-[620px] opacity-80 will-change-transform">
         <Rings className="inset-0 size-full" width={1.5} />
       </motion.div>
-      <motion.div style={{ y: blobY }} className="absolute top-24 -right-28 size-[340px] rounded-full bg-primary-soft" aria-hidden />
-      <motion.div style={{ y: dotY }} className="absolute top-28 right-[18%] size-20 rounded-full bg-sky-soft ring-1 ring-sky-line" aria-hidden />
+      <motion.div style={{ y: blobY }} className="absolute top-24 -right-28 size-[340px] rounded-full bg-primary-soft will-change-transform" aria-hidden />
+      <motion.div style={{ y: dotY }} className="absolute top-28 right-[18%] size-20 rounded-full bg-sky-soft ring-1 ring-sky-line will-change-transform" aria-hidden />
       <Floaters
         className="hidden sm:block"
         items={[
@@ -43,7 +43,7 @@ export function Hero() {
           { shape: "square", className: "right-[6%] top-[30%] size-7", tone: "mid", motion: "spin", duration: 12 },
         ]}
       />
-      <motion.div style={{ y: textY, opacity: textOpacity }} className="relative mx-auto max-w-4xl px-4 text-center">
+      <motion.div style={{ y: textY, opacity: textOpacity }} className="relative mx-auto max-w-4xl px-4 text-center will-change-[transform,opacity]">
         <motion.span {...rise(0)} className="inline-flex items-center gap-2 rounded-full bg-primary-soft px-4 py-1.5 text-[13px] font-medium text-primary-ink">
           <SparklesIcon className="size-3.5" />
           Busca automática todo dia no plano Pro

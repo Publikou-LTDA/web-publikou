@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react"
+import { AnimatePresence, motion, useInView, useMotionValueEvent, useScroll } from "motion/react"
 import { Building2Icon, CheckCircle2Icon, PackageIcon, SearchIcon, TargetIcon } from "lucide-react"
 import { cn } from "cn"
 import { Floaters } from "@/components/decor/floaters"
@@ -71,6 +71,8 @@ export function HowItWorks() {
   const ref = useRef<HTMLElement>(null)
   const [step, setStep] = useState(0)
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] })
+  // The illustrations animate SVG on the main thread, so they only exist while the section is on screen.
+  const inView = useInView(ref, { margin: "200px" })
   useMotionValueEvent(scrollYProgress, "change", (v) => setStep(Math.max(0, Math.min(2, Math.floor(v * 3)))))
   const Icon = ICONS[step]
   const Illustration = ILLUSTRATIONS[step]
@@ -128,7 +130,7 @@ export function HowItWorks() {
                   className="space-y-5"
                 >
                   <div className="-mx-2 flex justify-center rounded-[22px] bg-primary-soft py-3">
-                    <Illustration className="h-24 w-40 sm:h-36 sm:w-56" />
+                    {inView ? <Illustration className="h-24 w-40 sm:h-36 sm:w-56" /> : <span className="block h-24 w-40 sm:h-36 sm:w-56" />}
                   </div>
                   <StepVisual step={step} />
                 </motion.div>

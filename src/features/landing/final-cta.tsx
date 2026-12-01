@@ -29,10 +29,10 @@ export function FinalCta() {
   return (
     <section ref={ref} className="px-4 py-20">
       <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 overflow-hidden rounded-[40px] bg-primary px-7 py-14 text-primary-foreground sm:px-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:py-20">
-        <motion.div style={{ y: ringsA }} className="absolute -top-48 -left-48 size-[560px]">
+        <motion.div style={{ y: ringsA }} className="absolute -top-48 -left-48 size-[560px] will-change-transform">
           <Rings className="inset-0 size-full" color="rgba(255,255,255,.14)" width={1.5} />
         </motion.div>
-        <motion.div style={{ y: ringsB }} className="absolute -right-40 -bottom-56 size-[520px]">
+        <motion.div style={{ y: ringsB }} className="absolute -right-40 -bottom-56 size-[520px] will-change-transform">
           <Rings className="inset-0 size-full" color="rgba(255,255,255,.12)" />
         </motion.div>
         <Floaters
@@ -75,7 +75,7 @@ export function FinalCta() {
             <motion.div
               key={o.id}
               style={{ rotate, x, y }}
-              className="absolute top-6 left-1/2 -ml-[125px] w-[250px] rounded-[26px] bg-white p-4 text-[#0b1220] shadow-lg sm:-ml-[135px] sm:w-[270px]"
+              className="absolute top-6 left-1/2 -ml-[125px] will-change-transform w-[250px] rounded-[26px] bg-white p-4 text-[#0b1220] shadow-lg sm:-ml-[135px] sm:w-[270px]"
             >
               <div className="flex items-center gap-3">
                 <CompatRing percent={o.percent} size={50} />

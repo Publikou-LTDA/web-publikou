@@ -65,7 +65,7 @@ export function SiteFooter() {
       <motion.p
         aria-hidden
         style={{ y: wordY, opacity: wordOpacity, color: "var(--primary-line)", fontSize: "clamp(84px, 21vw, 300px)" }}
-        className="pointer-events-none text-center font-heading leading-[0.78] font-bold tracking-tighter select-none"
+        className="pointer-events-none text-center will-change-[transform,opacity] font-heading leading-[0.78] font-bold tracking-tighter select-none"
       >
         publikou
       </motion.p>

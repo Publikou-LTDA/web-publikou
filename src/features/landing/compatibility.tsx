@@ -1,22 +1,32 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { motion, useMotionValueEvent, useScroll } from "motion/react"
+import { motion, useMotionValueEvent, useScroll, useTransform } from "motion/react"
 import { CheckIcon } from "lucide-react"
 import { cn } from "cn"
 import { Floaters } from "@/components/decor/floaters"
 import { Rings } from "@/components/decor/rings"
 import { Reveal } from "@/components/motion/reveal"
-import { CompatRing } from "@/components/opportunity/compat-ring"
+import { LiveCompatRing } from "@/components/opportunity/compat-ring"
 import { compatibilityLabel } from "@/lib/format"
 import { COMPAT_REASONS } from "./content"
 
-/** The ring fills as the section scrolls in, and each reason checks in at its threshold. */
+const START = 10
+
+/**
+ * The ring fills as the section scrolls in, and each reason checks in at its threshold.
+ * The ring reads the scroll directly; React only re-renders when a reason or the label changes.
+ */
 export function Compatibility() {
   const ref = useRef<HTMLElement>(null)
-  const [percent, setPercent] = useState(10)
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center"] })
-  useMotionValueEvent(scrollYProgress, "change", (v) => setPercent(Math.round(10 + v * 84)))
+  const percent = useTransform(scrollYProgress, (v) => Math.round(START + v * 84))
+  const [reached, setReached] = useState(0)
+  const [label, setLabel] = useState(compatibilityLabel(START))
+  useMotionValueEvent(percent, "change", (v) => {
+    setReached(COMPAT_REASONS.filter((r) => v >= r.at).length)
+    setLabel(compatibilityLabel(v))
+  })
 
   return (
     <section id="compatibilidade" ref={ref} className="scroll-mt-20 bg-subtle">
@@ -28,8 +38,8 @@ export function Compatibility() {
             Item do catálogo vale mais que categoria; categoria vale mais que termo livre. Benefício para pequenas empresas e a sua região somam pontos.
           </p>
           <ul className="mt-8 space-y-4">
-            {COMPAT_REASONS.map((r) => {
-              const on = percent >= r.at
+            {COMPAT_REASONS.map((r, i) => {
+              const on = i < reached
               return (
                 <li key={r.label} className="flex items-center gap-3 text-lg">
                   <motion.span
@@ -55,9 +65,9 @@ export function Compatibility() {
             ]}
           />
           <div className="relative grid size-[280px] place-items-center rounded-full bg-background shadow-lg ring-1 ring-border">
-            <CompatRing percent={percent} size={220} stroke={18} animate={false} />
+            <LiveCompatRing value={percent} label={label} size={220} stroke={18} />
           </div>
-          <p className="relative mt-6 font-heading text-2xl font-semibold">{compatibilityLabel(percent)}</p>
+          <p className="relative mt-6 font-heading text-2xl font-semibold">{label}</p>
         </div>
       </div>
     </section>

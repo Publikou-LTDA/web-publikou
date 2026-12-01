@@ -1,6 +1,7 @@
 "use client"
 
-import { motion, type MotionValue } from "motion/react"
+import { useRef } from "react"
+import { motion, useInView, type MotionValue } from "motion/react"
 import { cn } from "cn"
 
 export type ShapeKind = "square" | "squareFill" | "circle" | "circleFill" | "half" | "plus" | "dots" | "zigzag"
@@ -30,12 +31,13 @@ const TONE: Record<ShapeTone, string> = {
   whiteFill: "rgba(255,255,255,.12)",
 }
 
-const LOOP: Record<ShapeMotion, { animate: Record<string, number[]>; ease: "linear" | "easeInOut"; type: "loop" | "mirror" }> = {
-  spin: { animate: { rotate: [0, 360] }, ease: "linear", type: "loop" },
-  bob: { animate: { y: [-10, 10] }, ease: "easeInOut", type: "mirror" },
-  sway: { animate: { rotate: [-14, 14], y: [-6, 6] }, ease: "easeInOut", type: "mirror" },
-  pulse: { animate: { scale: [0.85, 1.08] }, ease: "easeInOut", type: "mirror" },
-  drift: { animate: { x: [-12, 12], rotate: [0, 30] }, ease: "easeInOut", type: "mirror" },
+/** Keyframes live in globals.css; spin loops forward, the rest go back and forth. */
+const LOOP: Record<ShapeMotion, { name: string; timing: string; direction: "normal" | "alternate" }> = {
+  spin: { name: "floater-spin", timing: "linear", direction: "normal" },
+  bob: { name: "floater-bob", timing: "ease-in-out", direction: "alternate" },
+  sway: { name: "floater-sway", timing: "ease-in-out", direction: "alternate" },
+  pulse: { name: "floater-pulse", timing: "ease-in-out", direction: "alternate" },
+  drift: { name: "floater-drift", timing: "ease-in-out", direction: "alternate" },
 }
 
 function Shape({ shape, color }: { shape: ShapeKind; color: string }) {
@@ -73,27 +75,32 @@ function Shape({ shape, color }: { shape: ShapeKind; color: string }) {
   }
 }
 
-/** Decorative, animated geometry. Purely visual: hidden from assistive tech and pointer events. */
+/**
+ * Decorative, animated geometry. Purely visual: hidden from assistive tech and pointer events.
+ * The loops are CSS animations (compositor only, no JavaScript per frame) and pause while the group is off screen.
+ */
 export function Floaters({ items, className }: { items: Floater[]; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const inView = useInView(ref, { margin: "120px" })
+
   return (
-    <div aria-hidden className={cn("pointer-events-none absolute inset-0", className)}>
+    <div ref={ref} aria-hidden data-paused={inView ? undefined : ""} className={cn("pointer-events-none absolute inset-0", className)}>
       {items.map((item, i) => {
         const loop = LOOP[item.motion ?? "bob"]
         return (
-          <motion.div key={i} className={cn("absolute", item.className)} style={item.y ? { y: item.y } : undefined}>
-            <motion.div
-              className="size-full"
-              animate={loop.animate}
-              transition={{
-                duration: item.duration ?? 7 + (i % 4),
-                repeat: Infinity,
-                repeatType: loop.type,
-                ease: loop.ease,
-                delay: (i % 5) * 0.4,
+          <motion.div key={i} className={cn("absolute", item.y && "will-change-transform", item.className)} style={item.y ? { y: item.y } : undefined}>
+            <div
+              className="floater size-full"
+              style={{
+                animationName: loop.name,
+                animationDuration: `${item.duration ?? 7 + (i % 4)}s`,
+                animationTimingFunction: loop.timing,
+                animationDirection: loop.direction,
+                animationDelay: `${(i % 5) * -0.9}s`,
               }}
             >
               <Shape shape={item.shape} color={TONE[item.tone ?? "line"]} />
-            </motion.div>
+            </div>
           </motion.div>
         )
       })}
