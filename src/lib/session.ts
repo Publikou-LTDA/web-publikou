@@ -31,7 +31,8 @@ export async function saveSession(tokens: TokenRes) {
   const jar = await cookies()
   jar.set(SESSION_COOKIE.access, tokens.token, { ...base, httpOnly: true, expires: new Date(tokens.expires_at) })
   jar.set(SESSION_COOKIE.refresh, tokens.refresh_token, { ...base, httpOnly: true, maxAge: SESSION_MAX_AGE })
-  jar.set(SESSION_COOKIE.name, encodeURIComponent(firstName(tokens.full_name)), { ...base, httpOnly: false, maxAge: SESSION_MAX_AGE })
+  // Next encodes cookie values itself; the page decodes once.
+  jar.set(SESSION_COOKIE.name, firstName(tokens.full_name), { ...base, httpOnly: false, maxAge: SESSION_MAX_AGE })
 }
 
 export async function clearSession() {
