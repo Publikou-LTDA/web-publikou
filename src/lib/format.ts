@@ -43,3 +43,37 @@ export const BENEFIT_LABEL: Partial<Record<BenefitType, string>> = {
   reserved_quota_for_me_epp: "Cota ME/EPP",
   subcontracting_me_epp: "Subcontratação ME/EPP",
 }
+
+const LOWER_WORDS = new Set(["a", "as", "o", "os", "e", "de", "da", "das", "do", "dos", "em", "na", "nas", "no", "nos", "para", "por", "com", "ou"])
+
+/** Government catalog names come in capitals: "PAPEL A4 SULFITE" → "Papel A4 sulfite" (words with digits stay as they are). */
+export function catalogName(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .map((word, i) => {
+      if (/\d/.test(word)) return word
+      const lower = word.toLocaleLowerCase("pt-BR")
+      return i === 0 ? lower.charAt(0).toLocaleUpperCase("pt-BR") + lower.slice(1) : lower
+    })
+    .join(" ")
+}
+
+/** "Campinas", "SÃO PAULO" → "São Paulo". */
+export function properName(name: string): string {
+  return name
+    .toLocaleLowerCase("pt-BR")
+    .split(/\s+/)
+    .map((word, i) => (i > 0 && LOWER_WORDS.has(word) ? word : word.charAt(0).toLocaleUpperCase("pt-BR") + word.slice(1)))
+    .join(" ")
+}
+
+export const COMPANY_SIZE_LABEL = { mei: "MEI", me: "ME", epp: "EPP" } as const
+
+/** 00.000.000/0000-00 (also with letters). */
+export function formatTaxId(taxId: string): string {
+  const v = taxId.toUpperCase().replace(/[^0-9A-Z]/g, "")
+  return v.length === 14 ? `${v.slice(0, 2)}.${v.slice(2, 5)}.${v.slice(5, 8)}/${v.slice(8, 12)}-${v.slice(12)}` : taxId
+}
+
+export const STATES = ["AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO"] as const
