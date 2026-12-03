@@ -69,3 +69,92 @@ export interface ApiErrorBody {
   status: number
   success: false
 }
+
+/** Paginated list (`page_size` 1–50). */
+export interface Paginated<T> {
+  page: number
+  page_size: number
+  total: number
+  data: T[]
+}
+
+export type CompanySize = "mei" | "me" | "epp"
+export type ItemType = "material" | "service"
+
+/** POST/GET /internal/supplier. The city comes only as `id_city` (no name in the API yet). */
+export interface Supplier {
+  id_supplier: string
+  id_user: string
+  id_city: string
+  tax_id: string
+  legal_name: string
+  trade_name: string | null
+  company_size: CompanySize
+  created_at: ISODate
+  updated_at: ISODate | null
+  removed_at: ISODate | null
+}
+
+/** GET /internal/catalog/group?type= */
+export interface CatalogGroup {
+  id_catalog_group: string
+  type: ItemType
+  code: number
+  name: string
+}
+
+/** GET /internal/catalog/group/:id/class */
+export interface CatalogClass {
+  id_catalog_class: string
+  id_catalog_group: string
+  type: ItemType
+  code: number
+  name: string
+}
+
+/** GET /internal/catalog/item — with the class and group names for breadcrumbs. */
+export interface CatalogItemRow {
+  id_catalog_item: string
+  type: ItemType
+  code: number
+  name: string
+  id_catalog_class: string
+  class_name: string
+  id_catalog_group: string
+  group_name: string
+}
+
+/** GET /internal/city?q=&state= */
+export interface City {
+  id_city: string
+  city_code: string
+  name: string
+  state_code: string
+}
+
+export interface LocationPreference {
+  state_code: string
+  /** `null` means the whole state. */
+  id_city: string | null
+}
+
+/** Body of POST/PUT /internal/supplier/:id/preferences. Null or empty means "no filter". */
+export interface PreferencesReq {
+  catalog_class_ids: string[]
+  catalog_item_ids: string[]
+  keywords: string[]
+  /** Empty means the state of the company. */
+  locations: LocationPreference[]
+  value_min: number | null
+  value_max: number | null
+  min_days_to_close: number | null
+  material: boolean | null
+  service: boolean | null
+  company_size_exclusivity: CompanySize[]
+  modality: Modality[]
+  dispute_mode: string[]
+  judgment_criterion: string[]
+  price_registration_system: boolean | null
+  has_normal_preference_margin: boolean | null
+  has_additional_preference_margin: boolean | null
+}
