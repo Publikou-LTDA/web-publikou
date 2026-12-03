@@ -2,7 +2,9 @@
 
 import { redirect } from "next/navigation"
 import { ApiError } from "@/lib/api"
+import { backend } from "@/lib/backend"
 import { clearSession, getAccessToken, saveSession } from "@/lib/session"
+import type { Paginated, Supplier } from "@/types/api"
 import * as api from "./api"
 import { checkEmail, checkName, checkNewPassword, checkPhone, phoneDigits, safeNext } from "./validation"
 
@@ -26,12 +28,21 @@ export async function loginAction(_prev: ActionResult | null, form: FormData): P
   const fields: FieldErrors = { email: checkEmail(email), password: password ? undefined : "Digite a sua senha." }
   if (fields.email || fields.password) return { ok: false, code: "validation", fields }
 
+  let tokens
   try {
-    await saveSession(await api.login(email, password))
+    tokens = await api.login(email, password)
+    await saveSession(tokens)
   } catch (error) {
     return failure(error)
   }
-  redirect(safeNext(form.get("next")))
+
+  // Without a company yet, the next step is registering one (GET /internal/supplier, as the backend docs suggest).
+  const next = safeNext(form.get("next"))
+  if (next === "/") {
+    const suppliers = await backend<Paginated<Supplier>>("/internal/supplier?page=1&page_size=1", { token: tokens.token }).catch(() => null)
+    if (suppliers && suppliers.total === 0) redirect("/empresas/nova")
+  }
+  redirect(next)
 }
 
 /** POST /public/user. The backend e-mails the confirmation link; login only works after it. */
