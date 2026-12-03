@@ -20,6 +20,12 @@ npm run dev
 
 Abra http://localhost:3000.
 
+O `npm run dev` roda o React em modo de desenvolvimento, que é bem mais lento: as animações podem parecer travadas. Para ver a fluidez real do site, use o build de produção:
+
+```bash
+npm run preview
+```
+
 ## Fluxo de branches
 
 - `main`: produção.
