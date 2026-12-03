@@ -45,3 +45,27 @@ export type BenefitType =
   | "reserved_quota_for_me_epp"
   | "no_benefit"
   | "not_applicable"
+
+/** POST /public/auth/login and /public/auth/refresh. */
+export interface TokenRes {
+  /** JWT access token, 15 min. */
+  token: string
+  /** Opaque, single-use refresh token. */
+  refresh_token: string
+  expires_at: ISODate
+  id_user: string
+  full_name: string
+}
+
+/** Endpoints that only acknowledge the request. */
+export interface SuccessRes {
+  success: boolean
+}
+
+/** Error body of publikou-backend-service. `code` is like `error.invalid_credentials` (429 is `too_many_requests`). */
+export interface ApiErrorBody {
+  message: string
+  code?: string
+  status: number
+  success: false
+}
