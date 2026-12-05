@@ -1,4 +1,4 @@
-import type { BenefitType, Modality } from "@/types/api"
+import type { BenefitType, DisputeMode, JudgmentCriterion, Modality } from "@/types/api"
 
 const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 })
 
@@ -87,3 +87,24 @@ export function formatTaxId(taxId: string): string {
 }
 
 export const STATES = ["AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO"] as const
+
+export const DISPUTE_MODE_LABEL: Record<DisputeMode, string> = {
+  open: "Aberto",
+  closed: "Fechado",
+  open_closed: "Aberto-fechado",
+  closed_open: "Fechado-aberto",
+  procurement_exemption_with_dispute: "Dispensa com disputa",
+  not_applicable: "Não se aplica",
+}
+
+export const JUDGMENT_CRITERION_LABEL: Record<JudgmentCriterion, string> = {
+  lowest_price: "Menor preço",
+  highest_discount: "Maior desconto",
+  best_technique_or_artistic_content: "Melhor técnica ou conteúdo artístico",
+  technique_and_price: "Técnica e preço",
+  highest_bid: "Maior lance",
+  highest_economic_return: "Maior retorno econômico",
+  not_applicable: "Não se aplica",
+  best_technique: "Melhor técnica",
+  artistic_content: "Conteúdo artístico",
+}

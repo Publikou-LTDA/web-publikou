@@ -152,8 +152,8 @@ export interface PreferencesReq {
   service: boolean | null
   company_size_exclusivity: CompanySize[]
   modality: Modality[]
-  dispute_mode: string[]
-  judgment_criterion: string[]
+  dispute_mode: DisputeMode[]
+  judgment_criterion: JudgmentCriterion[]
   price_registration_system: boolean | null
   has_normal_preference_margin: boolean | null
   has_additional_preference_margin: boolean | null
