@@ -13,7 +13,7 @@ import { internalGet, internalGetAll } from "@/lib/internal"
 import { catalogName } from "@/lib/format"
 import type { CatalogClass, CatalogGroup, CatalogItemRow, ItemType, Paginated } from "@/types/api"
 import { LIMITS, pickedCount, type PreferencesForm } from "./form"
-import { useDebounced, useRemote } from "./use-remote"
+import { useDebounced, useRemote } from "@/hooks/use-remote"
 
 type Props = { form: PreferencesForm; update: (patch: Partial<PreferencesForm>) => void }
 type PickClass = { id: string; name: string; type: ItemType; group?: string }

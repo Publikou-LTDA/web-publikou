@@ -3,6 +3,19 @@
 import { useCallback, useEffect, useState } from "react"
 
 const cache = new Map<string, Promise<unknown>>()
+const listeners = new Set<(key: string) => void>()
+
+/** Drop cached answers whose key starts with `prefix` and reload the ones on screen. */
+export function invalidate(prefix: string) {
+  for (const key of [...cache.keys()]) if (key.startsWith(prefix)) cache.delete(key)
+  for (const listener of listeners) listener(prefix)
+}
+
+/** Replace a cached answer (e.g. after a mutation) and update every component showing it. */
+export function setCached<T>(key: string, value: T) {
+  cache.set(key, Promise.resolve(value))
+  for (const listener of listeners) listener(key)
+}
 
 type Remote<T> = { data: T | undefined; error: unknown; loading: boolean; retry: () => void }
 
@@ -24,7 +37,7 @@ export function useRemote<T>(key: string | null, fetcher: (signal: AbortSignal) 
       pending.catch(() => cache.delete(key))
     }
     pending.then(
-      (data) => alive && setState({ key, data }),
+      (data) => alive && setState({ key, data, error: undefined }),
       (error) => alive && setState({ key, error })
     )
     return () => {
@@ -34,7 +47,21 @@ export function useRemote<T>(key: string | null, fetcher: (signal: AbortSignal) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, attempt])
 
-  const retry = useCallback(() => setAttempt((a) => a + 1), [])
+  useEffect(() => {
+    if (!key) return
+    const onChange = (changed: string) => {
+      if (key.startsWith(changed)) setAttempt((a) => a + 1)
+    }
+    listeners.add(onChange)
+    return () => {
+      listeners.delete(onChange)
+    }
+  }, [key])
+
+  const retry = useCallback(() => {
+    if (key) cache.delete(key)
+    setAttempt((a) => a + 1)
+  }, [key])
   const current = state.key === key
   return { data: current ? state.data : undefined, error: current ? state.error : undefined, loading: !!key && (!current || (state.data === undefined && !state.error)), retry }
 }
