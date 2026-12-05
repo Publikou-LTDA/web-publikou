@@ -2,26 +2,23 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { CheckIcon, ChevronRightIcon, ListChecksIcon, SearchIcon, XIcon } from "lucide-react"
-import { cn } from "cn"
+import { CheckIcon, ListChecksIcon, SearchIcon, XIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Segmented } from "@/components/ui/segmented"
-import { Switch } from "@/components/ui/switch"
 import { useToast } from "@/components/ui/toaster"
-import { Empty, LoadError, PageHead, Skeleton } from "@/components/app/page"
+import { Bar, Card, CardHead, Empty, Kbd, KV, LoadError, PageHead, Skeleton } from "@/components/app/page"
 import { EASE_OUT } from "@/components/motion/reveal"
+import { CompatRing } from "@/components/opportunity/compat-ring"
 import { useDebounced, useRemote } from "@/hooks/use-remote"
 import { catalogName } from "@/lib/format"
 import { internalGet } from "@/lib/internal"
 import { apiMessage } from "@/lib/messages"
-import type { CatalogItemRow, ClassificationMethod, ClassificationSample, ItemType, Paginated } from "@/types/api"
+import type { CatalogItemRow, ClassificationSample, ItemType, Paginated } from "@/types/api"
 import { reviewAction } from "./actions"
-import { METHOD_LABEL } from "./classification"
+import { METHOD_LABEL, PROBABLE, useClassificationStats } from "./classification"
 
-type TypeFilter = "all" | ItemType
-const METHODS: ("all" | ClassificationMethod)[] = ["all", "code", "name", "short_name", "similar", "keyword", "external"]
 
 /** Pick the expected class by searching the catalog (each item carries its class). */
 function ExpectedClass({ value, onChange, type }: { value: { id: string; name: string } | null; onChange: (v: { id: string; name: string } | null) => void; type: ItemType }) {
@@ -63,20 +60,16 @@ function ExpectedClass({ value, onChange, type }: { value: { id: string; name: s
   )
 }
 
-/** /admin/conferencia — GET .../classification/sample, POST .../classification/review, one item at a time. */
+/** /admin/conferencia — GET .../classification/sample (not reviewed yet), POST .../classification/review, one item at a time. */
 export function Review() {
   const toast = useToast()
-  const [type, setType] = useState<TypeFilter>("all")
-  const [method, setMethod] = useState<"all" | ClassificationMethod>("all")
-  const [unreviewed, setUnreviewed] = useState(true)
+  const [type, setType] = useState<ItemType>("material")
   const [round, setRound] = useState(0)
-  const sample = useRemote(`review:sample:${type}:${method}:${unreviewed}:${round}`, (signal) =>
-    internalGet<{ items: ClassificationSample[] }>("/classification/sample", { type: type === "all" ? undefined : type, method: method === "all" ? undefined : method, unreviewed: unreviewed ? "true" : undefined, limit: 20 }, { signal })
-  )
+  const sample = useRemote(`review:sample:${type}:${round}`, (signal) => internalGet<{ items: ClassificationSample[] }>("/classification/sample", { type, unreviewed: "true", limit: 50 }, { signal }))
+  const stats = useClassificationStats()
   const [index, setIndex] = useState(0)
   const [wrong, setWrong] = useState(false)
   const [expected, setExpected] = useState<{ id: string; name: string } | null>(null)
-  const [note, setNote] = useState("")
   const [saving, setSaving] = useState(false)
   const [done, setDone] = useState({ correct: 0, wrong: 0 })
 
@@ -87,181 +80,191 @@ export function Review() {
 
   const items = sample.data?.items ?? []
   const item = items[index]
-
-  const next = useCallback(() => {
-    setIndex((i) => i + 1)
-    setWrong(false)
-    setExpected(null)
-    setNote("")
-  }, [])
+  const total = done.correct + done.wrong
 
   const submit = useCallback(
     async (correct: boolean) => {
       if (!item || saving) return
       setSaving(true)
-      const res = await reviewAction({ id_procurement_item: item.id_procurement_item, correct, id_catalog_class_expected: correct ? null : (expected?.id ?? null), note: correct ? null : note.trim() || null })
+      const res = await reviewAction({ id_procurement_item: item.id_procurement_item, correct, id_catalog_class_expected: correct ? null : (expected?.id ?? null) })
       setSaving(false)
       if (!res.ok) return toast({ tone: "error", title: "Não foi possível salvar", description: apiMessage(res.code) })
       setDone((d) => (correct ? { ...d, correct: d.correct + 1 } : { ...d, wrong: d.wrong + 1 }))
-      next()
+      toast({ title: correct ? "Marcado como certo" : "Marcado como errado", description: !correct && expected ? `Classe esperada: ${catalogName(expected.name)}` : undefined })
+      setIndex((i) => i + 1)
+      setWrong(false)
+      setExpected(null)
     },
-    [item, saving, expected, note, toast, next]
+    [item, saving, expected, toast]
   )
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.metaKey || e.ctrlKey) return
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement || e.metaKey || e.ctrlKey) return
       const k = e.key.toLowerCase()
-      if (k === "c") void submit(true)
+      if (k === "c" && !wrong) void submit(true)
       else if (k === "e") setWrong(true)
-      else if (k === "arrowright" || k === "p") next()
     }
     document.addEventListener("keydown", onKey)
     return () => document.removeEventListener("keydown", onKey)
-  }, [submit, next])
+  }, [submit, wrong])
 
   return (
-    <>
-      <PageHead title="Conferência" description="Confira, item por item, se a classe atribuída está certa. Atalhos: C certo, E errado, → pular." />
-      <div className="mb-5 flex flex-wrap items-center gap-3">
+    <div className="space-y-6">
+      <PageHead title="Conferência" description="Confira a classe atribuída, item por item. Atalhos: C certo, E errado.">
         <Segmented
           label="Tipo"
           value={type}
-          onChange={setType}
+          onChange={(v) => {
+            setType(v)
+            setWrong(false)
+            setExpected(null)
+          }}
           options={[
-            { value: "all", label: "Todos" },
-            { value: "material", label: "Materiais" },
-            { value: "service", label: "Serviços" },
+            { value: "material", label: "Material" },
+            { value: "service", label: "Serviço" },
           ]}
         />
-        <select aria-label="Método" value={method} onChange={(e) => setMethod(e.target.value as typeof method)} className="h-11 rounded-full border border-input bg-background px-4 text-sm">
-          {METHODS.map((m) => (
-            <option key={m} value={m}>
-              {m === "all" ? "Todos os métodos" : METHOD_LABEL[m]}
-            </option>
-          ))}
-        </select>
-        <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
-          <Switch checked={unreviewed} onCheckedChange={setUnreviewed} aria-label="Só não conferidos" /> Só não conferidos
-        </label>
-      </div>
-
-      {sample.error ? (
-        <LoadError error={sample.error} onRetry={sample.retry} />
-      ) : !sample.data ? (
-        <Skeleton className="h-80" />
-      ) : !item ? (
-        <Empty
-          icon={<ListChecksIcon />}
-          title={items.length ? "Amostra concluída" : "Nada para conferir"}
-          action={
-            <Button onClick={() => setRound((r) => r + 1)}>
-              <ListChecksIcon /> Sortear outra amostra
-            </Button>
-          }
-        >
-          {items.length ? `${done.correct} certos e ${done.wrong} errados nesta rodada.` : "Nenhum item com esses filtros."}
-        </Empty>
-      ) : (
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
-          <AnimatePresence mode="wait">
-            <motion.section key={item.id_procurement_item} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.25, ease: EASE_OUT }} className="overflow-hidden rounded-[26px] border border-border bg-card shadow-xs">
-              <div className="border-b border-border p-6">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="secondary">{item.type === "material" ? "Material" : "Serviço"}</Badge>
-                  {item.classification_method && <Badge variant="blue">{METHOD_LABEL[item.classification_method]}</Badge>}
-                  {item.correct != null && <Badge variant={item.correct ? "success" : "destructive"}>Conferido como {item.correct ? "certo" : "errado"}</Badge>}
-                  <span className="ml-auto text-xs text-muted-foreground">
-                    {index + 1} de {items.length}
-                  </span>
-                </div>
-                <p className="mt-4 text-xs font-medium text-muted-foreground">Descrição na contratação</p>
-                <p className="mt-1 font-heading text-xl leading-snug font-semibold">{item.description ?? "Sem descrição"}</p>
-              </div>
-              <div className="bg-subtle p-6">
-                <p className="text-xs font-medium text-muted-foreground">Classe atribuída</p>
-                {item.catalog_class_name ? (
-                  <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm">
-                    <span className="text-muted-foreground">{catalogName(item.catalog_group_name ?? "")}</span>
-                    <ChevronRightIcon className="size-3.5 text-faint" />
-                    <span className="font-semibold">{catalogName(item.catalog_class_name)}</span>
-                    {item.catalog_item_name && (
+      </PageHead>
+      <div className="grid gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          {sample.error ? (
+            <LoadError error={sample.error} onRetry={sample.retry} />
+          ) : !sample.data ? (
+            <Skeleton className="h-96" />
+          ) : !item ? (
+            <Card className="p-5">
+              <Empty
+                title={items.length ? "Amostra concluída" : "Nada para conferir"}
+                action={
+                  <Button onClick={() => setRound((r) => r + 1)}>
+                    <ListChecksIcon /> Sortear outra amostra
+                  </Button>
+                }
+              >
+                {items.length ? `${done.correct} certos e ${done.wrong} errados nesta sessão.` : "Todos os itens deste tipo já foram conferidos."}
+              </Empty>
+            </Card>
+          ) : (
+            <Card className="shadow-md">
+              <AnimatePresence mode="wait">
+                <motion.div key={type + item.id_procurement_item} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.22, ease: EASE_OUT }}>
+                  <div className="flex items-center justify-between gap-3 border-b border-border bg-subtle px-5 py-3 text-xs text-muted-foreground">
+                    <span>
+                      Item {index + 1} da amostra · {type === "material" ? "Material" : "Serviço"} · não conferidos
+                    </span>
+                    {item.classification_method && <Badge variant={PROBABLE.has(item.classification_method) ? "orange" : "blue"}>{METHOD_LABEL[item.classification_method]}</Badge>}
+                  </div>
+                  <div className="space-y-5 p-6">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Descrição no PNCP</p>
+                      <p className="mt-1 font-heading text-xl leading-snug font-semibold">{item.description ?? "Sem descrição"}</p>
+                    </div>
+                    <div className="grid gap-3 rounded-xl border border-border bg-subtle p-4 text-sm sm:grid-cols-3">
+                      <KV k="Item do catálogo" v={item.catalog_item_name ? catalogName(item.catalog_item_name) : "—"} />
+                      <KV k="Classe atribuída" v={item.catalog_class_name ? catalogName(item.catalog_class_name) : "—"} />
+                      <KV k="Grupo" v={item.catalog_group_name ? catalogName(item.catalog_group_name) : "—"} />
+                    </div>
+                    <AnimatePresence>
+                      {wrong && (
+                        <motion.div key="w" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+                          <p className="mb-2 text-sm font-semibold">
+                            Classe esperada <span className="font-normal text-muted-foreground">(opcional)</span>
+                          </p>
+                          <ExpectedClass value={expected} onChange={setExpected} type={item.type} />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                  <div className="flex gap-2 border-t border-border px-5 py-4">
+                    {wrong ? (
                       <>
-                        <ChevronRightIcon className="size-3.5 text-faint" />
-                        <span>{catalogName(item.catalog_item_name)}</span>
+                        <Button variant="ghost" onClick={() => setWrong(false)} disabled={saving}>
+                          Voltar
+                        </Button>
+                        <span className="flex-1" />
+                        <Button variant="destructive" onClick={() => submit(false)} loading={saving}>
+                          Confirmar errado
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Button variant="outline" size="lg" className="flex-1" onClick={() => setWrong(true)} disabled={saving}>
+                          <XIcon /> Errado <Kbd>E</Kbd>
+                        </Button>
+                        <Button size="lg" className="flex-1" onClick={() => submit(true)} loading={saving}>
+                          {!saving && <CheckIcon />} Certo <span className="ml-1 rounded border border-white/30 px-1 font-mono text-[11px] opacity-80">C</span>
+                        </Button>
                       </>
                     )}
-                  </p>
-                ) : (
-                  <p className="mt-1 text-sm text-muted-foreground">Sem classe</p>
-                )}
-              </div>
-              <AnimatePresence initial={false}>
-                {wrong && (
-                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25, ease: EASE_OUT }}>
-                    <div className="grid gap-4 border-t border-border p-6">
-                      <div>
-                        <p className="mb-2 text-sm font-semibold">Qual seria a classe certa? (opcional)</p>
-                        <ExpectedClass value={expected} onChange={setExpected} type={item.type} />
-                      </div>
-                      <div>
-                        <p className="mb-2 text-sm font-semibold">Observação (opcional)</p>
-                        <textarea value={note} onChange={(e) => setNote(e.target.value.slice(0, 500))} rows={2} className="w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25" placeholder="Ex.: é serviço de instalação, não o produto" />
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
+                  </div>
+                </motion.div>
               </AnimatePresence>
-              <div className="flex flex-wrap items-center gap-2 border-t border-border p-4">
-                <Button variant="ghost" onClick={next} disabled={saving}>
-                  Pular <kbd className="ml-1 rounded border border-border px-1 font-mono text-[10px]">→</kbd>
-                </Button>
-                <span className="flex-1" />
-                {wrong ? (
-                  <>
-                    <Button variant="ghost" onClick={() => setWrong(false)} disabled={saving}>
-                      Cancelar
-                    </Button>
-                    <Button variant="destructive" onClick={() => submit(false)} loading={saving}>
-                      {!saving && <XIcon />} Salvar como errado
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button variant="outline" onClick={() => setWrong(true)} disabled={saving}>
-                      <XIcon /> Errado <kbd className="ml-1 rounded border border-border px-1 font-mono text-[10px]">E</kbd>
-                    </Button>
-                    <Button onClick={() => submit(true)} loading={saving}>
-                      {!saving && <CheckIcon />} Certo <kbd className="ml-1 rounded border border-white/30 px-1 font-mono text-[10px]">C</kbd>
-                    </Button>
-                  </>
-                )}
-              </div>
-            </motion.section>
-          </AnimatePresence>
-          <aside className="space-y-3">
-            <div className="rounded-[22px] border border-border bg-card p-5">
-              <p className="text-sm font-semibold">Nesta rodada</p>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
-                <motion.div className="h-full origin-left rounded-full bg-primary" animate={{ scaleX: items.length ? index / items.length : 0 }} transition={{ duration: 0.4, ease: EASE_OUT }} />
-              </div>
-              <div className="mt-4 grid grid-cols-2 gap-2 text-center">
-                <div className={cn("rounded-2xl bg-success-soft py-3 text-success")}>
-                  <p className="num font-heading text-2xl font-semibold">{done.correct}</p>
-                  <p className="text-xs">certos</p>
-                </div>
-                <div className="rounded-2xl bg-destructive-soft py-3 text-destructive">
-                  <p className="num font-heading text-2xl font-semibold">{done.wrong}</p>
-                  <p className="text-xs">errados</p>
-                </div>
+            </Card>
+          )}
+        </div>
+        <div className="flex flex-col gap-4 lg:col-span-4">
+          <Card>
+            <div className="flex items-center gap-4 p-5">
+              <CompatRing percent={items.length ? Math.round((total / items.length) * 100) : 0} size={66} />
+              <div>
+                <p className="text-sm text-muted-foreground">Nesta sessão</p>
+                <p className="num font-heading text-2xl font-semibold">
+                  {total} de {items.length}
+                </p>
               </div>
             </div>
-            <Button variant="outline" className="w-full" onClick={() => setRound((r) => r + 1)}>
-              Sortear outra amostra
-            </Button>
-          </aside>
+            <div className="grid grid-cols-2 border-t border-border bg-subtle text-sm">
+              <div className="border-r border-border px-5 py-3">
+                <p className="text-xs text-muted-foreground">Certos</p>
+                <p className="num font-semibold text-success">{done.correct}</p>
+              </div>
+              <div className="px-5 py-3">
+                <p className="text-xs text-muted-foreground">Errados</p>
+                <p className="num font-semibold text-destructive">{done.wrong}</p>
+              </div>
+            </div>
+          </Card>
+          <Card>
+            <CardHead band title="Precisão geral" description="Tudo o que já foi conferido" />
+            <div className="space-y-3 p-5">
+              {!stats.data ? (
+                <Skeleton className="h-16" />
+              ) : (
+                stats.data.types.map((t) => {
+                  const v = t.precision == null ? 0 : Math.round(t.precision * 100)
+                  return (
+                    <div key={t.type} className="space-y-1.5 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">{t.type === "material" ? "Materiais" : "Serviços"}</span>
+                        <span className="num font-semibold">{t.precision == null ? "—" : `${v}%`}</span>
+                      </div>
+                      <Bar value={v / 100} tone="bg-success" />
+                    </div>
+                  )
+                })
+              )}
+            </div>
+          </Card>
+          <Card className="flex-1">
+            <CardHead band title="Atalhos" />
+            <ul className="space-y-2.5 p-5 text-sm">
+              {(
+                [
+                  ["C", "Marcar como certo"],
+                  ["E", "Marcar como errado"],
+                  ["Esc", "Fechar janelas"],
+                ] as const
+              ).map(([k, label]) => (
+                <li key={k} className="flex items-center justify-between">
+                  <span className="text-muted-foreground">{label}</span>
+                  <Kbd>{k}</Kbd>
+                </li>
+              ))}
+            </ul>
+          </Card>
         </div>
-      )}
-    </>
+      </div>
+    </div>
   )
 }

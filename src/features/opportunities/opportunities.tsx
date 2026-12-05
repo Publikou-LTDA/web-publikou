@@ -4,13 +4,13 @@ import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { animate, AnimatePresence, motion, useInView, useScroll, useTransform } from "motion/react"
-import { ArchiveIcon, CalendarDaysIcon, ClockIcon, FileSearchIcon, HeartIcon, LoaderCircleIcon, PackageIcon, RefreshCwIcon, SearchIcon, SparklesIcon, TargetIcon } from "lucide-react"
+import { ArchiveIcon, CalendarDaysIcon, ClockIcon, HeartIcon, LoaderCircleIcon, RefreshCwIcon, SearchIcon, SparklesIcon, TargetIcon } from "lucide-react"
 import { cn } from "cn"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Segmented } from "@/components/ui/segmented"
 import { Switch } from "@/components/ui/switch"
 import { useToast } from "@/components/ui/toaster"
-import { Empty, LoadError, Skeleton } from "@/components/app/page"
+import { Empty, IconDot, LoadError, Skeleton } from "@/components/app/page"
 import { Floaters } from "@/components/decor/floaters"
 import { Rings } from "@/components/decor/rings"
 import { EASE_OUT } from "@/components/motion/reveal"
@@ -217,7 +217,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
 
   return (
     <div className="space-y-6">
-      <section ref={hero} className="relative overflow-hidden rounded-[30px] bg-brand px-6 py-7 text-white sm:px-9 sm:py-9">
+      <section ref={hero} className="relative overflow-hidden rounded-[30px] bg-primary px-6 py-7 text-white sm:px-9 sm:py-9">
         <motion.div style={{ y: ringsY }} className="absolute -top-48 -right-32 size-[520px]">
           <Rings className="inset-0 size-full" color="rgba(255,255,255,.14)" width={1.5} />
         </motion.div>
@@ -232,7 +232,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
         <div className="relative grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
           <div className="min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/15 py-1 pr-3 pl-1 text-xs font-semibold">
-              <span className="grid size-6 place-items-center rounded-full bg-white text-[10px] text-primary-ink">{initials(supplierName(supplier))}</span>
+              <span className="grid size-6 place-items-center rounded-full bg-white text-[10px] text-[#005c9c]">{initials(supplierName(supplier))}</span>
               {supplierName(supplier)}
             </span>
             <h1 className="mt-4 font-heading text-[30px] leading-[1.1] font-semibold tracking-tight sm:text-[42px]">
@@ -271,7 +271,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
               transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.2 }}
               className="relative hidden rounded-[24px] bg-white p-4 text-left text-[#0b1220] shadow-lg lg:block"
             >
-              <span className="absolute -top-3 left-4 rounded-full bg-sky px-3 py-1 text-[11px] font-bold text-sky-foreground shadow-sm">Melhor nota</span>
+              <span className="absolute -top-3 left-4 rounded-full bg-[#38b4f5] px-3 py-1 text-[11px] font-bold text-[#02233a] shadow-sm">Melhor do dia</span>
               <span className="mt-2 flex items-center gap-3">
                 <CompatRing percent={percentOf(best)} size={52} />
                 <span className="min-w-0">
@@ -337,9 +337,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
 
       {exhausted && u && (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-wrap items-center gap-4 rounded-[20px] border border-primary-line px-5 py-3.5">
-          <span className="grid size-9 place-items-center rounded-full bg-primary-soft text-primary">
-            <ClockIcon className="size-4" />
-          </span>
+          <IconDot icon={<ClockIcon />} />
           <div className="min-w-[200px] flex-1 text-sm">
             <p className="font-semibold">Você usou a busca {u.manual.week_limit != null && u.manual.week_used >= u.manual.week_limit ? "desta semana" : "deste mês"}</p>
             <p className="text-muted-foreground">
@@ -347,17 +345,17 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
             </p>
           </div>
           <Link href="/plano" className={buttonVariants({ size: "sm" })}>
-            <SparklesIcon /> Ver planos
+            <SparklesIcon /> Conhecer o Pro
           </Link>
         </motion.div>
       )}
 
       {noPrefs ? (
         <Empty
-          icon={<PackageIcon />}
+          illustration="building"
           title="Conte o que a empresa vende"
           action={
-            <Link href={`/empresas/${id}/o-que-eu-vendo`} className={buttonVariants()}>
+            <Link href={`/empresas/${id}?editar=1`} className={buttonVariants()}>
               Dizer o que vende
             </Link>
           }
@@ -378,15 +376,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
                     ["interested", "Me interessa"],
                     ["discarded", "Descartadas"],
                   ] as const
-                ).map(([value, label]) => ({
-                  value,
-                  label: (
-                    <>
-                      {label}
-                      <span className="num rounded-full bg-muted px-1.5 text-[11px] text-muted-foreground">{counts[value].data ?? "…"}</span>
-                    </>
-                  ),
-                }))}
+                ).map(([value, label]) => ({ value, label, count: counts[value].data }))}
               />
             </div>
             <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
@@ -405,7 +395,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
           ) : items.length === 0 ? (
             tab !== "all" ? (
               <Empty
-                icon={<FileSearchIcon />}
+                illustration="target"
                 title={tab === "interested" ? "Nenhuma marcada ainda" : "Nada descartado"}
                 action={
                   <Button variant="outline" onClick={() => setParam("aba", null)}>
@@ -417,7 +407,6 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
               </Empty>
             ) : u && !u.last_run_at ? (
               <Empty
-                icon={<SearchIcon />}
                 title="Pronto para buscar"
                 action={
                   <Button onClick={runMatch} loading={running} disabled={exhausted}>
@@ -429,10 +418,10 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
               </Empty>
             ) : (
               <Empty
-                icon={<FileSearchIcon />}
+                illustration="target"
                 title="Nada por enquanto"
                 action={
-                  <Link href={`/empresas/${id}/o-que-eu-vendo`} className={buttonVariants({ variant: "outline" })}>
+                  <Link href={`/empresas/${id}?editar=1`} className={buttonVariants({ variant: "outline" })}>
                     Ampliar o que vende
                   </Link>
                 }

@@ -28,7 +28,7 @@ export function FinalCta() {
 
   return (
     <section ref={ref} className="px-4 py-20">
-      <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 overflow-hidden rounded-[40px] bg-brand px-7 py-14 text-white sm:px-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:py-20">
+      <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 overflow-hidden rounded-[40px] bg-primary px-7 py-14 text-primary-foreground sm:px-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:py-20">
         <motion.div style={{ y: ringsA }} className="absolute -top-48 -left-48 size-[560px]">
           <Rings className="inset-0 size-full" color="rgba(255,255,255,.14)" width={1.5} />
         </motion.div>

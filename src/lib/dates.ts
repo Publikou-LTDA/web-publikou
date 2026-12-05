@@ -4,6 +4,9 @@ const TZ = "America/Sao_Paulo"
 const dayMonth = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, weekday: "long", day: "2-digit", month: "2-digit" })
 const dateTime = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
 const date = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, day: "2-digit", month: "long", year: "numeric" })
+const shortDate = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, day: "2-digit", month: "2-digit", year: "numeric" })
+const short = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, day: "2-digit", month: "2-digit" })
+const time = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" })
 
 /** "segunda-feira, 30/11" */
 export const formatDayMonth = (iso: string) => dayMonth.format(new Date(iso))
@@ -11,6 +14,12 @@ export const formatDayMonth = (iso: string) => dayMonth.format(new Date(iso))
 export const formatDateTime = (iso: string) => dateTime.format(new Date(iso))
 /** "23 de novembro de 2026" */
 export const formatDate = (iso: string) => date.format(new Date(iso))
+/** "23/11/2026" */
+export const formatShortDate = (iso: string) => shortDate.format(new Date(iso))
+/** "23/11" */
+export const formatShortDay = (iso: string) => short.format(new Date(iso))
+/** "23/11 07:18" */
+export const formatShortDateTime = (iso: string) => `${short.format(new Date(iso))} ${time.format(new Date(iso))}`
 
 const rtf = new Intl.RelativeTimeFormat("pt-BR", { numeric: "auto" })
 

@@ -1,7 +1,7 @@
 "use server"
 
 import { call } from "@/lib/server-call"
-import type { ClassificationRun, GetUserPlanRes, ImportResult, JobName, Plan, PlanInput, Sync, UserPlan } from "@/types/api"
+import type { ClassificationRun, ImportResult, JobName, Plan, PlanInput, Sync, UserPlan } from "@/types/api"
 
 const enc = encodeURIComponent
 
@@ -50,10 +50,6 @@ export async function updatePlanAction(id: string, input: PlanInput) {
 /** Soft delete. */
 export async function deletePlanAction(id: string) {
   return call<{ success: boolean }>(`/internal/plan/${enc(id)}`, { method: "DELETE" })
-}
-
-export async function getUserPlanAction(idUser: string) {
-  return call<GetUserPlanRes>(`/internal/user/${enc(idUser)}/plan`)
 }
 
 /** Ends the active plan of the user and opens another. */

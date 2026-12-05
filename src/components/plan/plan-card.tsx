@@ -31,17 +31,21 @@ type PlanCardProps = {
   ctaHref?: string
   /** In the app every change goes through the team, even to the free plan. */
   inApp?: boolean
+  /** Called by the button when there is no link to follow (no contact URL configured). */
+  onPick?: () => void
   className?: string
 }
 
-export function PlanCard({ plan, highlighted = false, current = false, ctaHref = "/criar-conta", inApp = false, className }: PlanCardProps) {
+export function PlanCard({ plan, highlighted = false, current = false, ctaHref = "/criar-conta", inApp = false, onPick, className }: PlanCardProps) {
   const free = plan.code === "free" || plan.is_default
-  const cta = free && !inApp ? { label: "Começar grátis", href: ctaHref } : CONTACT_URL ? { label: "Falar com a equipe", href: CONTACT_URL } : null
+  const label = free ? "Começar grátis" : "Falar com a equipe"
+  const href = free && !inApp ? ctaHref : CONTACT_URL
+  const buttonClass = cn(buttonVariants({ variant: highlighted ? "white" : "secondary", size: "lg" }), "w-full")
   return (
     <div
       className={cn(
         "relative flex h-full flex-col overflow-hidden rounded-[28px] p-7",
-        highlighted ? "bg-brand text-white shadow-lg" : "border border-border bg-card",
+        highlighted ? "bg-primary text-primary-foreground shadow-lg" : "border border-border bg-card",
         className
       )}
     >
@@ -75,7 +79,7 @@ export function PlanCard({ plan, highlighted = false, current = false, ctaHref =
             <span
               className={cn(
                 "grid size-5 shrink-0 place-items-center rounded-full",
-                f.included ? (highlighted ? "bg-white text-brand" : "bg-primary-soft text-primary") : highlighted ? "bg-white/15" : "bg-muted"
+                f.included ? (highlighted ? "bg-white text-primary" : "bg-primary-soft text-primary") : highlighted ? "bg-white/15" : "bg-muted"
               )}
             >
               {f.included ? <CheckIcon className="size-3" strokeWidth={3} /> : <MinusIcon className="size-3" />}
@@ -89,12 +93,14 @@ export function PlanCard({ plan, highlighted = false, current = false, ctaHref =
           <span className={cn("grid h-11 w-full place-items-center rounded-full text-sm font-semibold opacity-70", highlighted ? "bg-white/20" : "bg-muted")}>
             Seu plano
           </span>
-        ) : cta ? (
-          <Link href={cta.href} className={cn(buttonVariants({ variant: highlighted ? "white" : "secondary", size: "lg" }), "w-full")}>
-            {cta.label}
+        ) : href ? (
+          <Link href={href} className={buttonClass}>
+            {label}
           </Link>
         ) : (
-          <p className={cn("text-center text-sm", highlighted ? "text-white/80" : "text-muted-foreground")}>Para assinar, fale com a equipe do Publikou.</p>
+          <button type="button" onClick={onPick} className={buttonClass}>
+            {label}
+          </button>
         )}
       </div>
     </div>

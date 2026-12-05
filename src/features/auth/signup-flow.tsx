@@ -3,12 +3,11 @@
 import Link from "next/link"
 import { useActionState, useEffect, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { ArrowLeftIcon, ArrowRightIcon, MailIcon, PhoneIcon, UserIcon } from "lucide-react"
+import { ArrowLeftIcon, ArrowRightIcon, LockIcon, MailIcon, PhoneIcon, UserIcon } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Field, fieldMessageId } from "@/components/form/field"
 import { FormAlert } from "@/components/form/form-alert"
-import { PasswordInput } from "@/components/form/password-input"
 import { PasswordStrength } from "@/components/form/password-strength"
 import { EASE_OUT } from "@/components/motion/reveal"
 import { resendVerificationAction, signupAction, type ActionResult } from "./actions"
@@ -76,12 +75,12 @@ export function SignupFlow() {
 
   return (
     <div className="space-y-7">
-      <Stepper steps={STEPS} current={step.index} />
+      <Stepper steps={STEPS} current={step.index} icons={[<UserIcon key="u" />, <MailIcon key="m" />]} />
       <AnimatePresence mode="wait" custom={step.dir} initial={false}>
         <motion.div key={step.index} custom={step.dir} variants={slide} initial="enter" animate="center" exit="exit" transition={{ duration: 0.3, ease: EASE_OUT }}>
           {step.index === 0 ? (
             <div className="space-y-7">
-              <AuthHeading title="Crie sua conta" description="É grátis e leva menos de um minuto." />
+              <AuthHeading align="left" title="Crie sua conta" description="É grátis e leva menos de um minuto." />
               <motion.form action={formAction} noValidate className="grid gap-5" key={shake.key} animate={shake.animate} transition={shake.transition}>
                 <FormAlert show={!!topError} id={topError ?? undefined} title={authMessage(topError ?? undefined)} />
                 {[
@@ -107,7 +106,7 @@ export function SignupFlow() {
                   </motion.div>
                 ))}
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.17 }}>
-                  <Field id="signup-phone" label="Celular" optional error={fieldError("phone")}>
+                  <Field id="signup-phone" label="Telefone" optional error={fieldError("phone")}>
                     <Input
                       id="signup-phone"
                       name="phone"
@@ -123,10 +122,12 @@ export function SignupFlow() {
                   </Field>
                 </motion.div>
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.23 }}>
-                  <Field id="signup-password" label="Senha" error={fieldError("password")} hint="De 8 a 72 caracteres. Misture letras, números e símbolos.">
-                    <PasswordInput
+                  <Field id="signup-password" label="Senha" error={fieldError("password")}>
+                    <Input
                       id="signup-password"
                       name="password"
+                      type="password"
+                      icon={<LockIcon />}
                       autoComplete="new-password"
                       value={values.password}
                       onChange={set("password")}
