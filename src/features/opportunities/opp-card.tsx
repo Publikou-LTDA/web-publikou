@@ -2,34 +2,15 @@
 
 import { useState, type MouseEvent, type ReactNode } from "react"
 import { motion } from "motion/react"
-import { ArrowRightIcon, CheckIcon, ClockIcon, ExternalLinkIcon, HeartIcon, LandmarkIcon, LayersIcon, MailIcon, MapPinIcon, ShieldCheckIcon, ThumbsDownIcon, Undo2Icon, WalletIcon } from "lucide-react"
+import { ArrowRightIcon, CheckIcon, ClockIcon, ExternalLinkIcon, HeartIcon, LandmarkIcon, LayersIcon, MapPinIcon, ShieldCheckIcon, ThumbsDownIcon, Undo2Icon, WalletIcon } from "lucide-react"
 import { cn } from "cn"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { NewBadge } from "@/components/opportunity/badges"
+import { StatusBadge } from "@/components/app/page"
 import { CompatRing } from "@/components/opportunity/compat-ring"
 import { compatibilityLabel, formatMoney, MODALITY_LABEL } from "@/lib/format"
 import type { Opportunity } from "@/types/api"
 import { benefitsOf, daysOf, dueText, percentOf, plural, reasonsOf } from "./utils"
-
-export function StatusBadge({ o }: { o: Opportunity }) {
-  const closed = daysOf(o) < 0
-  if (o.status === "interested")
-    return (
-      <Badge variant="success">
-        <HeartIcon className="fill-current" /> Me interessa
-      </Badge>
-    )
-  if (o.status === "discarded") return <Badge variant="secondary">Descartada</Badge>
-  if (closed) return <Badge variant="secondary">Encerrada</Badge>
-  if (o.status === "sent")
-    return (
-      <Badge variant="outline">
-        <MailIcon /> Avisada por e-mail
-      </Badge>
-    )
-  return <NewBadge />
-}
 
 type Actions = {
   onOpen: () => void
@@ -78,7 +59,7 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
             <span className="sm:hidden">
               <Badge>{pct}%</Badge>
             </span>
-            <StatusBadge o={o} />
+            <StatusBadge status={o.status} />
             <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">{MODALITY_LABEL[o.modality]}</span>
             {benefit && (
               <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary-ink">
