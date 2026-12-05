@@ -64,11 +64,12 @@ As leituras do navegador passam por `/api/internal/*` (`src/app/api/internal/[..
 |---|---|
 | `/inicio` | `GET /internal/supplier` (leva para o cadastro, as oportunidades ou a lista) |
 | `/empresas` | `GET /internal/supplier`, plano (`supplier_count` / `max_suppliers`) |
-| `/empresas/:id` | `GET /internal/supplier/:id`, `.../match/usage`, `.../opportunity`, `.../preferences` |
+| `/empresas/:id` | `GET /internal/supplier/:id`, `.../match/usage`, `.../opportunity`, `.../preferences`; `?editar=1` abre a edição dos interesses (`POST` ou `PUT .../preferences`, catálogo, municípios) |
+| `/empresas/:id/dados` | `GET /internal/supplier/:id` (dados da Receita) |
 | `/empresas/:id/oportunidades` | `GET .../opportunity`, `POST .../match`, `GET .../match/usage`, `GET` e `PATCH /internal/opportunity/:id` |
-| `/empresas/:id/o-que-eu-vendo` | `GET`, `POST` ou `PUT .../preferences`, catálogo, municípios |
+| `/empresas/:id/o-que-eu-vendo` | redireciona para `/empresas/:id?editar=1` |
 | `/plano` | `GET /internal/user/:id/plan`, `GET /public/plan` |
-| `/conta` | `GET /internal/user/:id` |
+| `/conta` | `GET /internal/user/:id`, plano, empresas e `.../opportunity?status=interested` |
 | `/planos` (pública) | `GET /public/plan` |
 
 ### Administração (`user.type = adm`)
@@ -80,7 +81,7 @@ As leituras do navegador passam por `/api/internal/*` (`src/app/api/internal/[..
 | `/admin/classificacao` | `GET /internal/classification/run` (parar, tentar de novo), `GET .../stats` |
 | `/admin/conferencia` | `GET .../classification/sample`, `POST .../classification/review` |
 | `/admin/classificacao-externa` | `GET .../classification/export` (CSV), `POST .../classification/import` (lotes de 1000, simulação antes) |
-| `/admin/planos` | `POST`, `PUT`, `DELETE /internal/plan`, `GET` e `PUT /internal/user/:id/plan` |
+| `/admin/planos` | `POST`, `PUT`, `DELETE /internal/plan`, `PUT /internal/user/:id/plan` |
 
 O que a API ainda não tem fica de fora das telas: edição de perfil, troca de senha logado, busca de usuários, nome do município salvo e exportação de oportunidades.
 

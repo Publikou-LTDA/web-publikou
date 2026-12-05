@@ -1,10 +1,18 @@
 "use client"
 
-import { use } from "react"
-import { CompanyOverview } from "@/features/companies/company-overview"
+import { Suspense, use } from "react"
 import { CompanyPage } from "@/features/companies/company-page"
+import { CompanyView } from "@/features/companies/company-view"
 
-export default function CompanyOverviewPage({ params }: { params: Promise<{ id: string }> }) {
+export default function CompanyInterestsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
-  return <CompanyPage id={id}>{(supplier) => <CompanyOverview supplier={supplier} />}</CompanyPage>
+  return (
+    <CompanyPage id={id}>
+      {(supplier) => (
+        <Suspense>
+          <CompanyView supplier={supplier} tab="interesses" />
+        </Suspense>
+      )}
+    </CompanyPage>
+  )
 }
