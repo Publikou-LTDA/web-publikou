@@ -6,25 +6,26 @@ import { Building2Icon, SearchIcon } from "lucide-react"
 import { cn } from "cn"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { supplierName, useApp } from "./app-provider"
-import { useNav } from "./nav"
+import { Kbd } from "@/components/app/page"
+import { useNav, useView } from "./nav"
 
 /** ⌘K: jump to a page or a company. */
 export function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const router = useRouter()
   const { suppliers } = useApp()
   const { user, admin } = useNav()
+  const view = useView()
   const [query, setQuery] = useState("")
   const [active, setActive] = useState(0)
 
   const items = useMemo(() => {
     const all = [
-      ...user.map((i) => ({ group: "Páginas", label: i.label, icon: i.icon, href: i.href })),
-      ...admin.map((i) => ({ group: "Administração", label: i.label, icon: i.icon, href: i.href })),
-      ...(suppliers ?? []).map((s) => ({ group: "Empresas", label: supplierName(s), icon: <Building2Icon />, href: `/empresas/${s.id_supplier}` })),
+      ...(view === "admin" ? admin : user).map((i) => ({ group: "Páginas", label: i.label, icon: i.icon, href: i.href })),
+      ...(view === "admin" ? [] : (suppliers ?? []).map((s) => ({ group: "Empresas", label: supplierName(s), icon: <Building2Icon />, href: `/empresas/${s.id_supplier}` }))),
     ]
     const q = query.trim().toLocaleLowerCase("pt-BR")
     return q ? all.filter((i) => i.label.toLocaleLowerCase("pt-BR").includes(q)) : all
-  }, [user, admin, suppliers, query])
+  }, [user, admin, suppliers, query, view])
 
   function go(href: string) {
     onOpenChange(false)
@@ -35,7 +36,7 @@ export function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChang
   let lastGroup = ""
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent hideClose className="top-[14vh] max-w-lg translate-y-0 p-0 data-[state=open]:animate-[fade-in_120ms_ease-out]" aria-describedby={undefined}>
+      <DialogContent hideClose className="top-[14vh] max-w-lg translate-y-0 rounded-2xl p-0 data-[state=open]:animate-[fade-in_120ms_ease-out]" aria-describedby={undefined}>
         <DialogTitle className="sr-only">Ir para</DialogTitle>
         <div className="flex items-center gap-2 border-b border-border px-4">
           <SearchIcon className="size-4 text-faint" />
@@ -59,7 +60,7 @@ export function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChang
             aria-label="Ir para"
             className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-faint"
           />
-          <kbd className="rounded border border-border bg-subtle px-1.5 font-mono text-[11px] text-muted-foreground">esc</kbd>
+          <Kbd>esc</Kbd>
         </div>
         <div className="max-h-80 overflow-y-auto p-1.5" role="listbox">
           {items.length ? (
@@ -86,6 +87,19 @@ export function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChang
           ) : (
             <p className="py-8 text-center text-sm text-muted-foreground">Nada encontrado.</p>
           )}
+        </div>
+        <div className="flex gap-4 border-t border-border bg-subtle px-4 py-2 text-xs text-muted-foreground">
+          <span className="flex items-center gap-1">
+            <Kbd>↑</Kbd>
+            <Kbd>↓</Kbd> navegar
+          </span>
+          <span className="flex items-center gap-1">
+            <Kbd>↵</Kbd> abrir
+          </span>
+          <span className="ml-auto flex items-center gap-1">
+            <Kbd>⌘</Kbd>
+            <Kbd>B</Kbd> menu
+          </span>
         </div>
       </DialogContent>
     </Dialog>
