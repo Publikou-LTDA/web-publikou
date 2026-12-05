@@ -29,19 +29,29 @@ export function deadlineLabel(daysLeft: number): string {
   return `Encerra em ${daysLeft} dias`
 }
 
-export const MODALITY_LABEL: Partial<Record<Modality, string>> = {
-  electronic_auction: "Pregão eletrônico",
-  in_person_auction: "Pregão presencial",
+/** PNCP names (comments on EnumModality in the backend). Only the reverse auctions and the exemption are synced today. */
+export const MODALITY_LABEL: Record<Modality, string> = {
+  electronic_reverse_auction: "Pregão eletrônico",
+  in_person_reverse_auction: "Pregão presencial",
   procurement_exemption: "Dispensa",
-  sole_source_procurement: "Inexigibilidade",
   electronic_competitive_bidding: "Concorrência eletrônica",
   in_person_competitive_bidding: "Concorrência presencial",
+  electronic_auction: "Leilão eletrônico",
+  in_person_auction: "Leilão presencial",
+  competitive_dialogue: "Diálogo competitivo",
+  contest: "Concurso",
+  sole_source_procurement: "Inexigibilidade",
+  expression_of_interest: "Manifestação de interesse",
+  pre_qualification: "Pré-qualificação",
+  accreditation: "Credenciamento",
 }
 
-export const BENEFIT_LABEL: Partial<Record<BenefitType, string>> = {
+export const BENEFIT_LABEL: Record<BenefitType, string> = {
   exclusive_participation_for_me_epp: "Exclusivo ME/EPP",
-  reserved_quota_for_me_epp: "Cota ME/EPP",
+  reserved_quota_for_me_epp: "Cota reservada ME/EPP",
   subcontracting_me_epp: "Subcontratação ME/EPP",
+  no_benefit: "Sem benefício",
+  not_applicable: "Não se aplica",
 }
 
 const LOWER_WORDS = new Set(["a", "as", "o", "os", "e", "de", "da", "das", "do", "dos", "em", "na", "nas", "no", "nos", "para", "por", "com", "ou"])

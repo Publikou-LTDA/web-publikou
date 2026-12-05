@@ -15,9 +15,9 @@ export type DemoOpportunity = {
 }
 
 export const DEMO_OPPORTUNITIES: DemoOpportunity[] = [
-  { id: "o1", object: "Aquisição de cadeiras e mesas para as escolas municipais de ensino fundamental", buyer: "Prefeitura Municipal de Campinas", city: "Campinas", state: "SP", modality: "electronic_auction", value: 48320, daysLeft: 2, percent: 94, benefit: "exclusive_participation_for_me_epp" },
+  { id: "o1", object: "Aquisição de cadeiras e mesas para as escolas municipais de ensino fundamental", buyer: "Prefeitura Municipal de Campinas", city: "Campinas", state: "SP", modality: "electronic_reverse_auction", value: 48320, daysLeft: 2, percent: 94, benefit: "exclusive_participation_for_me_epp" },
   { id: "o2", object: "Compra direta de papel sulfite A4 para a Câmara Municipal", buyer: "Câmara Municipal de Sumaré", city: "Sumaré", state: "SP", modality: "procurement_exemption", value: 7980, daysLeft: 0, percent: 88, benefit: "exclusive_participation_for_me_epp" },
-  { id: "o3", object: "Registro de preços para fornecimento de material de expediente", buyer: "Prefeitura Municipal de Valinhos", city: "Valinhos", state: "SP", modality: "electronic_auction", value: 126500, daysLeft: 9, percent: 82, benefit: "reserved_quota_for_me_epp" },
+  { id: "o3", object: "Registro de preços para fornecimento de material de expediente", buyer: "Prefeitura Municipal de Valinhos", city: "Valinhos", state: "SP", modality: "electronic_reverse_auction", value: 126500, daysLeft: 9, percent: 82, benefit: "reserved_quota_for_me_epp" },
 ]
 
 export const NAV_LINKS = [

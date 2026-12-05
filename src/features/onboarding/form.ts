@@ -33,8 +33,8 @@ export const EMPTY_FORM: PreferencesForm = {
 
 export const LIMITS = { classes: 200, items: 500, keywords: 50, keywordMin: 2, keywordMax: 60, locations: 100 }
 
-/** The three modalities synced from the PNCP today (bonus only, they do not exclude). */
-export const SYNCED_MODALITIES: Modality[] = ["electronic_auction", "in_person_auction", "procurement_exemption"]
+/** The three modalities synced from the PNCP today (SYNC_MODALITIES in the backend). Bonus only, they do not exclude. */
+export const SYNCED_MODALITIES: Modality[] = ["electronic_reverse_auction", "in_person_reverse_auction", "procurement_exemption"]
 
 export const ME_EPP: CompanySize[] = ["mei", "me", "epp"]
 
