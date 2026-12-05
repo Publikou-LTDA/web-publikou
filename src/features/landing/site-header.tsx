@@ -4,9 +4,9 @@ import Link from "next/link"
 import { useState } from "react"
 import { motion, useSpring } from "motion/react"
 import { Logo } from "@/components/brand/logo"
-import { Button } from "@/components/ui/button"
 import { useWindowScroll } from "@/hooks/use-window-scroll"
 import { NAV_LINKS } from "./content"
+import { HeaderAccount } from "./header-account"
 
 export function SiteHeader() {
   const [hovered, setHovered] = useState<string | null>(null)
@@ -36,13 +36,8 @@ export function SiteHeader() {
               </a>
             ))}
           </nav>
-          <div className="col-start-3 flex items-center gap-1 justify-self-end">
-            <Button asChild variant="ghost" className="hidden sm:inline-flex">
-              <Link href="/entrar">Entrar</Link>
-            </Button>
-            <Button asChild>
-              <Link href="/criar-conta">Criar conta</Link>
-            </Button>
+          <div className="col-start-3 justify-self-end">
+            <HeaderAccount />
           </div>
         </div>
       </header>

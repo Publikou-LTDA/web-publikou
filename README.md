@@ -26,6 +26,25 @@ O `npm run dev` roda o React em modo de desenvolvimento, que é bem mais lento: 
 npm run preview
 ```
 
+### Backend
+
+Copie o `.env.example` para `.env.local` e aponte `NEXT_PUBLIC_API_URL` para o [publikou-backend-service](https://github.com/Publikou-LTDA/publikou-backend-service) (localmente, `http://localhost:3333`). A variável é lida no build: depois de mudar, rode o build de novo.
+
+## Autenticação
+
+| Rota | Endpoint |
+|---|---|
+| `/entrar` | `POST /public/auth/login` |
+| `/criar-conta` | `POST /public/user` e, na tela "Confirme seu e-mail", `POST /public/auth/email/resend` |
+| `/confirmar-email?token=` | `POST /public/auth/email/verify` (destino de `EMAIL_VERIFICATION_URL` no backend) |
+| `/esqueci-senha` | `POST /public/auth/password/forgot` |
+| `/redefinir-senha?token=` | `POST /public/auth/password/reset` (destino de `PASSWORD_RESET_URL` no backend) |
+| Botão "Sair" | `POST /internal/auth/logout` |
+
+- O backend não tem CORS: as chamadas saem do servidor do Next (server actions em `src/features/auth/actions.ts`), repassando o IP do visitante em `X-Forwarded-For` para o rate limit.
+- A sessão fica em cookies: `pk_at` (access token) e `pk_rt` (refresh token) são `httpOnly`; `pk_name` guarda só o primeiro nome, para o header.
+- O refresh token é de uso único. `getAccessToken()` (`src/lib/session.ts`) renova o access token vencido com uma única chamada por vez, como pede o backend.
+
 ## Fluxo de branches
 
 - `main`: produção.

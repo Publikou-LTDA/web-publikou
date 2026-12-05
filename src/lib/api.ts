@@ -13,13 +13,23 @@ export class ApiError extends Error {
   }
 }
 
-type FetchOptions = RequestInit & { revalidate?: number }
+type FetchOptions = Omit<RequestInit, "body"> & {
+  revalidate?: number
+  /** Sent as JSON. */
+  json?: unknown
+}
 
-export async function apiFetch<T>(path: string, { revalidate, ...init }: FetchOptions = {}): Promise<T> {
+export async function apiFetch<T>(path: string, { revalidate, json, ...init }: FetchOptions = {}): Promise<T> {
   if (!API_URL) throw new ApiError("NEXT_PUBLIC_API_URL não está configurada", 0)
   const res = await fetch(`${API_URL}${path}`, {
     ...init,
-    headers: { Accept: "application/json", ...init.headers },
+    body: json !== undefined ? JSON.stringify(json) : undefined,
+    headers: {
+      Accept: "application/json",
+      ...(json !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...init.headers,
+    },
+    cache: revalidate != null ? undefined : (init.cache ?? "no-store"),
     next: revalidate != null ? { revalidate } : undefined,
   })
   if (!res.ok) {
