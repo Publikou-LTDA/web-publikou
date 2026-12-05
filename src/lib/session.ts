@@ -12,6 +12,7 @@ export const SESSION_COOKIE = {
   access: "pk_at",
   refresh: "pk_rt",
   name: "pk_name",
+  user: "pk_uid",
 } as const
 
 /** The backend session lasts 30 days from login, without renewal. */
@@ -35,6 +36,7 @@ export async function saveSession(tokens: TokenRes) {
   const base = await cookieBase()
   jar.set(SESSION_COOKIE.access, tokens.token, { ...base, httpOnly: true, expires: new Date(tokens.expires_at) })
   jar.set(SESSION_COOKIE.refresh, tokens.refresh_token, { ...base, httpOnly: true, maxAge: SESSION_MAX_AGE })
+  jar.set(SESSION_COOKIE.user, tokens.id_user, { ...base, httpOnly: true, maxAge: SESSION_MAX_AGE })
   // Next encodes cookie values itself; the page decodes once.
   jar.set(SESSION_COOKIE.name, firstName(tokens.full_name), { ...base, httpOnly: false, maxAge: SESSION_MAX_AGE })
 }
@@ -77,4 +79,9 @@ export async function getAccessToken(): Promise<string | null> {
   }
   await saveSession(tokens)
   return tokens.token
+}
+
+/** Id of the signed-in user (from the login answer), or `null`. */
+export async function getUserId(): Promise<string | null> {
+  return (await cookies()).get(SESSION_COOKIE.user)?.value ?? null
 }

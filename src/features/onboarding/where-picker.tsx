@@ -14,7 +14,7 @@ import { internalGet } from "@/lib/internal"
 import { MODALITY_LABEL, properName, STATES } from "@/lib/format"
 import type { City, Paginated } from "@/types/api"
 import { LIMITS, SYNCED_MODALITIES, type PreferencesForm } from "./form"
-import { useDebounced, useRemote } from "./use-remote"
+import { useDebounced, useRemote } from "@/hooks/use-remote"
 
 type Props = { form: PreferencesForm; update: (patch: Partial<PreferencesForm>) => void }
 

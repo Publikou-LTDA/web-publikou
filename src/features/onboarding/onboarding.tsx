@@ -14,6 +14,7 @@ import { EASE_OUT } from "@/components/motion/reveal"
 import { AutoHeight } from "@/features/auth/auth-shell"
 import { Stepper } from "@/features/auth/stepper"
 import { HeaderAccount } from "@/features/landing/header-account"
+import { invalidate } from "@/hooks/use-remote"
 import { InternalError, internalGet } from "@/lib/internal"
 import type { Paginated, Supplier } from "@/types/api"
 import { savePreferencesAction } from "./actions"
@@ -101,9 +102,10 @@ export function Onboarding() {
   }
 
   const done = useCallback(() => {
-    router.push("/")
-    router.refresh()
-  }, [router])
+    invalidate("suppliers")
+    invalidate("me")
+    router.push(supplier ? `/empresas/${supplier.id_supplier}/oportunidades` : "/inicio")
+  }, [router, supplier])
 
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden bg-canvas">
@@ -122,7 +124,7 @@ export function Onboarding() {
         <Link href="/" aria-label="Publikou, página inicial" className="rounded-full focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none">
           <Logo height={24} />
         </Link>
-        <HeaderAccount />
+        <HeaderAccount hideApp />
       </header>
 
       <div className="relative flex flex-1 items-start justify-center px-4 pt-4 pb-12 sm:items-center">

@@ -36,11 +36,14 @@ export async function loginAction(_prev: ActionResult | null, form: FormData): P
     return failure(error)
   }
 
-  // Without a company yet, the next step is registering one (GET /internal/supplier, as the backend docs suggest).
+  // Where to start (GET /internal/supplier, as the backend docs suggest): no company → register one;
+  // one → its opportunities; more → the list.
   const next = safeNext(form.get("next"))
   if (next === "/") {
-    const suppliers = await backend<Paginated<Supplier>>("/internal/supplier?page=1&page_size=1", { token: tokens.token }).catch(() => null)
-    if (suppliers && suppliers.total === 0) redirect("/empresas/nova")
+    const suppliers = await backend<Paginated<Supplier>>("/internal/supplier?page=1&page_size=2", { token: tokens.token }).catch(() => null)
+    if (suppliers?.total === 0) redirect("/empresas/nova")
+    if (suppliers?.total === 1) redirect(`/empresas/${suppliers.data[0].id_supplier}/oportunidades`)
+    redirect("/inicio")
   }
   redirect(next)
 }
