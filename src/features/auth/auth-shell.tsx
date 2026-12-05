@@ -9,7 +9,7 @@ import { Rings } from "@/components/decor/rings"
 import { EASE_OUT } from "@/components/motion/reveal"
 
 /** Animates its own height to follow the content, so the card grows and shrinks instead of jumping. */
-function AutoHeight({ children }: { children: ReactNode }) {
+export function AutoHeight({ children }: { children: ReactNode }) {
   const inner = useRef<HTMLDivElement>(null)
   const [height, setHeight] = useState<number | "auto">("auto")
   useLayoutEffect(() => {

@@ -1,5 +1,5 @@
 import "server-only"
-import { cookies } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { ApiError } from "@/lib/api"
 import { refreshSession } from "@/features/auth/api"
 import type { TokenRes } from "@/types/api"
@@ -17,10 +17,13 @@ export const SESSION_COOKIE = {
 /** The backend session lasts 30 days from login, without renewal. */
 const SESSION_MAX_AGE = 60 * 60 * 24 * 30
 
-const base = {
-  path: "/",
-  sameSite: "lax" as const,
-  secure: process.env.NODE_ENV === "production",
+/**
+ * `Secure` only when the page is really served over HTTPS (x-forwarded-proto from Next or the proxy in front).
+ * Safari drops Secure cookies on plain http, even on localhost, so a production build tested locally would lose the session.
+ */
+async function cookieBase() {
+  const proto = (await headers()).get("x-forwarded-proto")?.split(",")[0]?.trim()
+  return { path: "/", sameSite: "lax" as const, secure: proto === "https" }
 }
 
 export function firstName(fullName: string) {
@@ -29,9 +32,11 @@ export function firstName(fullName: string) {
 
 export async function saveSession(tokens: TokenRes) {
   const jar = await cookies()
+  const base = await cookieBase()
   jar.set(SESSION_COOKIE.access, tokens.token, { ...base, httpOnly: true, expires: new Date(tokens.expires_at) })
   jar.set(SESSION_COOKIE.refresh, tokens.refresh_token, { ...base, httpOnly: true, maxAge: SESSION_MAX_AGE })
-  jar.set(SESSION_COOKIE.name, encodeURIComponent(firstName(tokens.full_name)), { ...base, httpOnly: false, maxAge: SESSION_MAX_AGE })
+  // Next encodes cookie values itself; the page decodes once.
+  jar.set(SESSION_COOKIE.name, firstName(tokens.full_name), { ...base, httpOnly: false, maxAge: SESSION_MAX_AGE })
 }
 
 export async function clearSession() {

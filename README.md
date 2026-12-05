@@ -45,6 +45,19 @@ Copie o `.env.example` para `.env.local` e aponte `NEXT_PUBLIC_API_URL` para o [
 - A sessão fica em cookies: `pk_at` (access token) e `pk_rt` (refresh token) são `httpOnly`; `pk_name` guarda só o primeiro nome, para o header.
 - O refresh token é de uso único. `getAccessToken()` (`src/lib/session.ts`) renova o access token vencido com uma única chamada por vez, como pede o backend.
 
+## Cadastro da empresa (`/empresas/nova`)
+
+Depois do login, quem ainda não tem empresa (`GET /internal/supplier` com `total = 0`) cai aqui. Uma empresa cadastrada sem preferências retoma do passo 2.
+
+| Passo | Endpoint |
+|---|---|
+| Empresa | `POST /internal/supplier` (consulta a Receita pela BrasilAPI) |
+| O que vende | `GET /internal/catalog/group`, `/catalog/group/:id/class`, `/catalog/item` (navegação e busca) |
+| Onde atende | `GET /internal/city?q=` |
+| Revisão | `POST /internal/supplier/:id/preferences` (ou `PUT`, se já existirem) |
+
+As leituras do navegador passam por `/api/internal/*` (`src/app/api/internal/[...path]/route.ts`), que só aceita `GET` e acrescenta o token do cookie. As escritas são server actions (`src/features/onboarding/actions.ts`).
+
 ## Fluxo de branches
 
 - `main`: produção.

@@ -1,25 +1,8 @@
 import "server-only"
-import { headers } from "next/headers"
-import { apiFetch } from "@/lib/api"
+import { backend } from "@/lib/backend"
 import type { SuccessRes, TokenRes } from "@/types/api"
 
-/**
- * The backend rate-limits by IP and reads it from X-Forwarded-For. These calls run on the Next server,
- * so the visitor's address is passed along instead of the server's.
- */
-async function clientHeaders(): Promise<HeadersInit> {
-  const h = await headers()
-  const ip = h.get("x-forwarded-for") ?? h.get("x-real-ip")
-  return ip ? { "X-Forwarded-For": ip } : {}
-}
-
-async function post<T>(path: string, json: unknown, init: { token?: string } = {}) {
-  return apiFetch<T>(path, {
-    method: "POST",
-    json,
-    headers: { ...(await clientHeaders()), ...(init.token ? { Authorization: `Bearer ${init.token}` } : {}) },
-  })
-}
+const post = <T>(path: string, json: unknown, token?: string) => backend<T>(path, { method: "POST", json, token })
 
 /** POST /public/auth/login */
 export const login = (email: string, password: string) => post<TokenRes>("/public/auth/login", { email, password })
@@ -28,7 +11,7 @@ export const login = (email: string, password: string) => post<TokenRes>("/publi
 export const refreshSession = (refreshToken: string) => post<TokenRes>("/public/auth/refresh", { refresh_token: refreshToken })
 
 /** POST /internal/auth/logout — revokes the session of this access token. */
-export const logout = (token: string) => post<SuccessRes>("/internal/auth/logout", {}, { token })
+export const logout = (token: string) => post<SuccessRes>("/internal/auth/logout", {}, token)
 
 /** POST /public/user — creates the account and sends the confirmation link. */
 export const createUser = (data: { full_name: string; email: string; password: string; phone: string | null }) =>
