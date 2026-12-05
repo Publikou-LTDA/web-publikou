@@ -1,44 +1,14 @@
 "use client"
 
 import { useEffect, type ReactNode } from "react"
-import { CircleCheckIcon, CircleSlashIcon, CircleXIcon, LoaderCircleIcon, ShieldOffIcon } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
-import { Empty, Skeleton } from "@/components/app/page"
+import { ShieldOffIcon } from "lucide-react"
+import { Empty, RunBadge, Skeleton } from "@/components/app/page"
 import { useApp } from "@/features/app/app-provider"
 import type { RunStatus } from "@/types/api"
 
-export const RUN_STATUS_LABEL: Record<RunStatus, string> = { running: "Rodando", success: "Concluída", failed: "Falhou", stopped: "Parada" }
-
+/** Status of a sync or a classification run; "Parando…" between the stop request and the backend confirming it. */
 export function RunStatusBadge({ status, stopping }: { status: RunStatus; stopping?: boolean }) {
-  if (stopping && status === "running")
-    return (
-      <Badge variant="warning">
-        <LoaderCircleIcon className="animate-spin" /> Parando…
-      </Badge>
-    )
-  if (status === "running")
-    return (
-      <Badge variant="blue">
-        <LoaderCircleIcon className="animate-spin" /> Rodando
-      </Badge>
-    )
-  if (status === "success")
-    return (
-      <Badge variant="success">
-        <CircleCheckIcon /> Concluída
-      </Badge>
-    )
-  if (status === "failed")
-    return (
-      <Badge variant="destructive">
-        <CircleXIcon /> Falhou
-      </Badge>
-    )
-  return (
-    <Badge variant="secondary">
-      <CircleSlashIcon /> Parada
-    </Badge>
-  )
+  return <RunBadge status={stopping && status === "running" ? "stopping" : status} />
 }
 
 /** Calls `fn` every `ms` while `active` (the docs ask for at least 5 s, and only while something runs). */

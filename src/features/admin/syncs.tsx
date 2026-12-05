@@ -2,12 +2,14 @@
 
 import { useCallback, useState } from "react"
 import { RotateCwIcon, SquareIcon } from "lucide-react"
+import { cn } from "cn"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Segmented } from "@/components/ui/segmented"
 import { useToast } from "@/components/ui/toaster"
-import { Empty, LoadError, PageHead, Panel, Skeleton } from "@/components/app/page"
+import { Card, CardFoot, Dot, Empty, LoadError, PageHead, Pill, Skeleton } from "@/components/app/page"
 import { invalidate, useRemote } from "@/hooks/use-remote"
-import { formatDateTime, formatDuration } from "@/lib/dates"
+import { formatShortDateTime, formatShortDay } from "@/lib/dates"
 import { MODALITY_LABEL } from "@/lib/format"
 import { internalGet } from "@/lib/internal"
 import { apiMessage } from "@/lib/messages"
@@ -22,8 +24,13 @@ export function useSyncs(status: Filter, page: number, size = PAGE_SIZE) {
   return useRemote(`admin:syncs:${status}:${page}:${size}`, (signal) => internalGet<Paginated<Sync>>("/sync", { status: status === "all" ? undefined : status, page, page_size: size }, { signal }))
 }
 
-/** Table rows shared with the overview. */
-export function SyncTable({ syncs, compact }: { syncs: Sync[]; compact?: boolean }) {
+export const syncTypeLabel = (s: Sync) => (s.type === "insert" ? "Novas" : s.type === "update" ? "Alteradas" : "—")
+export const syncModality = (s: Sync) => (s.modality ? MODALITY_LABEL[s.modality] : "Todas")
+export const syncWindow = (s: Sync) => `${formatShortDay(s.window_start)} → ${formatShortDay(s.window_end)}`
+
+const HEAD = ["Sincronização", "Tipo", "Modalidade", "Janela", "Status", "Cursor", "Contratações", "Início", "Fim", ""]
+
+function SyncTable({ syncs }: { syncs: Sync[] }) {
   const toast = useToast()
   const [stopping, setStopping] = useState<Set<string>>(new Set())
   const [busy, setBusy] = useState<string | null>(null)
@@ -35,52 +42,49 @@ export function SyncTable({ syncs, compact }: { syncs: Sync[]; compact?: boolean
     if (!res.ok) return toast({ tone: "error", title: "Não foi possível", description: apiMessage(res.code) })
     if (kind === "stop") {
       setStopping((s) => new Set(s).add(sync.id_sync))
-      toast({ title: "Parando", description: "Para ao fim da página que está sendo lida." })
-    } else toast({ title: "Retomada", description: "Continua do ponto em que parou, em segundo plano." })
+      toast({ title: "Parando a sincronização", description: "Para ao fim da página corrente." })
+    } else toast({ title: "Sincronização retomada", description: "Continua do cursor, em segundo plano." })
     invalidate("admin:syncs")
   }
 
   return (
-    <div className="-mx-5 overflow-x-auto">
-      <table className="w-full min-w-[820px] text-sm">
-        <thead>
-          <tr className="border-b border-border text-left text-xs text-muted-foreground">
-            <th className="px-5 py-2.5 font-medium">Tipo</th>
-            <th className="px-3 py-2.5 font-medium">Modalidade</th>
-            {!compact && <th className="px-3 py-2.5 font-medium">Janela</th>}
-            <th className="px-3 py-2.5 font-medium">Status</th>
-            <th className="px-3 py-2.5 text-right font-medium">Página</th>
-            <th className="px-3 py-2.5 text-right font-medium">Contratações</th>
-            <th className="px-3 py-2.5 font-medium">Início</th>
-            <th className="px-3 py-2.5 font-medium">Duração</th>
-            <th className="px-5 py-2.5" />
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead className="border-b border-border bg-subtle text-left text-xs text-muted-foreground">
+          <tr>
+            {HEAD.map((h, i) => (
+              <th key={i} className={cn("px-4 py-3 font-medium whitespace-nowrap", h === "Contratações" && "text-right")}>
+                {h}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
           {syncs.map((s) => (
             <tr key={s.id_sync} className="transition-colors hover:bg-subtle">
-              <td className="px-5 py-3 font-medium">{s.type === "insert" ? "Novas" : s.type === "update" ? "Alteradas" : "—"}</td>
-              <td className="px-3 py-3">{s.modality ? MODALITY_LABEL[s.modality] : "Todas"}</td>
-              {!compact && (
-                <td className="px-3 py-3 text-xs text-muted-foreground">
-                  {formatDateTime(s.window_start)} – {formatDateTime(s.window_end)}
-                </td>
-              )}
-              <td className="px-3 py-3">
+              <td className="px-4 py-3 font-mono text-xs whitespace-nowrap" title={s.id_sync}>
+                {s.id_sync.slice(0, 8)}
+              </td>
+              <td className="px-4 py-3">
+                <Badge variant={s.type === "insert" ? "blue" : "secondary"}>{syncTypeLabel(s)}</Badge>
+              </td>
+              <td className="px-4 py-3 whitespace-nowrap">{syncModality(s)}</td>
+              <td className="num px-4 py-3 whitespace-nowrap text-muted-foreground">{syncWindow(s)}</td>
+              <td className="px-4 py-3">
                 <RunStatusBadge status={s.status} stopping={stopping.has(s.id_sync)} />
               </td>
-              <td className="num px-3 py-3 text-right">{s.cursor ?? "—"}</td>
-              <td className="num px-3 py-3 text-right">{s.procurement_count != null ? integer.format(s.procurement_count) : "—"}</td>
-              <td className="px-3 py-3 text-xs whitespace-nowrap text-muted-foreground">{formatDateTime(s.started_at)}</td>
-              <td className="num px-3 py-3 whitespace-nowrap">{formatDuration(s.started_at, s.finished_at)}</td>
-              <td className="px-5 py-3 text-right">
+              <td className="px-4 py-3 font-mono text-xs whitespace-nowrap text-muted-foreground">{s.cursor ?? "—"}</td>
+              <td className="num px-4 py-3 text-right font-semibold">{s.procurement_count != null ? integer.format(s.procurement_count) : "—"}</td>
+              <td className="num px-4 py-3 whitespace-nowrap text-muted-foreground">{formatShortDateTime(s.started_at)}</td>
+              <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">{s.finished_at ? formatShortDateTime(s.finished_at) : "—"}</td>
+              <td className="px-4 py-3 text-right">
                 {s.status === "running" ? (
-                  <Button size="sm" variant="outline" onClick={() => act(s, "stop")} loading={busy === s.id_sync} disabled={stopping.has(s.id_sync)}>
+                  <Button size="sm" variant="ghost" onClick={() => act(s, "stop")} loading={busy === s.id_sync} disabled={stopping.has(s.id_sync)}>
                     {busy !== s.id_sync && <SquareIcon />} Parar
                   </Button>
                 ) : s.status === "failed" || s.status === "stopped" ? (
-                  <Button size="sm" variant="outline" onClick={() => act(s, "retry")} loading={busy === s.id_sync}>
-                    {busy !== s.id_sync && <RotateCwIcon />} Tentar de novo
+                  <Button size="sm" variant="ghost" onClick={() => act(s, "retry")} loading={busy === s.id_sync}>
+                    {busy !== s.id_sync && <RotateCwIcon />} Retomar
                   </Button>
                 ) : null}
               </td>
@@ -92,7 +96,7 @@ export function SyncTable({ syncs, compact }: { syncs: Sync[]; compact?: boolean
   )
 }
 
-/** /admin/sincronizacoes — GET /internal/sync (filter by status), stop and retry; polls every 5 s while one runs. */
+/** /admin/sincronizacoes — GET /internal/sync (status is the only filter), stop and retry; polls every 5 s while one runs. */
 export function Syncs() {
   const [filter, setFilter] = useState<Filter>("all")
   const [page, setPage] = useState(1)
@@ -102,9 +106,13 @@ export function Syncs() {
   const pages = syncs.data ? Math.max(1, Math.ceil(syncs.data.total / PAGE_SIZE)) : 1
 
   return (
-    <>
-      <PageHead title="Sincronizações" description="Leitura das contratações do PNCP, por modalidade e janela de datas." />
-      <div className="mb-4 max-w-full overflow-x-auto">
+    <div className="space-y-5">
+      <PageHead
+        title="Sincronizações"
+        description="Importação das contratações do PNCP. A lista atualiza a cada 5 s enquanto houver uma em andamento."
+        pills={running && <Pill lead={<Dot className="ml-2 bg-primary" pulse />}>Atualizando</Pill>}
+      />
+      <div className="no-scrollbar -mx-4 overflow-x-auto px-4">
         <Segmented
           label="Status"
           value={filter}
@@ -114,10 +122,10 @@ export function Syncs() {
           }}
           options={[
             { value: "all", label: "Todas" },
-            { value: "running", label: "Rodando" },
-            { value: "success", label: "Concluídas" },
-            { value: "failed", label: "Falharam" },
-            { value: "stopped", label: "Paradas" },
+            { value: "running", label: "Em andamento" },
+            { value: "failed", label: "Falhou" },
+            { value: "stopped", label: "Parada" },
+            { value: "success", label: "Concluída" },
           ]}
         />
       </div>
@@ -125,34 +133,35 @@ export function Syncs() {
         <LoadError error={syncs.error} onRetry={syncs.retry} />
       ) : !syncs.data ? (
         <Skeleton className="h-80" />
-      ) : syncs.data.data.length === 0 ? (
-        <Empty icon={<RotateCwIcon />} title="Nenhuma sincronização">
-          Nada com esse status.
-        </Empty>
       ) : (
-        <Panel
-          title={`${integer.format(syncs.data.total)} sincronizações`}
-          description={running ? "Atualiza a cada 5 segundos enquanto alguma roda." : undefined}
-          footer={
-            pages > 1 && (
-              <div className="flex w-full items-center justify-between text-sm">
+        <Card>
+          <SyncTable syncs={syncs.data.data} />
+          {syncs.data.data.length === 0 && (
+            <div className="p-5">
+              <Empty title="Nenhuma com esse status">Escolha outro status.</Empty>
+            </div>
+          )}
+          <CardFoot>
+            <span className="text-xs text-muted-foreground">
+              {syncs.data.data.length} de {integer.format(syncs.data.total)} · mais recentes primeiro
+            </span>
+            <span className="flex-1" />
+            {pages > 1 && (
+              <>
                 <Button size="sm" variant="ghost" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
                   Anterior
                 </Button>
-                <span className="text-muted-foreground">
-                  Página {page} de {pages}
+                <span className="num text-xs text-muted-foreground">
+                  {page} / {pages}
                 </span>
                 <Button size="sm" variant="ghost" disabled={page >= pages} onClick={() => setPage((p) => p + 1)}>
                   Próxima
                 </Button>
-              </div>
-            )
-          }
-          bodyClassName="py-0"
-        >
-          <SyncTable syncs={syncs.data.data} />
-        </Panel>
+              </>
+            )}
+          </CardFoot>
+        </Card>
       )}
-    </>
+    </div>
   )
 }

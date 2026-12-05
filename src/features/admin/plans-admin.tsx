@@ -1,26 +1,21 @@
 "use client"
 
 import { useState } from "react"
-import { motion } from "motion/react"
-import { PencilIcon, PlusIcon, SearchIcon, StarIcon, Trash2Icon, UserCogIcon } from "lucide-react"
+import { CheckIcon, InfoIcon, MinusIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
-import { Switch } from "@/components/ui/switch"
+import { Select } from "@/components/ui/select"
 import { useToast } from "@/components/ui/toaster"
-import { LoadError, PageHead, Panel, Skeleton } from "@/components/app/page"
+import { AppDialog, Card, CardHead, IconDot, LoadError, PageHead, Skeleton } from "@/components/app/page"
 import { Field } from "@/components/form/field"
 import { FormAlert } from "@/components/form/form-alert"
-import { EASE_OUT } from "@/components/motion/reveal"
-import { planFeatures } from "@/components/plan/plan-card"
+import { priceLabel } from "@/features/plan/my-plan"
 import { invalidate, useRemote } from "@/hooks/use-remote"
-import { formatDate } from "@/lib/dates"
-import { formatPrice } from "@/lib/format"
 import { apiMessage } from "@/lib/messages"
-import type { GetUserPlanRes, Plan, PlanCode, PlanInput } from "@/types/api"
-import { createPlanAction, deletePlanAction, getUserPlanAction, setUserPlanAction, updatePlanAction } from "./actions"
-import { ConfirmDialog } from "./confirm"
+import type { Plan, PlanCode, PlanInput } from "@/types/api"
+import { createPlanAction, deletePlanAction, setUserPlanAction, updatePlanAction } from "./actions"
 
 function usePlans() {
   return useRemote("admin:plans", async () => {
@@ -64,176 +59,173 @@ function toInput(d: Draft): PlanInput {
   }
 }
 
-/** Create (POST /internal/plan) or replace every field (PUT /internal/plan/:id). Empty limits mean unlimited. */
-function PlanDialog({ plan, open, onOpenChange }: { plan: Plan | null; open: boolean; onOpenChange: (v: boolean) => void }) {
+/** Create (POST /internal/plan), replace every field (PUT /internal/plan/:id) or remove (DELETE). Empty limits mean unlimited. */
+function PlanDialog({ plan, open, onClose }: { plan: Plan | null; open: boolean; onClose: () => void }) {
   const toast = useToast()
   const [draft, setDraft] = useState<Draft>(toDraft(plan ?? undefined))
   const [error, setError] = useState<string | null>(null)
-  const [saving, setSaving] = useState(false)
+  const [busy, setBusy] = useState<"save" | "remove" | null>(null)
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
   const nums = (v: string) => v.replace(/[^\d,.]/g, "")
+  const ints = (v: string) => v.replace(/\D/g, "")
 
   async function save() {
     if (!draft.name.trim()) return setError("Dê um nome ao plano.")
-    setSaving(true)
+    setBusy("save")
     setError(null)
     const res = plan ? await updatePlanAction(plan.id_plan, toInput(draft)) : await createPlanAction(toInput(draft))
-    setSaving(false)
+    setBusy(null)
     if (!res.ok) return setError(apiMessage(res.code))
-    toast({ title: plan ? "Plano atualizado" : "Plano criado", description: draft.name })
+    toast({ title: "Plano salvo", description: draft.name })
     invalidate("admin:plans")
-    onOpenChange(false)
+    onClose()
+  }
+
+  async function remove() {
+    if (!plan) return
+    setBusy("remove")
+    const res = await deletePlanAction(plan.id_plan)
+    setBusy(null)
+    if (!res.ok) return setError(apiMessage(res.code))
+    toast({ title: "Plano removido" })
+    invalidate("admin:plans")
+    onClose()
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl">
-        <DialogTitle>{plan ? `Editar ${plan.name}` : "Novo plano"}</DialogTitle>
-        <DialogDescription className="mt-1">Limites em branco são ilimitados. Preço em branco é &quot;sob consulta&quot;.</DialogDescription>
-        <div className="mt-6 grid gap-4">
-          <FormAlert show={!!error} title={error ?? ""} />
-          <div className="grid gap-4 sm:grid-cols-[140px_minmax(0,1fr)]">
-            <Field id="plan-code" label="Código">
-              <select id="plan-code" value={draft.code} onChange={(e) => set({ code: e.target.value })} className="h-11 rounded-xl border border-input bg-background px-3 text-sm">
-                <option value="free">free</option>
-                <option value="pro">pro</option>
-                <option value="premium">premium</option>
-              </select>
-            </Field>
-            <Field id="plan-name" label="Nome">
-              <Input id="plan-name" value={draft.name} maxLength={100} onChange={(e) => set({ name: e.target.value })} />
-            </Field>
-          </div>
-          <Field id="plan-description" label="Descrição" optional>
-            <Input id="plan-description" value={draft.description} onChange={(e) => set({ description: e.target.value })} />
-          </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="plan-price" label="Preço mensal (R$)">
-              <Input id="plan-price" inputMode="decimal" placeholder="Sob consulta" value={draft.price} onChange={(e) => set({ price: nums(e.target.value) })} />
-            </Field>
-            <Field id="plan-suppliers" label="Empresas">
-              <Input id="plan-suppliers" inputMode="numeric" placeholder="Ilimitadas" value={draft.max_suppliers} onChange={(e) => set({ max_suppliers: e.target.value.replace(/\D/g, "") })} />
-            </Field>
-            <Field id="plan-week" label="Buscas manuais por semana">
-              <Input id="plan-week" inputMode="numeric" placeholder="Ilimitadas" value={draft.week} onChange={(e) => set({ week: e.target.value.replace(/\D/g, "") })} />
-            </Field>
-            <Field id="plan-month" label="Buscas manuais por mês">
-              <Input id="plan-month" inputMode="numeric" placeholder="Ilimitadas" value={draft.month} onChange={(e) => set({ month: e.target.value.replace(/\D/g, "") })} />
-            </Field>
-          </div>
-          <div className="grid gap-3 rounded-2xl border border-border p-4 sm:grid-cols-2">
-            {(
-              [
-                ["auto_match", "Busca automática diária"],
-                ["opportunity_alerts", "Alertas de oportunidades"],
-                ["opportunity_export", "Exportação de oportunidades"],
-                ["is_default", "Plano padrão (novos usuários)"],
-              ] as const
-            ).map(([key, label]) => (
-              <label key={key} className="flex cursor-pointer items-center justify-between gap-3 text-sm">
-                {label}
-                <Switch checked={draft[key]} onCheckedChange={(v) => set({ [key]: v })} aria-label={label} />
-              </label>
-            ))}
-          </div>
-        </div>
-        <div className="mt-6 flex justify-end gap-2">
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={saving}>
+    <AppDialog
+      open={open}
+      onClose={() => !busy && onClose()}
+      size="md"
+      title={plan ? `Editar ${plan.name}` : "Novo plano"}
+      description="Limite vazio = ilimitado."
+      footer={
+        <>
+          {plan && !plan.is_default && (
+            <Button variant="ghost" className="mr-auto text-destructive" onClick={remove} loading={busy === "remove"} disabled={!!busy}>
+              {busy !== "remove" && <Trash2Icon />} Remover
+            </Button>
+          )}
+          <Button variant="outline" onClick={onClose} disabled={!!busy}>
             Cancelar
           </Button>
-          <Button onClick={save} loading={saving}>
-            {plan ? "Salvar" : "Criar plano"}
+          <Button onClick={save} loading={busy === "save"} disabled={!!busy}>
+            Salvar
           </Button>
+        </>
+      }
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        {error && (
+          <div className="sm:col-span-2">
+            <FormAlert show title={error} />
+          </div>
+        )}
+        <Field id="pc" label="Código">
+          <Select id="pc" className="font-mono" value={draft.code} onChange={(e) => set({ code: e.target.value })}>
+            <option value="free">free</option>
+            <option value="pro">pro</option>
+            <option value="premium">premium</option>
+          </Select>
+        </Field>
+        <Field id="pn" label="Nome">
+          <Input id="pn" value={draft.name} maxLength={100} onChange={(e) => set({ name: e.target.value })} />
+        </Field>
+        <Field id="pp" label="Preço mensal" hint="Vazio = sob consulta.">
+          <Input id="pp" inputMode="decimal" value={draft.price} onChange={(e) => set({ price: nums(e.target.value) })} />
+        </Field>
+        <Field id="ps" label="Empresas" hint="Vazio = ilimitado.">
+          <Input id="ps" inputMode="numeric" value={draft.max_suppliers} onChange={(e) => set({ max_suppliers: ints(e.target.value) })} />
+        </Field>
+        <Field id="pw" label="Buscas por semana">
+          <Input id="pw" inputMode="numeric" value={draft.week} onChange={(e) => set({ week: ints(e.target.value) })} />
+        </Field>
+        <Field id="pm" label="Buscas por mês">
+          <Input id="pm" inputMode="numeric" value={draft.month} onChange={(e) => set({ month: ints(e.target.value) })} />
+        </Field>
+        <div className="grid gap-3 rounded-xl border border-border bg-subtle p-4 sm:col-span-2 sm:grid-cols-2">
+          {(
+            [
+              ["auto_match", "Busca automática"],
+              ["opportunity_alerts", "Alertas"],
+              ["opportunity_export", "Exportação"],
+              ["is_default", "Plano padrão"],
+            ] as const
+          ).map(([key, label]) => (
+            <label key={key} className="flex cursor-pointer items-center gap-2.5 text-sm">
+              <Checkbox checked={draft[key]} onCheckedChange={(v) => set({ [key]: v === true })} />
+              {label}
+            </label>
+          ))}
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </AppDialog>
   )
 }
 
-/** Change a user's plan: GET then PUT /internal/user/:id/plan. The API has no user search, so it takes the id. */
+/** PUT /internal/user/:id/plan. The API has no user list or search, so it takes the id. */
 function UserPlan({ plans }: { plans: Plan[] }) {
   const toast = useToast()
   const [idUser, setIdUser] = useState("")
-  const [current, setCurrent] = useState<(GetUserPlanRes & { id: string }) | null>(null)
-  const [choice, setChoice] = useState("")
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState<"get" | "put" | null>(null)
-
-  async function lookup(e: React.FormEvent) {
-    e.preventDefault()
-    if (!idUser.trim()) return
-    setBusy("get")
-    setError(null)
-    const res = await getUserPlanAction(idUser.trim())
-    setBusy(null)
-    if (!res.ok) {
-      setCurrent(null)
-      return setError(res.status === 404 ? "Usuário não encontrado." : apiMessage(res.code))
-    }
-    setCurrent({ ...res.data, id: idUser.trim() })
-    setChoice(res.data.plan.id_plan)
-  }
+  const [choice, setChoice] = useState(() => (plans.find((p) => p.code === "pro") ?? plans[0])?.id_plan ?? "")
+  const [busy, setBusy] = useState(false)
 
   async function change() {
-    if (!current) return
-    setBusy("put")
-    const res = await setUserPlanAction(current.id, choice)
-    setBusy(null)
-    if (!res.ok) return setError(apiMessage(res.code))
+    const id = idUser.trim()
+    setBusy(true)
+    const res = await setUserPlanAction(id, choice)
+    setBusy(false)
+    if (!res.ok) return toast({ tone: "error", title: "Não foi possível trocar", description: res.status === 404 ? "Usuário não encontrado." : apiMessage(res.code) })
     const plan = plans.find((p) => p.id_plan === choice)
-    toast({ title: "Plano trocado", description: plan ? `Agora no ${plan.name}` : undefined })
-    setCurrent({ ...current, plan: plan ?? current.plan, user_plan: res.data.user_plan })
+    toast({ title: "Plano trocado", description: `${id} agora está no ${plan?.name ?? "novo plano"}.` })
+    setIdUser("")
   }
 
   return (
-    <Panel title="Plano de um usuário" description="Encerra o plano ativo e começa o novo na hora.">
-      <form onSubmit={lookup} className="flex gap-2">
-        <Input icon={<UserCogIcon />} placeholder="id do usuário (usr_…)" value={idUser} onChange={(e) => setIdUser(e.target.value)} className="font-mono text-sm" aria-label="Id do usuário" />
-        <Button type="submit" variant="outline" loading={busy === "get"}>
-          {busy !== "get" && <SearchIcon />} Consultar
+    <Card className="lg:col-span-8">
+      <CardHead band title="Trocar o plano de um usuário" description="A API ainda não lista usuários: informe o id_user." />
+      <div className="grid gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_180px_auto] sm:items-end">
+        <Field id="uid" label="id_user">
+          <Input id="uid" className="font-mono" placeholder="usr_…" value={idUser} onChange={(e) => setIdUser(e.target.value)} />
+        </Field>
+        <Field id="np" label="Novo plano">
+          <Select id="np" value={choice} onChange={(e) => setChoice(e.target.value)}>
+            {plans.map((p) => (
+              <option key={p.id_plan} value={p.id_plan}>
+                {p.name}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Button disabled={idUser.trim().length < 4 || !choice} loading={busy} onClick={change}>
+          Trocar plano
         </Button>
-      </form>
-      <div className="mt-3">
-        <FormAlert show={!!error} title={error ?? ""} />
       </div>
-      {current && (
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ease: EASE_OUT }} className="mt-4 space-y-4">
-          <div className="rounded-2xl bg-subtle p-4 text-sm ring-1 ring-border">
-            <p>
-              Plano atual: <span className="font-semibold">{current.plan.name}</span>
-              {current.user_plan ? ` desde ${formatDate(current.user_plan.started_at)}` : " (padrão)"}
-            </p>
-            <p className="text-muted-foreground">
-              {current.supplier_count} {current.supplier_count === 1 ? "empresa cadastrada" : "empresas cadastradas"}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <select value={choice} onChange={(e) => setChoice(e.target.value)} className="h-11 flex-1 rounded-xl border border-input bg-background px-3 text-sm" aria-label="Novo plano">
-              {plans.map((p) => (
-                <option key={p.id_plan} value={p.id_plan}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-            <Button onClick={change} loading={busy === "put"} disabled={choice === current.plan.id_plan}>
-              Trocar plano
-            </Button>
-          </div>
-        </motion.div>
-      )}
-    </Panel>
+    </Card>
   )
 }
 
+function YesNo({ value }: { value: boolean }) {
+  return value ? (
+    <span className="grid size-6 place-items-center rounded-full bg-success-soft text-success">
+      <CheckIcon className="size-3.5" strokeWidth={3} />
+    </span>
+  ) : (
+    <span className="grid size-6 place-items-center rounded-full bg-muted text-faint">
+      <MinusIcon className="size-3.5" />
+    </span>
+  )
+}
+
+const limit = (v: number | null) => (v == null ? "Ilimitado" : v)
+
 /** /admin/planos — plan CRUD and the plan of a user. */
 export function PlansAdmin() {
-  const toast = useToast()
   const plans = usePlans()
   const [editing, setEditing] = useState<{ plan: Plan | null } | null>(null)
-  const [removing, setRemoving] = useState<Plan | null>(null)
   return (
-    <>
-      <PageHead title="Planos e usuários" description="Os planos ativos e a troca de plano de um usuário.">
+    <div className="space-y-6">
+      <PageHead title="Planos e usuários" description="Limites e preços mudam sem mexer no código.">
         <Button onClick={() => setEditing({ plan: null })}>
           <PlusIcon /> Novo plano
         </Button>
@@ -243,57 +235,69 @@ export function PlansAdmin() {
       ) : !plans.data ? (
         <Skeleton className="h-64" />
       ) : (
-        <div className="grid gap-4 md:grid-cols-3">
-          {plans.data.map((p, i) => (
-            <motion.section key={p.id_plan} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE_OUT, delay: i * 0.06 }} className="flex flex-col rounded-[22px] border border-border bg-card p-5 shadow-xs">
-              <div className="flex items-center gap-2">
-                <h2 className="font-heading text-xl font-semibold">{p.name}</h2>
-                <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">{p.code}</code>
-                {p.is_default && (
-                  <Badge variant="blue">
-                    <StarIcon /> Padrão
-                  </Badge>
-                )}
+        <>
+          <Card>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="border-b border-border bg-subtle text-left text-xs text-muted-foreground">
+                  <tr>
+                    {["Plano", "Preço", "Empresas", "Busca manual", "Automática", "Alertas", "Exportação", ""].map((h, i) => (
+                      <th key={i} className="px-5 py-3 font-medium whitespace-nowrap">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {plans.data.map((p) => (
+                    <tr key={p.id_plan} className="hover:bg-subtle">
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold">{p.name}</span>
+                          <span className="font-mono text-xs text-muted-foreground">{p.code}</span>
+                          {p.is_default && <Badge variant="secondary">Padrão</Badge>}
+                        </div>
+                      </td>
+                      <td className="px-5 py-3.5 whitespace-nowrap">{priceLabel(p)}</td>
+                      <td className="num px-5 py-3.5">{limit(p.max_suppliers)}</td>
+                      <td className="num px-5 py-3.5 whitespace-nowrap">
+                        {p.manual_match_per_week == null && p.manual_match_per_month == null ? "Ilimitada" : `${p.manual_match_per_week ?? "∞"}/sem · ${p.manual_match_per_month ?? "∞"}/mês`}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <YesNo value={p.auto_match} />
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <YesNo value={p.opportunity_alerts} />
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <YesNo value={p.opportunity_export} />
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        <Button size="sm" variant="ghost" onClick={() => setEditing({ plan: p })}>
+                          <PencilIcon /> Editar
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+          <div className="grid gap-4 lg:grid-cols-12">
+            <UserPlan plans={plans.data} />
+            <Card className="lg:col-span-4">
+              <div className="flex h-full gap-3 p-5">
+                <IconDot icon={<InfoIcon />} />
+                <div className="text-sm">
+                  <p className="font-semibold">Sempre um plano padrão</p>
+                  <p className="text-muted-foreground">Quem não tem plano atribuído fica no padrão. A API recusa remover ou desmarcar o último.</p>
+                </div>
               </div>
-              <p className="num mt-2 font-heading text-2xl font-semibold">{p.price == null ? "Sob consulta" : p.price === 0 ? "Gratuito" : `R$ ${formatPrice(p.price)}`}</p>
-              <ul className="mt-4 flex-1 space-y-1.5 text-sm">
-                {planFeatures(p).map((f) => (
-                  <li key={f.label} className={f.included ? "" : "text-faint line-through"}>
-                    {f.label}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-5 flex gap-2">
-                <Button size="sm" variant="outline" className="flex-1" onClick={() => setEditing({ plan: p })}>
-                  <PencilIcon /> Editar
-                </Button>
-                <Button size="sm" variant="ghost" aria-label={`Remover ${p.name}`} onClick={() => setRemoving(p)} disabled={p.is_default} title={p.is_default ? "O plano padrão não pode ser removido" : undefined}>
-                  <Trash2Icon />
-                </Button>
-              </div>
-            </motion.section>
-          ))}
-        </div>
+            </Card>
+          </div>
+        </>
       )}
-      <div className="mt-6 max-w-2xl">{plans.data && <UserPlan plans={plans.data} />}</div>
-      {editing && <PlanDialog key={editing.plan?.id_plan ?? "new"} plan={editing.plan} open onOpenChange={(v) => !v && setEditing(null)} />}
-      <ConfirmDialog
-        open={!!removing}
-        onOpenChange={(v) => !v && setRemoving(null)}
-        title={`Remover o plano ${removing?.name ?? ""}?`}
-        description="Ele deixa de aparecer para novos usuários. Planos em uso ou o padrão não podem ser removidos."
-        confirmLabel="Remover"
-        destructive
-        onConfirm={async () => {
-          if (!removing) return
-          const res = await deletePlanAction(removing.id_plan)
-          setRemoving(null)
-          if (res.ok) {
-            toast({ title: "Plano removido" })
-            invalidate("admin:plans")
-          } else toast({ tone: "error", title: "Não foi possível remover", description: apiMessage(res.code) })
-        }}
-      />
-    </>
+      {editing && <PlanDialog key={editing.plan?.id_plan ?? "new"} plan={editing.plan} open onClose={() => setEditing(null)} />}
+    </div>
   )
 }
