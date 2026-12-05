@@ -26,6 +26,8 @@
   --color-sky-line: var(--sky-line);
   --color-sky-ink: var(--sky-ink);
   --color-deep: var(--deep);
+  /* Brand blue that stays the same in both themes, for blue blocks with white text. */
+  --color-brand: #0073c1;
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-success-soft: var(--success-soft);
