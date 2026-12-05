@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { useState } from "react"
 import { motion, useSpring } from "motion/react"
 import { Logo } from "@/components/brand/logo"
@@ -10,6 +11,7 @@ import { HeaderAccount } from "./header-account"
 
 export function SiteHeader() {
   const [hovered, setHovered] = useState<string | null>(null)
+  const pathname = usePathname()
   const { progress } = useWindowScroll()
   const scaleX = useSpring(progress, { stiffness: 220, damping: 40 })
 
@@ -25,7 +27,7 @@ export function SiteHeader() {
             {NAV_LINKS.map((link) => (
               <a
                 key={link.id}
-                href={`#${link.id}`}
+                href={pathname === "/" ? `#${link.id}` : `/#${link.id}`}
                 onMouseEnter={() => setHovered(link.id)}
                 className="relative rounded-full px-4 py-2 transition-colors hover:text-foreground"
               >

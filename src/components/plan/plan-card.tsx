@@ -3,6 +3,7 @@ import { CheckIcon, MinusIcon } from "lucide-react"
 import { cn } from "cn"
 import { Rings } from "@/components/decor/rings"
 import { buttonVariants } from "@/components/ui/button"
+import { CONTACT_URL } from "@/lib/contact"
 import { formatPrice } from "@/lib/format"
 import type { Plan } from "@/types/api"
 
@@ -26,17 +27,21 @@ type PlanCardProps = {
   plan: Plan
   highlighted?: boolean
   current?: boolean
+  /** Where the free plan's button goes (sign-up on the site). Paid plans go to the team contact. */
   ctaHref?: string
+  /** In the app every change goes through the team, even to the free plan. */
+  inApp?: boolean
   className?: string
 }
 
-export function PlanCard({ plan, highlighted = false, current = false, ctaHref = "/criar-conta", className }: PlanCardProps) {
-  const cta = plan.code === "free" || plan.is_default ? "Começar grátis" : "Falar com a equipe"
+export function PlanCard({ plan, highlighted = false, current = false, ctaHref = "/criar-conta", inApp = false, className }: PlanCardProps) {
+  const free = plan.code === "free" || plan.is_default
+  const cta = free && !inApp ? { label: "Começar grátis", href: ctaHref } : CONTACT_URL ? { label: "Falar com a equipe", href: CONTACT_URL } : null
   return (
     <div
       className={cn(
         "relative flex h-full flex-col overflow-hidden rounded-[28px] p-7",
-        highlighted ? "bg-primary text-primary-foreground shadow-lg" : "border border-border bg-card",
+        highlighted ? "bg-brand text-white shadow-lg" : "border border-border bg-card",
         className
       )}
     >
@@ -53,12 +58,12 @@ export function PlanCard({ plan, highlighted = false, current = false, ctaHref =
         <p className={cn("relative mt-2 text-sm", highlighted ? "text-white/80" : "text-muted-foreground")}>{plan.description}</p>
       )}
       <p className="num relative mt-6 font-heading text-[40px] leading-none font-semibold">
-        {plan.price != null ? (
+        {plan.price != null && plan.price > 0 ? (
           <>
             R$ {formatPrice(plan.price)}
             <span className={cn("font-sans text-sm font-normal", highlighted ? "text-white/70" : "text-muted-foreground")}>/mês</span>
           </>
-        ) : plan.code === "free" || plan.is_default ? (
+        ) : plan.price === 0 || plan.code === "free" || plan.is_default ? (
           "Gratuito"
         ) : (
           "Sob consulta"
@@ -70,7 +75,7 @@ export function PlanCard({ plan, highlighted = false, current = false, ctaHref =
             <span
               className={cn(
                 "grid size-5 shrink-0 place-items-center rounded-full",
-                f.included ? (highlighted ? "bg-white text-primary" : "bg-primary-soft text-primary") : highlighted ? "bg-white/15" : "bg-muted"
+                f.included ? (highlighted ? "bg-white text-brand" : "bg-primary-soft text-primary") : highlighted ? "bg-white/15" : "bg-muted"
               )}
             >
               {f.included ? <CheckIcon className="size-3" strokeWidth={3} /> : <MinusIcon className="size-3" />}
@@ -84,13 +89,12 @@ export function PlanCard({ plan, highlighted = false, current = false, ctaHref =
           <span className={cn("grid h-11 w-full place-items-center rounded-full text-sm font-semibold opacity-70", highlighted ? "bg-white/20" : "bg-muted")}>
             Seu plano
           </span>
-        ) : (
-          <Link
-            href={ctaHref}
-            className={cn(buttonVariants({ variant: highlighted ? "white" : "secondary", size: "lg" }), "w-full")}
-          >
-            {cta}
+        ) : cta ? (
+          <Link href={cta.href} className={cn(buttonVariants({ variant: highlighted ? "white" : "secondary", size: "lg" }), "w-full")}>
+            {cta.label}
           </Link>
+        ) : (
+          <p className={cn("text-center text-sm", highlighted ? "text-white/80" : "text-muted-foreground")}>Para assinar, fale com a equipe do Publikou.</p>
         )}
       </div>
     </div>

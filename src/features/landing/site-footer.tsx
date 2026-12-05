@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { useRef } from "react"
 import { motion, useScroll, useTransform } from "motion/react"
 import { ArrowUpIcon } from "lucide-react"
@@ -18,6 +19,7 @@ const COLUMNS = [
 
 export function SiteFooter() {
   const ref = useRef<HTMLElement>(null)
+  const pathname = usePathname()
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] })
   const wordY = useTransform(scrollYProgress, [0, 1], [140, 0])
   const wordOpacity = useTransform(scrollYProgress, [0, 1], [0, 1])
@@ -45,7 +47,7 @@ export function SiteFooter() {
                 <li key={l.label}>
                   {"href" in l && l.href ? (
                     l.href.startsWith("#") ? (
-                      <a href={l.href} className="transition-colors hover:text-primary">{l.label}</a>
+                      <a href={pathname === "/" ? l.href : `/${l.href}`} className="transition-colors hover:text-primary">{l.label}</a>
                     ) : (
                       <Link href={l.href} className="transition-colors hover:text-primary">{l.label}</Link>
                     )
