@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useEffect, useState, useTransition } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { LogOutIcon } from "lucide-react"
+import { ArrowRightIcon, LogOutIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { logoutAction } from "@/features/auth/actions"
 
@@ -17,7 +17,7 @@ function readName() {
  * Right side of the landing header: "Entrar / Criar conta", or the person's name and "Sair" when signed in.
  * Read on the client so the landing stays a static page.
  */
-export function HeaderAccount() {
+export function HeaderAccount({ hideApp = false }: { hideApp?: boolean }) {
   const [name, setName] = useState<string | null | undefined>(undefined)
   const [pending, startTransition] = useTransition()
   useEffect(() => setName(readName()), [])
@@ -32,9 +32,16 @@ export function HeaderAccount() {
             </span>
             Olá, <span className="font-semibold">{name}</span>
           </span>
-          <Button variant="ghost" loading={pending} onClick={() => startTransition(() => logoutAction())}>
-            {!pending && <LogOutIcon />} Sair
+          <Button variant="ghost" size="icon" aria-label="Sair" title="Sair" loading={pending} onClick={() => startTransition(() => logoutAction())}>
+            {!pending && <LogOutIcon />}
           </Button>
+          {!hideApp && (
+            <Button asChild>
+              <Link href="/inicio">
+                Abrir o Publikou <ArrowRightIcon />
+              </Link>
+            </Button>
+          )}
         </motion.div>
       ) : (
         <motion.div key="out" initial={false} animate={{ opacity: name === undefined ? 0 : 1 }} className="flex items-center gap-1">
