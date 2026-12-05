@@ -1,105 +1,184 @@
 "use client"
 
 import Link from "next/link"
-import type { ReactNode } from "react"
-import { motion } from "motion/react"
-import { ArrowRightIcon, BadgeCheckIcon, CalendarIcon, LogOutIcon, MailIcon, PhoneIcon, ShieldCheckIcon, UserIcon } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
-import { Button, buttonVariants } from "@/components/ui/button"
-import { LoadError, PageHead, Panel, Skeleton } from "@/components/app/page"
+import { useRef } from "react"
+import { motion, useScroll, useTransform } from "motion/react"
+import { ArrowRightIcon, BadgeCheckIcon, Building2Icon, ChevronRightIcon, HeartIcon, LogOutIcon, PlusIcon, SearchIcon, ShieldCheckIcon } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Avatar, IconDot, LoadError, Skeleton } from "@/components/app/page"
+import { Floaters } from "@/components/decor/floaters"
+import { Rings } from "@/components/decor/rings"
 import { EASE_OUT } from "@/components/motion/reveal"
+import { CompatRing } from "@/components/opportunity/compat-ring"
 import { logoutAction } from "@/features/auth/actions"
-import { initials, useApp } from "@/features/app/app-provider"
-import { formatDate, formatDateTime, relativeTime } from "@/lib/dates"
+import { supplierName, useApp } from "@/features/app/app-provider"
+import { useUsage } from "@/features/app/usage-mini"
+import { useTopOpportunities } from "@/features/companies/data"
+import { priceLabel } from "@/features/plan/my-plan"
 import { formatPhone } from "@/features/auth/validation"
+import { useRemote } from "@/hooks/use-remote"
+import { formatShortDate } from "@/lib/dates"
+import { COMPANY_SIZE_LABEL, formatTaxId, scoreToPercent } from "@/lib/format"
+import { internalGet } from "@/lib/internal"
+import type { Opportunity, Paginated, Supplier } from "@/types/api"
 
-function Row({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+function CompanyRow({ supplier, index }: { supplier: Supplier; index: number }) {
+  const top = useTopOpportunities(supplier.id_supplier, 1)
+  const best = top.data?.data[0] ? scoreToPercent(top.data.data[0].score) : 0
   return (
-    <div className="flex items-center gap-3 py-3.5">
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-soft text-primary [&_svg]:size-4">{icon}</span>
+    <Link href={`/empresas/${supplier.id_supplier}`} className="group flex items-center gap-4 rounded-[22px] border border-border bg-card p-4 shadow-xs transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-md">
+      <Avatar name={supplierName(supplier)} className="size-12 text-sm" tone={index % 2 ? "bg-sky-soft text-sky-ink" : "bg-primary-soft text-primary-ink"} />
       <div className="min-w-0 flex-1">
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <div className="truncate font-medium">{children}</div>
+        <p className="truncate font-semibold">{supplierName(supplier)}</p>
+        <p className="truncate font-mono text-xs text-muted-foreground">
+          {COMPANY_SIZE_LABEL[supplier.company_size]} · {formatTaxId(supplier.tax_id)}
+        </p>
       </div>
-    </div>
+      <div className="hidden text-right sm:block">
+        <p className="text-xs text-muted-foreground">Melhor</p>
+        <p className="num font-semibold">{best}%</p>
+      </div>
+      <CompatRing percent={best} size={40} />
+      <ChevronRightIcon className="size-4 text-faint transition-transform group-hover:translate-x-0.5" />
+    </Link>
   )
 }
 
-/** /conta — GET /internal/user/:id and the plan. The API has no profile edit yet, so this page only reads. */
+/** Interested opportunities and manual searches of the month, summed across the companies. */
+function useTotals(suppliers: Supplier[] | undefined) {
+  const key = suppliers ? `opps:totals:${suppliers.map((s) => s.id_supplier).join(",")}` : null
+  return useRemote(key, async (signal) => {
+    const list = suppliers ?? []
+    const counts = await Promise.all(list.map((s) => internalGet<Paginated<Opportunity>>(`/supplier/${s.id_supplier}/opportunity`, { status: "interested", page: 1, page_size: 1 }, { signal }).then((r) => r.total)))
+    return counts.reduce((a, b) => a + b, 0)
+  })
+}
+
+/** /conta — GET /internal/user/:id, the plan and the companies. The API has no profile edit or password change yet. */
 export function Account() {
-  const { me, error, retry } = useApp()
+  const { me, suppliers, active, error, retry } = useApp()
+  const cover = useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({ target: cover, offset: ["start start", "end start"] })
+  const y1 = useTransform(scrollYProgress, [0, 1], [0, 90])
+  const y2 = useTransform(scrollYProgress, [0, 1], [0, -60])
+  const interested = useTotals(suppliers)
+  const usage = useUsage(active?.id_supplier)
   if (error) return <LoadError error={error} onRetry={retry} />
   if (!me)
     return (
-      <div className="space-y-4">
-        <Skeleton className="h-10 w-48" />
-        <Skeleton className="h-64" />
+      <div className="space-y-6">
+        <Skeleton className="h-64 rounded-[30px]" />
+        <Skeleton className="h-28" />
       </div>
     )
-  const { user, plan, supplier_count } = me
+  const { user, plan } = me
+  const limit = plan.max_suppliers
+  const count = suppliers?.length ?? me.supplier_count
+  const adm = user.type === "adm"
+  const auto = plan.auto_match
+
   return (
-    <>
-      <PageHead title="Perfil" description="Os dados da sua conta no Publikou." />
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <Panel title="Sua conta" bodyClassName="py-1">
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE_OUT }} className="flex items-center gap-4 border-b border-border py-5">
-            <span className="grid size-16 shrink-0 place-items-center rounded-full bg-primary font-heading text-xl font-semibold text-primary-foreground">{initials(user.full_name)}</span>
-            <div className="min-w-0">
-              <p className="truncate font-heading text-2xl font-semibold">{user.full_name}</p>
-              <div className="mt-1 flex flex-wrap gap-1.5">
-                <Badge variant="blue">Plano {plan.name}</Badge>
-                {user.type === "adm" && (
-                  <Badge variant="secondary">
-                    <ShieldCheckIcon /> Administrador
-                  </Badge>
-                )}
-              </div>
+    <div className="space-y-6">
+      <section ref={cover} className="relative overflow-hidden rounded-[30px] bg-deep text-white">
+        <motion.div style={{ y: y1 }} className="absolute -top-40 -right-24 size-[520px]">
+          <Rings className="inset-0 size-full" color="rgba(125,184,229,.22)" width={1.5} />
+        </motion.div>
+        <motion.div style={{ y: y2 }} className="absolute bottom-[-180px] -left-20 size-[360px]">
+          <Rings className="inset-0 size-full" color="rgba(125,184,229,.14)" />
+        </motion.div>
+        <Floaters
+          items={[
+            { shape: "square", className: "right-[30%] top-8 size-12", tone: "white", motion: "spin", duration: 18, y: y1 },
+            { shape: "squareFill", className: "right-[12%] bottom-10 size-8", tone: "whiteFill", motion: "sway" },
+            { shape: "plus", className: "left-[44%] top-10 size-5", tone: "white", motion: "spin", duration: 10 },
+            { shape: "dots", className: "right-[44%] bottom-4 size-16", tone: "white", motion: "bob", y: y2 },
+          ]}
+        />
+        <div className="relative flex flex-col gap-6 px-6 pt-16 pb-7 sm:flex-row sm:items-end sm:px-10 sm:pt-24 sm:pb-9">
+          <motion.div initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.45, ease: EASE_OUT }} className="relative w-fit">
+            <Avatar name={user.full_name} className="size-24 text-3xl ring-4 ring-white/10 sm:size-28" tone="bg-primary text-white" />
+            <span className="absolute right-1 bottom-1 grid size-7 place-items-center rounded-full bg-[#38b4f5] text-[#02233a] ring-4 ring-deep">{adm ? <ShieldCheckIcon className="size-3.5" /> : <BadgeCheckIcon className="size-3.5" />}</span>
+          </motion.div>
+          <div className="min-w-0 flex-1 space-y-2">
+            <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-[40px]">{user.full_name}</h1>
+            <p className="text-[#b3c6dc]">
+              {user.email}
+              {user.phone ? ` · ${formatPhone(user.phone)}` : ""}
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium">{adm ? "Administrador" : "Fornecedor"}</span>
+              <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium">Desde {formatShortDate(user.created_at)}</span>
+              <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium">{user.email_verified_at ? "E-mail confirmado" : "E-mail não confirmado"}</span>
+            </div>
+          </div>
+          <button type="button" onClick={() => logoutAction()} className="press inline-flex h-10 w-fit items-center gap-2 rounded-full bg-white/10 px-5 text-sm font-semibold hover:bg-white/15">
+            <LogOutIcon className="size-4" /> Sair
+          </button>
+        </div>
+      </section>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        {(
+          [
+            [<Building2Icon key="b" />, "Empresas", `${count}${limit == null ? "" : ` de ${limit}`}`, `no plano ${plan.name}`],
+            [<HeartIcon key="h" />, "Me interessa", interested.data ?? "…", "oportunidades marcadas"],
+            [<SearchIcon key="s" />, auto ? "Busca" : "Buscas no mês", auto ? "Automática" : (usage.data?.manual.month_used ?? "…"), auto ? "roda sozinha todo dia" : "da empresa ativa"],
+          ] as const
+        ).map(([icon, label, value, foot], i) => (
+          <motion.div key={label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 + i * 0.06, duration: 0.4, ease: EASE_OUT }} className="flex items-center gap-4 rounded-[22px] bg-subtle p-5 ring-1 ring-border">
+            <IconDot icon={icon} className="size-12 [&_svg]:size-5" tone={i === 1 ? "bg-sky-soft text-sky-ink" : "bg-primary-soft text-primary"} />
+            <div>
+              <p className="text-sm text-muted-foreground">{label}</p>
+              <p className="num font-heading text-2xl leading-tight font-semibold">{value}</p>
+              <p className="text-xs text-muted-foreground">{foot}</p>
             </div>
           </motion.div>
-          <div className="divide-y divide-border">
-            <Row icon={<MailIcon />} label="E-mail">
-              <span className="flex items-center gap-2">
-                {user.email}
-                {user.email_verified_at && (
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-success">
-                    <BadgeCheckIcon className="size-3.5" /> confirmado
-                  </span>
-                )}
-              </span>
-            </Row>
-            <Row icon={<PhoneIcon />} label="Celular">
-              {user.phone ? formatPhone(user.phone) : <span className="text-muted-foreground">Não informado</span>}
-            </Row>
-            <Row icon={<CalendarIcon />} label="Conta criada em">
-              {formatDate(user.created_at)}
-            </Row>
-            <Row icon={<UserIcon />} label="Último acesso">
-              {user.last_login_at ? (
-                <span title={formatDateTime(user.last_login_at)}>{relativeTime(user.last_login_at)}</span>
-              ) : (
-                "—"
-              )}
-            </Row>
-          </div>
-        </Panel>
-        <div className="space-y-5">
-          <Panel title="Plano">
-            <p className="font-heading text-2xl font-semibold">{plan.name}</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {supplier_count} {supplier_count === 1 ? "empresa" : "empresas"}
-              {plan.max_suppliers != null ? ` de ${plan.max_suppliers}` : " (sem limite)"}
-            </p>
-            <Link href="/plano" className={buttonVariants({ variant: "outline", size: "sm", className: "mt-4" })}>
-              Ver meu plano <ArrowRightIcon />
-            </Link>
-          </Panel>
-          <Panel title="Sessão" description="Sair encerra a sessão só neste dispositivo.">
-            <Button variant="outline" onClick={() => logoutAction()}>
-              <LogOutIcon /> Sair
+        ))}
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-12">
+        <div className="space-y-3 lg:col-span-7">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="font-heading text-lg font-semibold">Suas empresas</h2>
+            <Button asChild size="sm" variant="ghost">
+              <Link href="/empresas">
+                <PlusIcon /> Adicionar
+              </Link>
             </Button>
-          </Panel>
+          </div>
+          {!suppliers ? <Skeleton className="h-20" /> : suppliers.map((s, i) => <CompanyRow key={s.id_supplier} supplier={s} index={i} />)}
+        </div>
+        <div className="lg:col-span-5">
+          <div className="relative h-full min-h-[260px] overflow-hidden rounded-[26px] bg-primary p-6 text-white shadow-md">
+            <Rings className="-right-20 -bottom-24 size-[300px]" color="rgba(255,255,255,.16)" />
+            <div className="relative flex h-full flex-col">
+              <div className="flex items-center justify-between">
+                {/* eslint-disable-next-line @next/next/no-img-element -- brand SVG */}
+                <img src="/brand/publikou-simbolo-branco.svg" alt="" className="h-[26px]" />
+                <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">{auto ? "Busca automática" : "Busca manual"}</span>
+              </div>
+              <p className="mt-8 text-sm text-white/70">Seu plano</p>
+              <p className="font-heading text-4xl font-semibold">{plan.name}</p>
+              <p className="text-white/80">{priceLabel(plan)}</p>
+              <div className="mt-auto pt-6">
+                <div className="flex justify-between text-sm">
+                  <span className="text-white/70">Empresas</span>
+                  <span className="num font-semibold">
+                    {count} de {limit == null ? "∞" : limit}
+                  </span>
+                </div>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20">
+                  <div className="h-full origin-left rounded-full bg-white" style={{ transform: `scaleX(${limit ? Math.min(1, count / limit) : 0.2})` }} />
+                </div>
+                <Link href="/plano" className="press mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-[#005c9c]">
+                  Ver planos <ArrowRightIcon className="size-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-    </>
+      <p className="px-1 text-xs text-muted-foreground">Editar perfil e trocar senha ainda não têm endpoint, por isso não aparecem aqui.</p>
+    </div>
   )
 }
