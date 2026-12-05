@@ -64,7 +64,14 @@ export function AuthShell({ children }: { children: ReactNode }) {
   )
 }
 
-export function AuthHeading({ title, description }: { title: ReactNode; description?: ReactNode }) {
+export function AuthHeading({ title, description, align = "center" }: { title: ReactNode; description?: ReactNode; align?: "center" | "left" }) {
+  if (align === "left")
+    return (
+      <div className="space-y-1.5">
+        <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-[28px]">{title}</h1>
+        {description && <p className="text-sm text-muted-foreground">{description}</p>}
+      </div>
+    )
   return (
     <div className="space-y-2 text-center">
       <h1 className="font-heading text-[28px] leading-tight font-semibold tracking-tight">{title}</h1>

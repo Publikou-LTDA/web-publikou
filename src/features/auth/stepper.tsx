@@ -1,10 +1,11 @@
 "use client"
 
+import type { ReactNode } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { EASE_OUT } from "@/components/motion/reveal"
 
 /** "Passo 1 de 2 · Sua conta" with a segmented progress bar. */
-export function Stepper({ steps, current }: { steps: string[]; current: number }) {
+export function Stepper({ steps, current, icons }: { steps: string[]; current: number; icons?: ReactNode[] }) {
   return (
     <div className="space-y-2.5">
       <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
@@ -12,7 +13,8 @@ export function Stepper({ steps, current }: { steps: string[]; current: number }
           Passo {current + 1} de {steps.length}
         </span>
         <AnimatePresence mode="wait" initial={false}>
-          <motion.span key={current} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }} className="text-primary">
+          <motion.span key={current} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }} className="inline-flex items-center gap-1.5 text-primary [&_svg]:size-3.5">
+            {icons?.[current]}
             {steps[current]}
           </motion.span>
         </AnimatePresence>
