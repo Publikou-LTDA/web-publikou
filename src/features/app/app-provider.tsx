@@ -21,9 +21,12 @@ type AppState = {
 }
 
 const AppContext = createContext<AppState | null>(null)
+
+/** Administrators only see the administration area (and their profile), never the supplier one. */
+export const ADMIN_PAGES = /^\/(?:admin(?:\/|$)|conta$)/
 const ACTIVE_KEY = "pk-active-supplier"
 
-async function fetchMe(): Promise<Me> {
+export async function fetchMe(): Promise<Me> {
   const res = await fetch("/api/me", { headers: { Accept: "application/json" } })
   if (res.status === 401) {
     window.location.assign(`/entrar?sessao=expirada&voltar=${encodeURIComponent(window.location.pathname)}`)
