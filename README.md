@@ -38,7 +38,7 @@ npm run preview
 
 ### Deploy
 
-Na Vercel, o `vercel.json` usa `npm run build:vercel` (`scripts/build-vercel.js`): os arquivos do navegador vão para a CDN e o servidor vira uma função (`server/vercel.ts`). Cadastre `VITE_API_URL` e `VITE_CONTACT_URL` nas variáveis do projeto e faça um novo deploy sempre que mudarem.
+Na Vercel, o `vercel.json` usa `npm run build:vercel` (`scripts/build-vercel.js`): os arquivos do navegador vão para a CDN e o servidor vira uma função (`server/vercel.ts`). Cadastre `VITE_API_URL`, `VITE_CONTACT_URL` e `VITE_PROCUREMENT_URL` nas variáveis do projeto e faça um novo deploy sempre que mudarem (elas entram no build).
 
 Fora da Vercel, rode `npm run build` e mantenha um processo Node com `npm start`. Só os arquivos estáticos não bastam, porque o login e as chamadas ao backend passam pelo servidor.
 
@@ -120,6 +120,18 @@ As leituras do navegador passam por `/api/internal/*` (`server/api.ts`), que só
 | `/admin/conferencia` | `GET .../classification/sample`, `POST .../classification/review` |
 | `/admin/classificacao-externa` | `GET .../classification/export` (CSV), `POST .../classification/import` (lotes de 1000, simulação antes) |
 | `/admin/planos` | `POST`, `PUT`, `DELETE /internal/plan`, `PUT /internal/user/:id/plan` |
+
+### Planos pagos (ainda não lançados)
+
+Tudo o que envolve plano pago fica atrás de `PAID_PLANS` em `src/lib/launch.ts` (hoje `false`): as telas `/planos` e `/plano` redirecionam, a landing não mostra a seção de planos, o menu não tem "Meu plano" e as telas não mostram nome de plano, "Uso da busca", contadores ou avisos de limite. A busca manual continua; se o backend recusar pelo limite, aparece uma mensagem neutra com a data da próxima busca. A tela de administração de planos (`/admin/planos`) continua. Para lançar, troque para `true`.
+
+### Link da licitação
+
+O botão "Quero participar" monta o link com `VITE_PROCUREMENT_URL` a partir do número de controle do PNCP (`external_id_procurement`, no formato `CNPJ-1-SEQUENCIAL/ANO`). Sem a variável, usa a página do edital no PNCP; sem número de controle reconhecível, usa o `origin_url`. Sem nenhum dos dois, o botão vira "Me interessa".
+
+### Administradores
+
+Quem é `adm` só vê a administração: o login leva para `/admin`, e as telas de fornecedor (`/inicio`, `/empresas`, oportunidades, cadastro de empresa) redirecionam para lá. O perfil (`/conta`) mostra só a capa.
 
 O que a API ainda não tem fica de fora das telas: edição de perfil, troca de senha logado, busca de usuários, nome do município salvo e exportação de oportunidades.
 

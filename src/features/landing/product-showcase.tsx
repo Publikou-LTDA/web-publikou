@@ -7,11 +7,12 @@ import { CompatRing } from "@/components/opportunity/compat-ring"
 import { DeadlineBadge, NewBadge } from "@/components/opportunity/badges"
 import { formatMoney } from "@/lib/format"
 import { DEMO_OPPORTUNITIES } from "./content"
+import { PAID_PLANS } from "@/lib/launch"
 
 const NAV = [
   { icon: TargetIcon, label: "Oportunidades", count: 5 },
   { icon: Building2Icon, label: "Empresas" },
-  { icon: CreditCardIcon, label: "Meu plano" },
+  ...(PAID_PLANS ? [{ icon: CreditCardIcon, label: "Meu plano" }] : []),
   { icon: CircleUserIcon, label: "Perfil" },
 ]
 

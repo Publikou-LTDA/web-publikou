@@ -1,4 +1,5 @@
 import type { BenefitType, Modality, Plan } from "@/types/api"
+import { PAID_PLANS } from "@/lib/launch"
 
 /** Illustrative opportunities for the product preview on the landing page (not live data). */
 export type DemoOpportunity = {
@@ -23,7 +24,8 @@ export const DEMO_OPPORTUNITIES: DemoOpportunity[] = [
 export const NAV_LINKS = [
   { id: "como-funciona", label: "Como funciona" },
   { id: "compatibilidade", label: "Compatibilidade" },
-  { id: "planos", label: "Planos" },
+  // Planos pagos ainda não lançados (src/lib/launch.ts): a seção sai da página e do menu.
+  ...(PAID_PLANS ? [{ id: "planos", label: "Planos" } as const] : []),
   { id: "duvidas", label: "Dúvidas" },
 ] as const
 

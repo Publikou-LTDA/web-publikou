@@ -5,12 +5,15 @@ import { useRemote } from "@/hooks/use-remote"
 import { internalGet } from "@/lib/internal"
 import type { Opportunity, Paginated, Sync } from "@/types/api"
 import { useApp } from "./app-provider"
+import { PAID_PLANS } from "@/lib/launch"
 
 export type NavItem = { href: string; match: RegExp; label: string; icon: ReactNode; count?: number }
 
-/** "user" for the supplier area, "admin" under /admin (the prototype's Fornecedor/Admin switch). */
+/** "admin" for administrators (they only use the administration area) and under /admin; "user" for suppliers. */
 export function useView() {
-  return useLocation().pathname.startsWith("/admin") ? "admin" : "user"
+  const { isAdmin } = useApp()
+  const { pathname } = useLocation()
+  return isAdmin || pathname.startsWith("/admin") ? "admin" : "user"
 }
 
 /** New (unanswered) open opportunities of a company: everything open minus the answered and the e-mailed ones. */
@@ -30,7 +33,7 @@ export function useNav() {
   const user: NavItem[] = [
     { href: active ? `/empresas/${active.id_supplier}/oportunidades` : "/empresas", match: /^\/empresas\/[^/]+\/oportunidades/, label: "Oportunidades", icon: <TargetIcon />, count: fresh },
     { href: "/empresas", match: /^\/empresas(?!\/[^/]+\/oportunidades)/, label: "Empresas", icon: <Building2Icon /> },
-    { href: "/plano", match: /^\/plano/, label: "Meu plano", icon: <CreditCardIcon /> },
+    ...(PAID_PLANS ? [{ href: "/plano", match: /^\/plano/, label: "Meu plano", icon: <CreditCardIcon /> }] : []),
     { href: "/conta", match: /^\/conta/, label: "Perfil", icon: <CircleUserIcon /> },
   ]
   const admin: NavItem[] = isAdmin

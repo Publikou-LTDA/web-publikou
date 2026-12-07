@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogTitle, SheetContent } from "@/components/ui/dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Segmented } from "@/components/ui/segmented"
 import { Avatar, IconDot, Kbd } from "@/components/app/page"
 import { logoutAction } from "@/features/auth/actions"
 import { useWindowScroll } from "@/hooks/use-window-scroll"
@@ -17,6 +16,7 @@ import { supplierName, useApp } from "./app-provider"
 import { CommandMenu } from "./command-menu"
 import { useNav, usePageTitle, useView, type NavItem } from "./nav"
 import { UsageCard } from "./usage-mini"
+import { PAID_PLANS } from "@/lib/launch"
 
 const COLLAPSED_KEY = "pk3-collapsed"
 
@@ -45,9 +45,9 @@ function NavLink({ item, collapsed, layoutId, onNavigate }: { item: NavItem; col
   )
 }
 
-/** Company switcher (supplier view) or the operations card (admin view), plus the Fornecedor/Admin switch for admins. */
+/** Company switcher (supplier view) or the operations card (admin view). Administrators only have the admin view. */
 function ContextHead() {
-  const { suppliers, active, setActive, me, isAdmin } = useApp()
+  const { suppliers, active, setActive, me } = useApp()
   const view = useView()
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -83,7 +83,7 @@ function ContextHead() {
               <span className="block truncate text-sm font-semibold">{supplierName(active)}</span>
               <span className="block truncate text-xs text-muted-foreground">
                 {COMPANY_SIZE_LABEL[active.company_size]}
-                {me ? ` · plano ${me.plan.name}` : ""}
+                {PAID_PLANS && me ? ` · plano ${me.plan.name}` : ""}
               </span>
             </span>
             <ChevronsUpDownIcon className="size-4 shrink-0 text-faint" />
@@ -105,18 +105,6 @@ function ContextHead() {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      )}
-      {isAdmin && (
-        <Segmented
-          label="Área"
-          className="flex w-full"
-          value={view}
-          onChange={(v) => navigate(v === "admin" ? "/admin" : "/inicio")}
-          options={[
-            { value: "user", label: "Fornecedor" },
-            { value: "admin", label: "Admin" },
-          ]}
-        />
       )}
     </>
   )
@@ -192,7 +180,7 @@ function SideNav({ collapsed, setCollapsed, mobile, onNavigate }: { collapsed: b
           ))}
         </ul>
       </nav>
-      {!collapsed && view === "user" && <UsageCard />}
+      {PAID_PLANS && !collapsed && view === "user" && <UsageCard />}
       <div className="relative mt-2">
         <UserMenu collapsed={collapsed} />
       </div>

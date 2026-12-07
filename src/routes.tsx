@@ -10,6 +10,7 @@ import { getPlans } from "@/lib/plans"
 import { sessionRedirect } from "@/lib/session-redirect"
 import { ErrorPage } from "@/pages/error"
 import type { Plan } from "@/types/api"
+import { PAID_PLANS } from "@/lib/launch"
 
 /** What the server hands to the loaders while it renders a page. */
 export type ServerContext = { plans: () => Promise<Plan[]> }
@@ -38,7 +39,10 @@ export const routes: RouteObject[] = [
     shouldRevalidate: () => true,
     children: [
       page("/", () => import("@/pages/landing"), { shared: true }, plans),
-      page("/planos", () => import("@/pages/plans"), { title: "Planos", description: "Comece grátis. Os planos pagos acompanham mais empresas e buscam sozinhos todo dia.", shared: true }, plans),
+      // Planos pagos ainda não lançados (src/lib/launch.ts): /planos leva à página inicial.
+      PAID_PLANS
+        ? page("/planos", () => import("@/pages/plans"), { title: "Planos", description: "Comece grátis. Os planos pagos acompanham mais empresas e buscam sozinhos todo dia.", shared: true }, plans)
+        : { path: "/planos", caseSensitive: true, loader: () => redirect("/", 307) },
       {
         Component: AuthLayout,
         children: [
@@ -55,7 +59,8 @@ export const routes: RouteObject[] = [
         children: [
           page("/inicio", () => import("@/pages/home"), { title: "Início" }),
           page("/conta", () => import("@/pages/account"), { title: "Perfil" }),
-          page("/plano", () => import("@/pages/my-plan"), { title: "Meu plano" }, plans),
+          // Planos pagos ainda não lançados: /plano leva ao início da área logada.
+          PAID_PLANS ? page("/plano", () => import("@/pages/my-plan"), { title: "Meu plano" }, plans) : { path: "/plano", caseSensitive: true, loader: () => redirect("/inicio", 307) },
           page("/empresas", () => import("@/pages/companies/list"), { title: "Empresas" }),
           {
             Component: CompanyLayout,
