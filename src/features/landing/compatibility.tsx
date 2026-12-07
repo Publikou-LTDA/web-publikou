@@ -1,5 +1,3 @@
-"use client"
-
 import { useRef, useState } from "react"
 import { motion, useMotionValueEvent, useScroll, useTransform } from "motion/react"
 import { CheckIcon } from "lucide-react"

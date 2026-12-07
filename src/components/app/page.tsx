@@ -1,5 +1,3 @@
-"use client"
-
 import { useId, type ReactNode } from "react"
 import { motion } from "motion/react"
 import { ClockIcon } from "lucide-react"

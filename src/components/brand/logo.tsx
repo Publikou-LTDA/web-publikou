@@ -10,7 +10,6 @@ type LogoProps = {
   className?: string
 }
 
-/* eslint-disable @next/next/no-img-element -- SVG logos, no optimization needed */
 export function Logo({ height = 24, symbol = false, inverted = false, className }: LogoProps) {
   const style = { height }
   if (symbol) {

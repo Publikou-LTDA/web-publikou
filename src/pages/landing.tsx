@@ -1,3 +1,4 @@
+import { useLoaderData } from "react-router"
 import { Compatibility } from "@/features/landing/compatibility"
 import { Faq } from "@/features/landing/faq"
 import { FinalCta } from "@/features/landing/final-cta"
@@ -8,10 +9,10 @@ import { ProductShowcase } from "@/features/landing/product-showcase"
 import { SiteFooter } from "@/features/landing/site-footer"
 import { SiteHeader } from "@/features/landing/site-header"
 import { Stats } from "@/features/landing/stats"
-
-export const revalidate = 3600
+import type { Plan } from "@/types/api"
 
 export default function LandingPage() {
+  const plans = useLoaderData<Plan[]>()
   return (
     <div id="topo" className="min-h-dvh overflow-x-clip bg-background">
       <SiteHeader />
@@ -21,7 +22,7 @@ export default function LandingPage() {
         <Stats />
         <HowItWorks />
         <Compatibility />
-        <PlansSection />
+        <PlansSection plans={plans} />
         <Faq />
         <FinalCta />
       </main>

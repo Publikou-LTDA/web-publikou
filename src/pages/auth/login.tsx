@@ -1,13 +1,9 @@
-import type { Metadata } from "next"
+import { useSearchParams } from "react-router"
 import { LoginForm, type LoginNotice } from "@/features/auth/login-form"
 import { safeNext } from "@/features/auth/validation"
 
-export const metadata: Metadata = { title: "Entrar" }
-
-type Params = { email?: string; voltar?: string; confirmado?: string; senha?: string; sessao?: string }
-
-export default async function LoginPage({ searchParams }: { searchParams: Promise<Params> }) {
-  const params = await searchParams
-  const notice: LoginNotice | undefined = params.confirmado ? "confirmed" : params.senha === "redefinida" ? "password_reset" : params.sessao === "expirada" ? "expired" : undefined
-  return <LoginForm defaultEmail={params.email} notice={notice} next={safeNext(params.voltar)} />
+export default function LoginPage() {
+  const [params] = useSearchParams()
+  const notice: LoginNotice | undefined = params.get("confirmado") ? "confirmed" : params.get("senha") === "redefinida" ? "password_reset" : params.get("sessao") === "expirada" ? "expired" : undefined
+  return <LoginForm defaultEmail={params.get("email") ?? undefined} notice={notice} next={safeNext(params.get("voltar"))} />
 }

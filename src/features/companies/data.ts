@@ -1,5 +1,3 @@
-"use client"
-
 import { useRemote } from "@/hooks/use-remote"
 import { InternalError, internalGet } from "@/lib/internal"
 import type { Paginated, Opportunity, PreferencesRes, Supplier } from "@/types/api"

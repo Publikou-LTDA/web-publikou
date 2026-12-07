@@ -1,6 +1,4 @@
-"use client"
-
-import Link from "next/link"
+import { Link } from "react-router"
 import { useActionState, useState } from "react"
 import { motion } from "motion/react"
 import { ArrowRightIcon, CheckIcon } from "lucide-react"
@@ -35,10 +33,10 @@ export function ResetPasswordForm({ token }: { token: string }) {
           description={expired ? "O link para redefinir a senha vale por 1 hora. Peça outro para continuar." : "Ele pode estar incompleto ou já ter sido usado. Cada link troca a senha uma vez só."}
         />
         <div className="grid gap-3">
-          <Link href="/esqueci-senha" className={buttonVariants({ size: "xl", className: "w-full" })}>
+          <Link to="/esqueci-senha" className={buttonVariants({ size: "xl", className: "w-full" })}>
             Pedir um novo link
           </Link>
-          <Link href="/entrar" className="text-sm font-semibold text-primary-ink underline-offset-4 hover:underline">
+          <Link to="/entrar" className="text-sm font-semibold text-primary-ink underline-offset-4 hover:underline">
             Voltar para o login
           </Link>
         </div>
@@ -54,7 +52,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           <AuthHeading title="Senha alterada!" description="Por segurança, encerramos todas as sessões abertas. Entre com a nova senha." />
         </motion.div>
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
-          <Link href="/entrar?senha=redefinida" className={buttonVariants({ size: "xl", className: "w-full" })}>
+          <Link to="/entrar?senha=redefinida" className={buttonVariants({ size: "xl", className: "w-full" })}>
             Entrar <ArrowRightIcon />
           </Link>
         </motion.div>

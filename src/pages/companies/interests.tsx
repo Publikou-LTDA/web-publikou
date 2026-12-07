@@ -1,11 +1,10 @@
-"use client"
-
-import { Suspense, use } from "react"
+import { Suspense } from "react"
+import { useParams } from "react-router"
 import { CompanyPage } from "@/features/companies/company-page"
 import { CompanyView } from "@/features/companies/company-view"
 
-export default function CompanyInterestsPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params)
+export default function CompanyInterestsPage() {
+  const { id = "" } = useParams()
   return (
     <CompanyPage id={id}>
       {(supplier) => (

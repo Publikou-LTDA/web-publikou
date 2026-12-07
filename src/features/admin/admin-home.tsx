@@ -1,6 +1,4 @@
-"use client"
-
-import Link from "next/link"
+import { Link } from "react-router"
 import { useCallback, useState, type ReactNode } from "react"
 import { motion } from "motion/react"
 import { ActivityIcon, ArrowRightIcon, BadgeCheckIcon, CloudDownloadIcon, DatabaseIcon, LayersIcon, PlayIcon, RefreshCwIcon, TargetIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react"
@@ -85,7 +83,7 @@ export function AdminHome() {
             title="Últimas sincronizações"
             action={
               <Button asChild size="sm" variant="ghost">
-                <Link href="/admin/sincronizacoes">
+                <Link to="/admin/sincronizacoes">
                   Ver todas <ArrowRightIcon />
                 </Link>
               </Button>
@@ -122,7 +120,7 @@ export function AdminHome() {
             title="Execuções da classificação"
             action={
               <Button asChild size="sm" variant="ghost">
-                <Link href="/admin/classificacao">
+                <Link to="/admin/classificacao">
                   Abrir <ArrowRightIcon />
                 </Link>
               </Button>

@@ -1,10 +1,7 @@
+import { useLoaderData } from "react-router"
 import { MyPlan } from "@/features/plan/my-plan"
-import { getPublicPlans } from "@/lib/api"
+import type { Plan } from "@/types/api"
 
-export const metadata = { title: "Meu plano" }
-export const revalidate = 3600
-
-export default async function MyPlanPage() {
-  const plans = await getPublicPlans().catch(() => [])
-  return <MyPlan plans={plans} />
+export default function MyPlanPage() {
+  return <MyPlan plans={useLoaderData<Plan[]>()} />
 }

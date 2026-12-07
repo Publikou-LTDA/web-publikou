@@ -1,5 +1,3 @@
-"use client"
-
 import { useRef } from "react"
 import { motion, useScroll, useTransform } from "motion/react"
 import { Building2Icon, CircleUserIcon, CreditCardIcon, TargetIcon } from "lucide-react"

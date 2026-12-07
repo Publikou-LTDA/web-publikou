@@ -1,5 +1,3 @@
-"use client"
-
 import type { ReactNode } from "react"
 import { LoadError, Skeleton } from "@/components/app/page"
 import { useApp } from "@/features/app/app-provider"

@@ -1,6 +1,4 @@
-"use client"
-
-import Link from "next/link"
+import { Link } from "react-router"
 import { useRef } from "react"
 import { motion, useScroll, useTransform } from "motion/react"
 import { ArrowRightIcon, BadgeCheckIcon, Building2Icon, ChevronRightIcon, HeartIcon, LogOutIcon, PlusIcon, SearchIcon, ShieldCheckIcon } from "lucide-react"
@@ -26,7 +24,7 @@ function CompanyRow({ supplier, index }: { supplier: Supplier; index: number }) 
   const top = useTopOpportunities(supplier.id_supplier, 1)
   const best = top.data?.data[0] ? scoreToPercent(top.data.data[0].score) : 0
   return (
-    <Link href={`/empresas/${supplier.id_supplier}`} className="group flex items-center gap-4 rounded-[22px] border border-border bg-card p-4 shadow-xs transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-md">
+    <Link to={`/empresas/${supplier.id_supplier}`} className="group flex items-center gap-4 rounded-[22px] border border-border bg-card p-4 shadow-xs transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-md">
       <Avatar name={supplierName(supplier)} className="size-12 text-sm" tone={index % 2 ? "bg-sky-soft text-sky-ink" : "bg-primary-soft text-primary-ink"} />
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold">{supplierName(supplier)}</p>
@@ -141,7 +139,7 @@ export function Account() {
           <div className="flex items-center justify-between px-1">
             <h2 className="font-heading text-lg font-semibold">Suas empresas</h2>
             <Button asChild size="sm" variant="ghost">
-              <Link href="/empresas">
+              <Link to="/empresas">
                 <PlusIcon /> Adicionar
               </Link>
             </Button>
@@ -153,7 +151,6 @@ export function Account() {
             <Rings className="-right-20 -bottom-24 size-[300px]" color="rgba(255,255,255,.16)" />
             <div className="relative flex h-full flex-col">
               <div className="flex items-center justify-between">
-                {/* eslint-disable-next-line @next/next/no-img-element -- brand SVG */}
                 <img src="/brand/publikou-simbolo-branco.svg" alt="" className="h-[26px]" />
                 <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">{auto ? "Busca automática" : "Busca manual"}</span>
               </div>
@@ -170,7 +167,7 @@ export function Account() {
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20">
                   <div className="h-full origin-left rounded-full bg-white" style={{ transform: `scaleX(${limit ? Math.min(1, count / limit) : 0.2})` }} />
                 </div>
-                <Link href="/plano" className="press mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-[#005c9c]">
+                <Link to="/plano" className="press mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-[#005c9c]">
                   Ver planos <ArrowRightIcon className="size-4" />
                 </Link>
               </div>

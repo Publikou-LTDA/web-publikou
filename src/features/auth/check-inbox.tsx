@@ -1,5 +1,3 @@
-"use client"
-
 import { useState, useTransition, type ReactNode } from "react"
 import { motion } from "motion/react"
 import { RotateCwIcon } from "lucide-react"

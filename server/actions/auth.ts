@@ -1,12 +1,10 @@
-"use server"
-
-import { redirect } from "next/navigation"
-import { ApiError } from "@/lib/api"
-import { backend } from "@/lib/backend"
-import { clearSession, getAccessToken, saveSession } from "@/lib/session"
+import { ApiError } from "../lib/api"
+import { backend } from "../lib/backend"
+import { clearSession, getAccessToken, saveSession } from "../lib/session"
 import type { Paginated, Supplier } from "@/types/api"
-import * as api from "./api"
-import { checkEmail, checkName, checkNewPassword, checkPhone, phoneDigits, safeNext } from "./validation"
+import * as api from "../lib/auth-api"
+import { redirect } from "../lib/redirect"
+import { checkEmail, checkName, checkNewPassword, checkPhone, phoneDigits, safeNext } from "@/features/auth/validation"
 
 export type FieldErrors = Partial<Record<"name" | "email" | "phone" | "password" | "confirm", string>>
 
@@ -31,7 +29,7 @@ export async function loginAction(_prev: ActionResult | null, form: FormData): P
   let tokens
   try {
     tokens = await api.login(email, password)
-    await saveSession(tokens)
+    saveSession(tokens)
   } catch (error) {
     return failure(error)
   }
@@ -118,7 +116,7 @@ export async function resetPasswordAction(_prev: ActionResult | null, form: Form
   } catch (error) {
     return failure(error)
   }
-  await clearSession()
+  clearSession()
   return { ok: true }
 }
 
@@ -130,6 +128,6 @@ export async function logoutAction() {
   } catch {
     // The session is cleared locally anyway.
   }
-  await clearSession()
+  clearSession()
   redirect("/")
 }

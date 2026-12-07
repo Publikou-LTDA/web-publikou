@@ -1,6 +1,4 @@
-"use client"
-
-import { useParams } from "next/navigation"
+import { useParams } from "react-router"
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
 import { invalidate, useRemote } from "@/hooks/use-remote"
 import { internalGetAll } from "@/lib/internal"

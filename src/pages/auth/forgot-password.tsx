@@ -1,9 +1,7 @@
-import type { Metadata } from "next"
+import { useSearchParams } from "react-router"
 import { ForgotPasswordFlow } from "@/features/auth/forgot-password-flow"
 
-export const metadata: Metadata = { title: "Esqueci a senha" }
-
-export default async function ForgotPasswordPage({ searchParams }: { searchParams: Promise<{ email?: string }> }) {
-  const { email } = await searchParams
-  return <ForgotPasswordFlow defaultEmail={email} />
+export default function ForgotPasswordPage() {
+  const [params] = useSearchParams()
+  return <ForgotPasswordFlow defaultEmail={params.get("email") ?? undefined} />
 }

@@ -1,7 +1,4 @@
-"use client"
-
-import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { Link, useNavigate } from "react-router"
 import { useState } from "react"
 import { motion } from "motion/react"
 import { Building2Icon, CheckIcon, ClockIcon, LockIcon, PlusIcon } from "lucide-react"
@@ -22,7 +19,7 @@ import { usePreferences, useTopOpportunities } from "./data"
 import { NewCompanyDialog } from "./new-company-dialog"
 
 function CompanyCard({ supplier, index }: { supplier: Supplier; index: number }) {
-  const router = useRouter()
+  const navigate = useNavigate()
   const { active, setActive } = useApp()
   const prefs = usePreferences(supplier.id_supplier)
   const top = useTopOpportunities(supplier.id_supplier, 1)
@@ -47,7 +44,7 @@ function CompanyCard({ supplier, index }: { supplier: Supplier; index: number })
             </span>
           )}
         </div>
-        <Link href={`/empresas/${supplier.id_supplier}`} className="-mt-8 block flex-1 space-y-4 px-5 pb-5">
+        <Link to={`/empresas/${supplier.id_supplier}`} className="-mt-8 block flex-1 space-y-4 px-5 pb-5">
           <div className="flex items-start gap-3">
             <Avatar name={supplierName(supplier)} className="relative size-16 text-lg shadow-md ring-4 ring-card" tone="bg-primary text-primary-foreground" />
             <div className="min-w-0 flex-1 pt-9">
@@ -77,7 +74,7 @@ function CompanyCard({ supplier, index }: { supplier: Supplier; index: number })
             variant="outline"
             onClick={() => {
               setActive(supplier.id_supplier)
-              router.push(`/empresas/${supplier.id_supplier}/oportunidades`)
+              navigate(`/empresas/${supplier.id_supplier}/oportunidades`)
             }}
           >
             Oportunidades
@@ -90,7 +87,7 @@ function CompanyCard({ supplier, index }: { supplier: Supplier; index: number })
 
 /** /empresas — GET /internal/supplier and the plan limit (supplier_count / max_suppliers). */
 export function CompaniesList() {
-  const router = useRouter()
+  const navigate = useNavigate()
   const toast = useToast()
   const { suppliers, me, error, retry } = useApp()
   const [dialog, setDialog] = useState(false)
@@ -101,7 +98,7 @@ export function CompaniesList() {
 
   function add() {
     if (!full) return setDialog(true)
-    toast({ tone: "error", title: "Limite do plano", description: `No ${me?.plan.name} cabem ${limit} empresa(s).`, action: { label: "Ver planos", run: () => router.push("/plano") } })
+    toast({ tone: "error", title: "Limite do plano", description: `No ${me?.plan.name} cabem ${limit} empresa(s).`, action: { label: "Ver planos", run: () => navigate("/plano") } })
   }
 
   return (
@@ -133,7 +130,7 @@ export function CompaniesList() {
           ))}
           <button
             type="button"
-            onClick={() => (full ? router.push("/plano") : setDialog(true))}
+            onClick={() => (full ? navigate("/plano") : setDialog(true))}
             className="press flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-subtle p-6 text-center transition-colors hover:bg-accent"
           >
             <IconDot icon={full ? <LockIcon /> : <PlusIcon />} className="size-11" tone={full ? "bg-sky-soft text-sky-ink" : "bg-primary-soft text-primary"} />

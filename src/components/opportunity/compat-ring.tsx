@@ -1,5 +1,3 @@
-"use client"
-
 import { motion, useReducedMotion, useTransform, type MotionValue } from "motion/react"
 import { compatibilityLabel } from "@/lib/format"
 

@@ -1,15 +1,15 @@
-"use client"
-
 import { useEffect, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 import { AnimatePresence, motion } from "motion/react"
 import { cn } from "cn"
+import { useHydrated } from "@/hooks/use-hydrated"
 
 const WIDTH = { sm: "max-w-[460px]", md: "max-w-[600px]", lg: "max-w-[820px]", xl: "max-w-[1040px]" }
 const EASE = [0.23, 1, 0.32, 1] as const
 
 /** Overlay + animated panel; Esc and a click outside close it; the page behind does not scroll. */
 export function DialogShell({ open, onClose, size, label, children }: { open: boolean; onClose: () => void; size: keyof typeof WIDTH; label?: string; children: ReactNode }) {
+  const hydrated = useHydrated()
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose()
@@ -22,7 +22,7 @@ export function DialogShell({ open, onClose, size, label, children }: { open: bo
     }
   }, [open, onClose])
 
-  if (typeof document === "undefined") return null
+  if (!hydrated) return null
   return createPortal(
     <AnimatePresence>
       {open && [

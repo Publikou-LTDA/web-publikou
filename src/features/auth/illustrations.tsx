@@ -1,5 +1,3 @@
-"use client"
-
 import { motion, useReducedMotion } from "motion/react"
 import { cn } from "cn"
 import { EASE_OUT } from "@/components/motion/reveal"

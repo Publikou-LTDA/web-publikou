@@ -1,5 +1,3 @@
-"use client"
-
 import { motion } from "motion/react"
 import { cn } from "cn"
 import { passwordStrength } from "@/features/auth/validation"

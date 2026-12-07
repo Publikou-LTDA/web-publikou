@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { Link } from "react-router"
 import { CheckIcon, MinusIcon } from "lucide-react"
 import { cn } from "cn"
 import { Rings } from "@/components/decor/rings"
@@ -94,7 +94,7 @@ export function PlanCard({ plan, highlighted = false, current = false, ctaHref =
             Seu plano
           </span>
         ) : href ? (
-          <Link href={href} className={buttonClass}>
+          <Link to={href} className={buttonClass}>
             {label}
           </Link>
         ) : (

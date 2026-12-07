@@ -1,5 +1,3 @@
-"use client"
-
 import type { ApiErrorBody } from "@/types/api"
 
 export class InternalError extends Error {
@@ -12,7 +10,7 @@ export class InternalError extends Error {
 }
 
 /**
- * GET on an `/internal/*` route of the backend, through the Next bridge (`/api/internal/*`).
+ * GET on an `/internal/*` route of the backend, through the bridge of the app server (`/api/internal/*`).
  * A 401 means the session ended: the person goes back to the login and returns here afterwards.
  */
 export async function internalGet<T>(path: string, query?: Record<string, string | number | undefined | null>, init?: { signal?: AbortSignal }): Promise<T> {

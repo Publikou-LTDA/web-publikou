@@ -1,12 +1,11 @@
-import "server-only"
-import { ApiError } from "@/lib/api"
-import { backend } from "@/lib/backend"
-import { getAccessToken } from "@/lib/session"
+import { ApiError } from "./api"
+import { backend } from "./backend"
+import { getAccessToken } from "./session"
 
 export type Result<T> = { ok: true; data: T } | { ok: false; code: string; status?: number }
 
 /**
- * Authenticated call to `/internal/*` from a server action: renews the access token when needed and turns
+ * Authenticated call to `/internal/*` from an action: renews the access token when needed and turns
  * errors into `{ ok: false, code }`, so the page can show the backend's reason.
  */
 export async function call<T>(path: string, init: { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; json?: unknown } = {}): Promise<Result<T>> {

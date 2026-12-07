@@ -1,7 +1,4 @@
-"use client"
-
-import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
+import { Link, useLocation, useNavigate } from "react-router"
 import { useEffect, useState, type ReactNode } from "react"
 import { motion, useSpring, useTransform } from "motion/react"
 import { CheckIcon, ChevronsUpDownIcon, CircleUserIcon, GlobeIcon, LogOutIcon, MenuIcon, PanelLeftIcon, PlusIcon, SearchIcon, ShieldCheckIcon } from "lucide-react"
@@ -24,12 +21,12 @@ import { UsageCard } from "./usage-mini"
 const COLLAPSED_KEY = "pk3-collapsed"
 
 function NavLink({ item, collapsed, layoutId, onNavigate }: { item: NavItem; collapsed: boolean; layoutId: string; onNavigate?: () => void }) {
-  const pathname = usePathname()
+  const { pathname } = useLocation()
   const on = item.match.test(pathname)
   return (
     <li>
       <Link
-        href={item.href}
+        to={item.href}
         onClick={onNavigate}
         title={collapsed ? item.label : undefined}
         aria-current={on ? "page" : undefined}
@@ -52,13 +49,13 @@ function NavLink({ item, collapsed, layoutId, onNavigate }: { item: NavItem; col
 function ContextHead() {
   const { suppliers, active, setActive, me, isAdmin } = useApp()
   const view = useView()
-  const router = useRouter()
-  const pathname = usePathname()
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
 
   function pick(id: string) {
     setActive(id)
     const m = pathname.match(/^\/empresas\/[^/]+(\/.*)?$/)
-    if (m && !pathname.startsWith("/empresas/nova")) router.push(`/empresas/${id}${m[1] ?? ""}`)
+    if (m && !pathname.startsWith("/empresas/nova")) navigate(`/empresas/${id}${m[1] ?? ""}`)
   }
 
   return (
@@ -74,7 +71,7 @@ function ContextHead() {
       ) : !suppliers ? (
         <div className="shimmer h-[58px] rounded-2xl" />
       ) : !active ? (
-        <Link href="/empresas/nova" className="flex items-center gap-3 rounded-2xl bg-background p-2.5 text-sm font-semibold shadow-xs ring-1 ring-border hover:bg-subtle">
+        <Link to="/empresas/nova" className="flex items-center gap-3 rounded-2xl bg-background p-2.5 text-sm font-semibold shadow-xs ring-1 ring-border hover:bg-subtle">
           <IconDot icon={<PlusIcon />} />
           Cadastrar empresa
         </Link>
@@ -103,7 +100,7 @@ function ContextHead() {
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => router.push("/empresas")}>
+            <DropdownMenuItem onSelect={() => navigate("/empresas")}>
               <PlusIcon /> Adicionar empresa
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -114,7 +111,7 @@ function ContextHead() {
           label="Área"
           className="flex w-full"
           value={view}
-          onChange={(v) => router.push(v === "admin" ? "/admin" : "/inicio")}
+          onChange={(v) => navigate(v === "admin" ? "/admin" : "/inicio")}
           options={[
             { value: "user", label: "Fornecedor" },
             { value: "admin", label: "Admin" },
@@ -127,7 +124,7 @@ function ContextHead() {
 
 function UserMenu({ collapsed }: { collapsed: boolean }) {
   const { me } = useApp()
-  const router = useRouter()
+  const navigate = useNavigate()
   const name = me?.user.full_name ?? ""
   return (
     <DropdownMenu>
@@ -144,11 +141,11 @@ function UserMenu({ collapsed }: { collapsed: boolean }) {
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" className="w-64">
-        <DropdownMenuItem onSelect={() => router.push("/conta")}>
+        <DropdownMenuItem onSelect={() => navigate("/conta")}>
           <CircleUserIcon /> Perfil
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => router.push("/")}>
+        <DropdownMenuItem onSelect={() => navigate("/")}>
           <GlobeIcon /> Ver o site
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => logoutAction()}>
@@ -169,7 +166,7 @@ function SideNav({ collapsed, setCollapsed, mobile, onNavigate }: { collapsed: b
         {collapsed ? (
           <Logo symbol height={26} />
         ) : (
-          <Link href={view === "admin" ? "/admin" : user[0].href} onClick={onNavigate} aria-label="Publikou">
+          <Link to={view === "admin" ? "/admin" : user[0].href} onClick={onNavigate} aria-label="Publikou">
             <Logo height={22} />
           </Link>
         )}

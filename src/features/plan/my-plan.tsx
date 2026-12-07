@@ -1,5 +1,3 @@
-"use client"
-
 import { Building2Icon, CreditCardIcon, SearchIcon, ZapIcon } from "lucide-react"
 import { useToast } from "@/components/ui/toaster"
 import { LoadError, PageHead, Skeleton, Stat } from "@/components/app/page"

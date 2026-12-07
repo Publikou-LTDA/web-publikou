@@ -1,5 +1,3 @@
-"use client"
-
 import { useEffect } from "react"
 import { useMotionValue, type MotionValue } from "motion/react"
 

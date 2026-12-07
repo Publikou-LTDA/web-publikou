@@ -1,5 +1,3 @@
-"use client"
-
 import { useCallback, useState } from "react"
 import { RotateCwIcon, SquareIcon } from "lucide-react"
 import { cn } from "cn"

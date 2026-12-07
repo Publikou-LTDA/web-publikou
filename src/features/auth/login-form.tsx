@@ -1,6 +1,4 @@
-"use client"
-
-import Link from "next/link"
+import { Link } from "react-router"
 import { useActionState, useEffect, useState, useTransition } from "react"
 import { motion } from "motion/react"
 import { ArrowRightIcon, MailIcon, SendIcon } from "lucide-react"
@@ -107,7 +105,7 @@ export function LoginForm({ defaultEmail = "", notice, next = "/" }: { defaultEm
           label="Senha"
           error={fields.password}
           aside={
-            <Link href={email ? `/esqueci-senha?email=${encodeURIComponent(email)}` : "/esqueci-senha"} className="text-sm font-medium text-primary-ink underline-offset-4 hover:underline">
+            <Link to={email ? `/esqueci-senha?email=${encodeURIComponent(email)}` : "/esqueci-senha"} className="text-sm font-medium text-primary-ink underline-offset-4 hover:underline">
               Esqueceu a senha?
             </Link>
           }
@@ -131,7 +129,7 @@ export function LoginForm({ defaultEmail = "", notice, next = "/" }: { defaultEm
 
       <div>
         <AuthDivider>ainda não tem conta?</AuthDivider>
-        <Link href="/criar-conta" className={buttonVariants({ variant: "outline", size: "xl", className: "w-full" })}>
+        <Link to="/criar-conta" className={buttonVariants({ variant: "outline", size: "xl", className: "w-full" })}>
           Criar conta grátis
         </Link>
       </div>

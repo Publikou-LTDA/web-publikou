@@ -1,6 +1,4 @@
-"use client"
-
-import Link from "next/link"
+import { Link } from "react-router"
 import { useActionState, useEffect, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { ArrowLeftIcon, ArrowRightIcon, LockIcon, MailIcon, PhoneIcon, UserIcon } from "lucide-react"
@@ -26,11 +24,11 @@ function EmailInUse({ email }: { email: string }) {
   return (
     <>
       Já existe uma conta com este e-mail.{" "}
-      <Link href={`/entrar?email=${q}`} className="font-semibold underline underline-offset-4">
+      <Link to={`/entrar?email=${q}`} className="font-semibold underline underline-offset-4">
         Entrar com ele
       </Link>{" "}
       ou{" "}
-      <Link href={`/esqueci-senha?email=${q}`} className="font-semibold underline underline-offset-4">
+      <Link to={`/esqueci-senha?email=${q}`} className="font-semibold underline underline-offset-4">
         redefinir a senha
       </Link>
       .
@@ -142,7 +140,7 @@ export function SignupFlow() {
                 </Button>
                 <p className="text-center text-sm text-muted-foreground">
                   Já tem conta?{" "}
-                  <Link href="/entrar" className="font-semibold text-primary-ink underline-offset-4 hover:underline">
+                  <Link to="/entrar" className="font-semibold text-primary-ink underline-offset-4 hover:underline">
                     Entrar
                   </Link>
                 </p>
@@ -155,7 +153,7 @@ export function SignupFlow() {
               description="Abra o link para ativar a conta. Ele vale por 24 horas."
               onResend={() => resendVerificationAction(email)}
             >
-              <Link href={`/entrar?email=${encodeURIComponent(email)}`} className={buttonVariants({ variant: "outline", size: "lg" })}>
+              <Link to={`/entrar?email=${encodeURIComponent(email)}`} className={buttonVariants({ variant: "outline", size: "lg" })}>
                 Já confirmei, quero entrar
               </Link>
               <Button variant="ghost" size="sm" className="mx-auto" onClick={() => setStep({ index: 0, dir: -1 })}>

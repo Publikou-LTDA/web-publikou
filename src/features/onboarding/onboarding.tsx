@@ -1,7 +1,4 @@
-"use client"
-
-import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { Link, useNavigate } from "react-router"
 import { useCallback, useEffect, useState, useTransition } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { ArrowLeftIcon, ArrowRightIcon, RocketIcon } from "lucide-react"
@@ -49,7 +46,7 @@ function readFirstName() {
  * A company registered earlier without preferences picks up from step 2.
  */
 export function Onboarding() {
-  const router = useRouter()
+  const navigate = useNavigate()
   const [step, setStep] = useState({ index: 0, dir: 1 })
   const [supplier, setSupplier] = useState<Supplier | null>(null)
   const [form, setForm] = useState<PreferencesForm>(EMPTY_FORM)
@@ -96,7 +93,7 @@ export function Onboarding() {
       let res = await savePreferencesAction(supplier.id_supplier, toRequest(form), "POST")
       if (!res.ok && res.code === "error.preferences_already_registered") res = await savePreferencesAction(supplier.id_supplier, toRequest(form), "PUT")
       if (res.ok) setWelcome(readFirstName())
-      else if (res.code === "unauthorized") router.push(`/entrar?sessao=expirada&voltar=/empresas/nova`)
+      else if (res.code === "unauthorized") navigate(`/entrar?sessao=expirada&voltar=/empresas/nova`)
       else setSaveError(onboardingMessage(res.code))
     })
   }
@@ -104,8 +101,8 @@ export function Onboarding() {
   const done = useCallback(() => {
     invalidate("suppliers")
     invalidate("me")
-    router.push(supplier ? `/empresas/${supplier.id_supplier}/oportunidades` : "/inicio")
-  }, [router, supplier])
+    navigate(supplier ? `/empresas/${supplier.id_supplier}/oportunidades` : "/inicio")
+  }, [navigate, supplier])
 
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden bg-canvas">
@@ -121,7 +118,7 @@ export function Onboarding() {
         ]}
       />
       <header className="relative flex items-center justify-between px-4 py-4 sm:px-8">
-        <Link href="/" aria-label="Publikou, página inicial" className="rounded-full focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none">
+        <Link to="/" aria-label="Publikou, página inicial" className="rounded-full focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none">
           <Logo height={24} />
         </Link>
         <HeaderAccount hideApp />

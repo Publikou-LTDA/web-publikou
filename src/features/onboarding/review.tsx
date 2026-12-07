@@ -1,5 +1,3 @@
-"use client"
-
 import type { ReactNode } from "react"
 import { motion } from "motion/react"
 import { Building2Icon, MapPinIcon, PackageIcon, SlidersHorizontalIcon } from "lucide-react"

@@ -1,10 +1,9 @@
-"use client"
-
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 import { AnimatePresence, motion } from "motion/react"
 import { CircleAlertIcon, CircleCheckIcon, XIcon } from "lucide-react"
 import { cn } from "cn"
+import { useHydrated } from "@/hooks/use-hydrated"
 
 type Toast = { id: number; title: string; description?: string; tone?: "success" | "error"; action?: { label: string; run: () => void } }
 type ToastInput = Omit<Toast, "id">
@@ -14,6 +13,7 @@ const ToastContext = createContext<(toast: ToastInput) => void>(() => {})
 /** Bottom toasts (5 s), with an optional action such as "Desfazer". */
 export function Toaster({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([])
+  const hydrated = useHydrated()
   const dismiss = useCallback((id: number) => setToasts((all) => all.filter((t) => t.id !== id)), [])
   const show = useCallback(
     (toast: ToastInput) => {
@@ -28,7 +28,7 @@ export function Toaster({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      {typeof document !== "undefined" &&
+      {hydrated &&
         createPortal(
           <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-[80] flex flex-col items-center gap-2 px-4 sm:right-6 sm:left-auto sm:items-end">
             <AnimatePresence initial={false}>

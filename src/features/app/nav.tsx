@@ -1,6 +1,4 @@
-"use client"
-
-import { usePathname } from "next/navigation"
+import { useLocation } from "react-router"
 import type { ReactNode } from "react"
 import { Building2Icon, ChartColumnIcon, CircleUserIcon, CreditCardIcon, FileUpIcon, LayoutGridIcon, ListChecksIcon, RefreshCwIcon, Settings2Icon, TargetIcon } from "lucide-react"
 import { useRemote } from "@/hooks/use-remote"
@@ -12,7 +10,7 @@ export type NavItem = { href: string; match: RegExp; label: string; icon: ReactN
 
 /** "user" for the supplier area, "admin" under /admin (the prototype's Fornecedor/Admin switch). */
 export function useView() {
-  return usePathname().startsWith("/admin") ? "admin" : "user"
+  return useLocation().pathname.startsWith("/admin") ? "admin" : "user"
 }
 
 /** New (unanswered) open opportunities of a company: everything open minus the answered and the e-mailed ones. */
@@ -64,6 +62,6 @@ const TITLES: [RegExp, string][] = [
 ]
 
 export function usePageTitle() {
-  const pathname = usePathname()
+  const { pathname } = useLocation()
   return TITLES.find(([re]) => re.test(pathname))?.[1] ?? ""
 }

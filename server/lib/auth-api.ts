@@ -1,5 +1,4 @@
-import "server-only"
-import { backend } from "@/lib/backend"
+import { backend } from "./backend"
 import type { SuccessRes, TokenRes } from "@/types/api"
 
 const post = <T>(path: string, json: unknown, token?: string) => backend<T>(path, { method: "POST", json, token })

@@ -1,6 +1,4 @@
-"use client"
-
-import Link from "next/link"
+import { Link } from "react-router"
 import { useEffect, useRef, useState, useTransition } from "react"
 import { motion } from "motion/react"
 import { ArrowRightIcon, MailIcon, SendIcon } from "lucide-react"
@@ -54,7 +52,7 @@ export function ConfirmEmail({ token }: { token: string }) {
           <AuthHeading title="E-mail confirmado!" description="Sua conta está ativa. Entre para continuar." />
         </motion.div>
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
-          <Link href={`/entrar?confirmado=1${email ? `&email=${encodeURIComponent(email)}` : ""}`} className={buttonVariants({ size: "xl", className: "w-full" })}>
+          <Link to={`/entrar?confirmado=1${email ? `&email=${encodeURIComponent(email)}` : ""}`} className={buttonVariants({ size: "xl", className: "w-full" })}>
             Entrar <ArrowRightIcon />
           </Link>
         </motion.div>
@@ -112,7 +110,7 @@ function ResendConfirmation({ code, defaultEmail }: { code: string; defaultEmail
           {!pending && <SendIcon />}
           {cooldown.ready ? "Enviar novo link" : `Enviar de novo em ${cooldown.left}s`}
         </Button>
-        <Link href="/entrar" className="text-center text-sm font-semibold text-primary-ink underline-offset-4 hover:underline">
+        <Link to="/entrar" className="text-center text-sm font-semibold text-primary-ink underline-offset-4 hover:underline">
           Voltar para o login
         </Link>
       </form>

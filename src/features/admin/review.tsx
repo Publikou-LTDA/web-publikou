@@ -1,5 +1,3 @@
-"use client"
-
 import { useCallback, useEffect, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { CheckIcon, ListChecksIcon, SearchIcon, XIcon } from "lucide-react"

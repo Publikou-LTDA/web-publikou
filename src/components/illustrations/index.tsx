@@ -1,5 +1,3 @@
-"use client"
-
 import { motion } from "motion/react"
 
 type IlluProps = { className?: string }

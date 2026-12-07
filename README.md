@@ -4,7 +4,9 @@ Front-end do Publikou: o site (landing page) e o sistema.
 
 ## Stack
 
-- [Next.js](https://nextjs.org) 15 (App Router) com TypeScript
+- [Vite](https://vite.dev) 8 com React 19 e TypeScript
+- [React Router](https://reactrouter.com) 7 para as rotas
+- [Hono](https://hono.dev) no servidor Node que guarda a sessão, fala com o backend e entrega as páginas já renderizadas
 - Tailwind CSS 4
 - Componentes no padrão shadcn/ui
 - Motion para animações
@@ -26,9 +28,41 @@ O `npm run dev` roda o React em modo de desenvolvimento, que é bem mais lento: 
 npm run preview
 ```
 
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Desenvolvimento, com o servidor junto do Vite |
+| `npm run build` | Confere os tipos e gera `dist/client` (navegador) e `dist/server` (servidor) |
+| `npm start` | Sobe o build em produção, na porta `PORT` (padrão 3000) |
+| `npm run preview` | `build` e `start` em seguida |
+| `npm run lint` | ESLint |
+
+Em produção é preciso um processo Node rodando `npm start`: só os arquivos estáticos de `dist/client` não bastam, porque o login e as chamadas ao backend passam pelo servidor.
+
+### Estrutura
+
+```
+index.html        modelo das páginas (metatags fixas)
+vite.config.ts
+public/           arquivos servidos como estão
+src/
+  main.tsx          entrada do navegador
+  entry-server.tsx  renderização no servidor
+  routes.tsx        endereços, títulos e proteção das páginas
+  pages/            uma página por rota
+  layouts/          molduras compartilhadas (site, login, área logada, administração)
+  features/         telas e regras de cada área
+  components/ hooks/ lib/ types/
+server/
+  index.ts          servidor de produção
+  app.ts            redirecionamentos de sessão e páginas
+  api.ts            leituras (`/api/*`)
+  actions/          escritas (`/api/actions/*`)
+  lib/              sessão e cliente do backend
+```
+
 ### Backend
 
-Copie o `.env.example` para `.env.local` e aponte `NEXT_PUBLIC_API_URL` para o [publikou-backend-service](https://github.com/Publikou-LTDA/publikou-backend-service) (localmente, `http://localhost:3333`). A variável é lida no build: depois de mudar, rode o build de novo.
+Copie o `.env.example` para `.env.local` e aponte `VITE_API_URL` para o [publikou-backend-service](https://github.com/Publikou-LTDA/publikou-backend-service) (localmente, `http://localhost:3333`). A variável é lida no build: depois de mudar, rode o build de novo.
 
 ## Autenticação
 
@@ -41,9 +75,9 @@ Copie o `.env.example` para `.env.local` e aponte `NEXT_PUBLIC_API_URL` para o [
 | `/redefinir-senha?token=` | `POST /public/auth/password/reset` (destino de `PASSWORD_RESET_URL` no backend) |
 | Botão "Sair" | `POST /internal/auth/logout` |
 
-- O backend não tem CORS: as chamadas saem do servidor do Next (server actions em `src/features/auth/actions.ts`), repassando o IP do visitante em `X-Forwarded-For` para o rate limit.
+- O backend não tem CORS: as chamadas saem do nosso servidor (actions em `server/actions/auth.ts`, chamadas pelas telas por `src/features/auth/actions.ts`), repassando o IP do visitante em `X-Forwarded-For` para o rate limit.
 - A sessão fica em cookies: `pk_at` (access token) e `pk_rt` (refresh token) são `httpOnly`; `pk_name` guarda só o primeiro nome, para o header.
-- O refresh token é de uso único. `getAccessToken()` (`src/lib/session.ts`) renova o access token vencido com uma única chamada por vez, como pede o backend.
+- O refresh token é de uso único. `getAccessToken()` (`server/lib/session.ts`) renova o access token vencido com uma única chamada por vez, como pede o backend.
 
 ## Cadastro da empresa (`/empresas/nova`)
 
@@ -56,7 +90,7 @@ Depois do login, quem ainda não tem empresa (`GET /internal/supplier` com `tota
 | Onde atende | `GET /internal/city?q=` |
 | Revisão | `POST /internal/supplier/:id/preferences` (ou `PUT`, se já existirem) |
 
-As leituras do navegador passam por `/api/internal/*` (`src/app/api/internal/[...path]/route.ts`), que só aceita `GET` e acrescenta o token do cookie. As escritas são server actions (`src/features/onboarding/actions.ts`).
+As leituras do navegador passam por `/api/internal/*` (`server/api.ts`), que só aceita `GET` e acrescenta o token do cookie. As escritas são actions (`server/actions/onboarding.ts`).
 
 ## Área logada
 

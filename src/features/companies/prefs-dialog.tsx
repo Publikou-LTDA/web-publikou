@@ -1,6 +1,4 @@
-"use client"
-
-import { useRouter } from "next/navigation"
+import { useNavigate } from "react-router"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -22,7 +20,7 @@ import { preferencesKey } from "./data"
 /** "Editar interesses": GET → POST (first time) or PUT (replaces everything) .../preferences. */
 export function PrefsDialog({ open, onClose, supplier, saved }: { open: boolean; onClose: () => void; supplier: Supplier; saved: PreferencesRes | null | undefined }) {
   const id = supplier.id_supplier
-  const router = useRouter()
+  const navigate = useNavigate()
   const toast = useToast()
   const { me } = useApp()
   const [tab, setTab] = useState<"vende" | "onde">("vende")
@@ -57,7 +55,7 @@ export function PrefsDialog({ open, onClose, supplier, saved }: { open: boolean;
     invalidate(usageKey(id))
     onClose()
     if (me?.plan.auto_match) toast({ title: "Interesses salvos", description: "Já recalculamos a compatibilidade." })
-    else toast({ title: "Interesses salvos", description: "Rode uma busca para ver a nova compatibilidade.", action: { label: "Buscar agora", run: () => router.push(`/empresas/${id}/oportunidades?buscar=1`) } })
+    else toast({ title: "Interesses salvos", description: "Rode uma busca para ver a nova compatibilidade.", action: { label: "Buscar agora", run: () => navigate(`/empresas/${id}/oportunidades?buscar=1`) } })
   }
 
   return (

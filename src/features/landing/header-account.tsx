@@ -1,6 +1,4 @@
-"use client"
-
-import Link from "next/link"
+import { Link, useLocation } from "react-router"
 import { useEffect, useState, useTransition } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { ArrowRightIcon, LogOutIcon } from "lucide-react"
@@ -20,7 +18,9 @@ function readName() {
 export function HeaderAccount({ hideApp = false }: { hideApp?: boolean }) {
   const [name, setName] = useState<string | null | undefined>(undefined)
   const [pending, startTransition] = useTransition()
-  useEffect(() => setName(readName()), [])
+  // Again after each navigation: "Sair" ends on the landing, which may be the page already open.
+  const { key } = useLocation()
+  useEffect(() => setName(readName()), [key])
 
   return (
     <AnimatePresence mode="wait" initial={false}>
@@ -37,7 +37,7 @@ export function HeaderAccount({ hideApp = false }: { hideApp?: boolean }) {
           </Button>
           {!hideApp && (
             <Button asChild>
-              <Link href="/inicio">
+              <Link to="/inicio">
                 Abrir o Publikou <ArrowRightIcon />
               </Link>
             </Button>
@@ -46,10 +46,10 @@ export function HeaderAccount({ hideApp = false }: { hideApp?: boolean }) {
       ) : (
         <motion.div key="out" initial={false} animate={{ opacity: name === undefined ? 0 : 1 }} className="flex items-center gap-1">
           <Button asChild variant="ghost" className="hidden sm:inline-flex">
-            <Link href="/entrar">Entrar</Link>
+            <Link to="/entrar">Entrar</Link>
           </Button>
           <Button asChild>
-            <Link href="/criar-conta">Criar conta</Link>
+            <Link to="/criar-conta">Criar conta</Link>
           </Button>
         </motion.div>
       )}

@@ -1,5 +1,3 @@
-"use client"
-
 import { useEffect, useState } from "react"
 import { createPortal } from "react-dom"
 import { motion } from "motion/react"
@@ -37,7 +35,6 @@ export function Welcome({ name, onDone }: { name: string; onDone: () => void }) 
       ))}
       <div className="relative flex w-full max-w-md flex-col items-center text-center">
         <motion.div initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.15 }} className="grid size-24 place-items-center rounded-full bg-primary shadow-lg">
-          {/* eslint-disable-next-line @next/next/no-img-element -- brand SVG */}
           <img src="/brand/publikou-simbolo-branco.svg" alt="" className="h-11" />
         </motion.div>
         <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, duration: 0.5, ease: EASE_OUT }} className="mt-8 font-heading text-4xl font-semibold tracking-tight sm:text-5xl">

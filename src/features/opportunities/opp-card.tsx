@@ -1,5 +1,3 @@
-"use client"
-
 import { useState, type MouseEvent, type ReactNode } from "react"
 import { motion } from "motion/react"
 import { ArrowRightIcon, CheckIcon, ClockIcon, ExternalLinkIcon, HeartIcon, LandmarkIcon, LayersIcon, MapPinIcon, ShieldCheckIcon, ThumbsDownIcon, Undo2Icon, WalletIcon } from "lucide-react"

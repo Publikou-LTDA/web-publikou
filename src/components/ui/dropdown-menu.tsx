@@ -1,5 +1,3 @@
-"use client"
-
 import * as React from "react"
 import { DropdownMenu as Menu } from "radix-ui"
 import { cn } from "cn"

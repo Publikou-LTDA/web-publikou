@@ -1,5 +1,3 @@
-"use client"
-
 import { useCallback, useEffect, useState } from "react"
 
 const cache = new Map<string, Promise<unknown>>()

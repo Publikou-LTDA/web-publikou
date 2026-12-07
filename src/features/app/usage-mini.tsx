@@ -1,5 +1,3 @@
-"use client"
-
 import { ClockIcon } from "lucide-react"
 import { cn } from "cn"
 import { Badge } from "@/components/ui/badge"

@@ -1,6 +1,4 @@
-"use client"
-
-import { useRouter } from "next/navigation"
+import { useNavigate } from "react-router"
 import { useMemo, useState } from "react"
 import { Building2Icon, SearchIcon } from "lucide-react"
 import { cn } from "cn"
@@ -11,7 +9,7 @@ import { useNav, useView } from "./nav"
 
 /** ⌘K: jump to a page or a company. */
 export function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
-  const router = useRouter()
+  const navigate = useNavigate()
   const { suppliers } = useApp()
   const { user, admin } = useNav()
   const view = useView()
@@ -30,7 +28,7 @@ export function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChang
   function go(href: string) {
     onOpenChange(false)
     setQuery("")
-    router.push(href)
+    navigate(href)
   }
 
   let lastGroup = ""

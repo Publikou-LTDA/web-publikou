@@ -1,5 +1,3 @@
-"use client"
-
 import { useEffect, type ReactNode } from "react"
 import { ShieldOffIcon } from "lucide-react"
 import { Empty, RunBadge, Skeleton } from "@/components/app/page"

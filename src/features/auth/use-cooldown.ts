@@ -1,5 +1,3 @@
-"use client"
-
 import { useCallback, useEffect, useState } from "react"
 
 /** Seconds left before an action can run again (the backend allows one e-mail per minute per address). */

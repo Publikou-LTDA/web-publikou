@@ -1,8 +1,16 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/outfit";
+@import "@fontsource-variable/jetbrains-mono";
 
 @custom-variant dark (&:is(.dark *));
+
+/* Arial with the metrics of each font, so the text does not move when the font arrives. */
+@font-face { font-family: "Inter Fallback"; src: local("Arial"); ascent-override: 90.44%; descent-override: 22.52%; line-gap-override: 0%; size-adjust: 107.12%; }
+@font-face { font-family: "Outfit Fallback"; src: local("Arial"); ascent-override: 100.18%; descent-override: 26.05%; line-gap-override: 0%; size-adjust: 99.82%; }
+@font-face { font-family: "JetBrains Mono Fallback"; src: local("Arial"); ascent-override: 75.79%; descent-override: 22.29%; line-gap-override: 0%; size-adjust: 134.59%; }
 
 @theme inline {
   --color-background: var(--background);
@@ -77,6 +85,9 @@
 }
 
 :root {
+  --font-inter: "Inter Variable", "Inter Fallback";
+  --font-outfit: "Outfit Variable", "Outfit Fallback";
+  --font-jetbrains: "JetBrains Mono Variable", "JetBrains Mono Fallback";
   --radius: 0.75rem;
   /* surfaces · light theme uses gray layers with white cards */
   --background: #ffffff;

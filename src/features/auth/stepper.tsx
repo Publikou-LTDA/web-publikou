@@ -1,5 +1,3 @@
-"use client"
-
 import type { ReactNode } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { EASE_OUT } from "@/components/motion/reveal"

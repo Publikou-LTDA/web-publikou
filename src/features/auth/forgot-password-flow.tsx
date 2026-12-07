@@ -1,6 +1,4 @@
-"use client"
-
-import Link from "next/link"
+import { Link } from "react-router"
 import { useActionState, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { ArrowLeftIcon, MailIcon, SendIcon } from "lucide-react"
@@ -39,7 +37,7 @@ export function ForgotPasswordFlow({ defaultEmail = "" }: { defaultEmail?: strin
       <motion.div key={sent ? "sent" : "form"} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.3, ease: EASE_OUT }}>
         {sent ? (
           <CheckInbox title="Confira seu e-mail" email={email} description="Se houver uma conta com este endereço, o link para criar uma nova senha chega em instantes. Ele vale por 1 hora." onResend={resend}>
-            <Link href={`/entrar?email=${encodeURIComponent(email)}`} className={buttonVariants({ variant: "outline", size: "lg" })}>
+            <Link to={`/entrar?email=${encodeURIComponent(email)}`} className={buttonVariants({ variant: "outline", size: "lg" })}>
               Voltar para o login
             </Link>
             <Button variant="ghost" size="sm" className="mx-auto" onClick={() => setLeft(state)}>
@@ -69,7 +67,7 @@ export function ForgotPasswordFlow({ defaultEmail = "" }: { defaultEmail?: strin
               <Button type="submit" size="xl" className="w-full" loading={pending}>
                 {!pending && <SendIcon />} Enviar link
               </Button>
-              <Link href="/entrar" className="text-center text-sm font-semibold text-primary-ink underline-offset-4 hover:underline">
+              <Link to="/entrar" className="text-center text-sm font-semibold text-primary-ink underline-offset-4 hover:underline">
                 Lembrei a senha
               </Link>
             </motion.form>

@@ -1,7 +1,4 @@
-"use client"
-
-import Link from "next/link"
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { animate, AnimatePresence, motion, useInView, useScroll, useTransform } from "motion/react"
 import { ArchiveIcon, CalendarDaysIcon, ClockIcon, HeartIcon, LoaderCircleIcon, RefreshCwIcon, SearchIcon, SparklesIcon, TargetIcon } from "lucide-react"
@@ -57,9 +54,9 @@ function useCount(id: string, tab: Tab, closed: boolean) {
 /** /empresas/:id/oportunidades — GET .../opportunity, POST .../match, GET .../match/usage, PATCH /internal/opportunity/:id. */
 export function Opportunities({ supplier }: { supplier: Supplier }) {
   const id = supplier.id_supplier
-  const router = useRouter()
-  const pathname = usePathname()
-  const params = useSearchParams()
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const [params] = useSearchParams()
   const toast = useToast()
   const { me } = useApp()
   const tab: Tab = params.get("aba") === "interesse" ? "interested" : params.get("aba") === "descartadas" ? "discarded" : "all"
@@ -125,9 +122,9 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
       const next = new URLSearchParams(params.toString())
       if (value) next.set(key, value)
       else next.delete(key)
-      router.replace(`${pathname}${next.size ? `?${next}` : ""}`, { scroll: false })
+      navigate(`${pathname}${next.size ? `?${next}` : ""}`, { replace: true, preventScrollReset: true })
     },
-    [params, pathname, router]
+    [params, pathname, navigate]
   )
 
   // ----- answers -----
@@ -344,7 +341,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
               {u.manual.next_at ? `Volta ${formatDayMonth(u.manual.next_at)}. ` : ""}Nos planos pagos, a busca roda sozinha todo dia.
             </p>
           </div>
-          <Link href="/plano" className={buttonVariants({ size: "sm" })}>
+          <Link to="/plano" className={buttonVariants({ size: "sm" })}>
             <SparklesIcon /> Conhecer o Pro
           </Link>
         </motion.div>
@@ -355,7 +352,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
           illustration="building"
           title="Conte o que a empresa vende"
           action={
-            <Link href={`/empresas/${id}?editar=1`} className={buttonVariants()}>
+            <Link to={`/empresas/${id}?editar=1`} className={buttonVariants()}>
               Dizer o que vende
             </Link>
           }
@@ -421,7 +418,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
                 illustration="target"
                 title="Nada por enquanto"
                 action={
-                  <Link href={`/empresas/${id}?editar=1`} className={buttonVariants({ variant: "outline" })}>
+                  <Link to={`/empresas/${id}?editar=1`} className={buttonVariants({ variant: "outline" })}>
                     Ampliar o que vende
                   </Link>
                 }

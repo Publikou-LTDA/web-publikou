@@ -1,5 +1,3 @@
-"use client"
-
 import { useState, type ReactNode } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { Building2Icon, MapIcon, MapPinIcon, SearchIcon } from "lucide-react"

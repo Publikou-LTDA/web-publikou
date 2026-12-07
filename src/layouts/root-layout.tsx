@@ -1,42 +1,59 @@
-import type { Metadata, Viewport } from "next"
-import { Inter, JetBrains_Mono, Outfit } from "next/font/google"
-import "./globals.css"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { Outlet, ScrollRestoration, useLocation, useMatches, type Location } from "react-router"
+import { pageMeta } from "@/lib/page-meta"
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext"], display: "swap" })
-const outfit = Outfit({ variable: "--font-outfit", subsets: ["latin", "latin-ext"], display: "swap" })
-const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], display: "swap" })
+const useIsomorphicLayoutEffect = import.meta.env.SSR ? useEffect : useLayoutEffect
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
-
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: "Publikou · Compras públicas que combinam com você",
-    template: "%s · Publikou",
-  },
-  description:
-    "O Publikou lê o Portal Nacional de Contratações Públicas todo dia e mostra só as compras que combinam com a sua empresa, com uma nota de compatibilidade e o motivo.",
-  keywords: ["licitações", "compras públicas", "PNCP", "pregão", "dispensa", "MEI", "ME", "EPP", "fornecedor"],
-  icons: { icon: "/brand/publikou-simbolo.svg" },
-  openGraph: {
-    type: "website",
-    locale: "pt_BR",
-    siteName: "Publikou",
-    title: "Publikou · Compras públicas que combinam com você",
-    description: "As compras do governo que combinam com a sua empresa, todo dia, com nota e motivo.",
-  },
+/** Anchors scroll smoothly (index.css), but a new page must open already at its place. Wraps <ScrollRestoration />. */
+function ScrollBehavior({ value }: { value: "auto" | "" }) {
+  const { pathname, search } = useLocation()
+  useIsomorphicLayoutEffect(() => {
+    document.documentElement.style.scrollBehavior = value
+  }, [pathname, search, value])
+  return null
 }
 
-export const viewport: Viewport = {
-  themeColor: "#18181b",
-  colorScheme: "dark",
+/** Plain `#anchor` links create history entries without a key: they go to the anchor, never to a saved position. */
+function scrollKey(location: Location) {
+  return location.key === "default" && location.hash ? crypto.randomUUID() : location.key
 }
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+/** Keeps the tags of the page in <head> up to date between pages and reads the new title to screen readers. */
+function PageHead() {
+  const { title, description, noindex } = pageMeta(useMatches())
+  const { pathname } = useLocation()
+  const [announced, setAnnounced] = useState("")
+  const first = useRef(pathname)
+
+  useEffect(() => {
+    document.title = title
+    document.querySelector('meta[name="description"]')?.setAttribute("content", description)
+    const robots = document.querySelector('meta[name="robots"]')
+    if (!noindex) robots?.remove()
+    else if (!robots) document.head.append(Object.assign(document.createElement("meta"), { name: "robots", content: "noindex" }))
+  }, [title, description, noindex])
+
+  useEffect(() => {
+    if (first.current === pathname) return
+    first.current = ""
+    setAnnounced(title)
+  }, [pathname, title])
+
   return (
-    // The site uses the dark (black) theme by default.
-    <html lang="pt-BR" className={`dark ${inter.variable} ${outfit.variable} ${jetbrains.variable}`}>
-      <body className="min-h-dvh bg-background text-foreground antialiased">{children}</body>
-    </html>
+    <p aria-live="assertive" role="alert" className="sr-only">
+      {announced}
+    </p>
+  )
+}
+
+export function RootLayout() {
+  return (
+    <>
+      <Outlet />
+      <PageHead />
+      <ScrollBehavior value="auto" />
+      <ScrollRestoration getKey={scrollKey} />
+      <ScrollBehavior value="" />
+    </>
   )
 }

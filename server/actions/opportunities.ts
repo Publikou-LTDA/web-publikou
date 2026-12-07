@@ -1,6 +1,4 @@
-"use server"
-
-import { call } from "@/lib/server-call"
+import { call } from "../lib/call"
 import type { MatchResult, OpportunityMatch, OpportunityStatus } from "@/types/api"
 
 /** POST /internal/supplier/:id/match — synchronous, may take a few seconds. */

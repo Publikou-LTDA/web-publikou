@@ -1,6 +1,4 @@
-"use server"
-
-import { call } from "@/lib/server-call"
+import { call } from "../lib/call"
 import type { ClassificationRun, ImportResult, JobName, Plan, PlanInput, Sync, UserPlan } from "@/types/api"
 
 const enc = encodeURIComponent

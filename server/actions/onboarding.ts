@@ -1,8 +1,6 @@
-"use server"
-
-import { ApiError } from "@/lib/api"
-import { backend } from "@/lib/backend"
-import { getAccessToken } from "@/lib/session"
+import { ApiError } from "../lib/api"
+import { backend } from "../lib/backend"
+import { getAccessToken } from "../lib/session"
 import type { PreferencesReq, Supplier } from "@/types/api"
 
 export type SupplierResult = { ok: true; supplier: Supplier } | { ok: false; code: string }

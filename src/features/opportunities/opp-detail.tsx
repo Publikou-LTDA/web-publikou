@@ -1,5 +1,3 @@
-"use client"
-
 import { useEffect, useState } from "react"
 import { CheckIcon, ExternalLinkIcon, HeartIcon, LightbulbIcon, ShieldCheckIcon, Undo2Icon } from "lucide-react"
 import { cn } from "cn"

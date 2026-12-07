@@ -1,6 +1,4 @@
-"use client"
-
-import Link from "next/link"
+import { Link } from "react-router"
 import { useRef } from "react"
 import { motion, useScroll, useTransform } from "motion/react"
 import { ArrowRightIcon, CheckIcon, SparklesIcon } from "lucide-react"
@@ -51,12 +49,12 @@ export function FinalCta() {
           <p className="max-w-md text-lg text-white/80">Cadastre a empresa em 3 minutos. A gente lê o PNCP todo dia e mostra o que combina com você.</p>
           <div className="flex flex-wrap gap-3">
             <Button asChild size="xl" variant="white">
-              <Link href="/criar-conta">
+              <Link to="/criar-conta">
                 Criar conta grátis <ArrowRightIcon />
               </Link>
             </Button>
             <Button asChild size="xl" variant="glass">
-              <Link href="/entrar">Já tenho conta</Link>
+              <Link to="/entrar">Já tenho conta</Link>
             </Button>
           </div>
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/80">

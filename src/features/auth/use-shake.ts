@@ -1,5 +1,3 @@
-"use client"
-
 import { useEffect, useState } from "react"
 
 /** Horizontal shake for a form, replayed every time `trigger` changes to a truthy value. */

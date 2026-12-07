@@ -1,5 +1,3 @@
-"use client"
-
 import { useState } from "react"
 import { CheckIcon, InfoIcon, MinusIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"

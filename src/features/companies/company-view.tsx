@@ -1,6 +1,4 @@
-"use client"
-
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { useLocation, useNavigate, useSearchParams } from "react-router"
 import { useCallback, useEffect, useState } from "react"
 import { ArrowRightIcon, Building2Icon, InfoIcon, PackageIcon, PencilIcon, SearchIcon, TargetIcon, ZapIcon } from "lucide-react"
 import { cn } from "cn"
@@ -20,7 +18,7 @@ import { usePreferences, useTopOpportunities } from "./data"
 import { PrefsDialog } from "./prefs-dialog"
 
 function Interests({ supplier, prefs, onEdit }: { supplier: Supplier; prefs: PreferencesRes; onEdit: () => void }) {
-  const router = useRouter()
+  const navigate = useNavigate()
   const p = prefs.preferences!
   const top = useTopOpportunities(supplier.id_supplier, 4)
   const classes = new Map((prefs.catalog_classes ?? []).map((c) => [c.id_catalog_class, c.name]))
@@ -111,7 +109,7 @@ function Interests({ supplier, prefs, onEdit }: { supplier: Supplier; prefs: Pre
           title="Melhores oportunidades"
           description="O que esses interesses estão trazendo agora."
           action={
-            <Button size="sm" variant="ghost" onClick={() => router.push(`/empresas/${supplier.id_supplier}/oportunidades`)}>
+            <Button size="sm" variant="ghost" onClick={() => navigate(`/empresas/${supplier.id_supplier}/oportunidades`)}>
               Ver todas <ArrowRightIcon />
             </Button>
           }
@@ -125,7 +123,7 @@ function Interests({ supplier, prefs, onEdit }: { supplier: Supplier; prefs: Pre
           <ul className="divide-y divide-border">
             {top.data.data.map((o) => (
               <li key={o.id_opportunity_match}>
-                <button type="button" onClick={() => router.push(`/empresas/${supplier.id_supplier}/oportunidades?abrir=${o.id_opportunity_match}`)} className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-subtle">
+                <button type="button" onClick={() => navigate(`/empresas/${supplier.id_supplier}/oportunidades?abrir=${o.id_opportunity_match}`)} className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-subtle">
                   <CompatRing percent={scoreToPercent(o.score)} size={38} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold">{o.procurement_object ?? o.description}</span>
@@ -187,9 +185,9 @@ function ReceitaData({ supplier, saved }: { supplier: Supplier; saved: boolean }
 
 /** /empresas/:id (interesses) and /empresas/:id/dados — the prototype's company page. */
 export function CompanyView({ supplier, tab }: { supplier: Supplier; tab: "interesses" | "dados" }) {
-  const router = useRouter()
-  const pathname = usePathname()
-  const params = useSearchParams()
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const [params] = useSearchParams()
   const { me } = useApp()
   const prefs = usePreferences(supplier.id_supplier)
   const [editing, setEditing] = useState(params.get("editar") === "1")
@@ -202,8 +200,8 @@ export function CompanyView({ supplier, tab }: { supplier: Supplier; tab: "inter
 
   const closeEditor = useCallback(() => {
     setEditing(false)
-    if (params.get("editar")) router.replace(pathname, { scroll: false })
-  }, [params, pathname, router])
+    if (params.get("editar")) navigate(pathname, { replace: true, preventScrollReset: true })
+  }, [params, pathname, navigate])
 
   return (
     <div className="space-y-6">
@@ -235,7 +233,7 @@ export function CompanyView({ supplier, tab }: { supplier: Supplier; tab: "inter
             <Button variant="outline" onClick={() => setEditing(true)}>
               <PencilIcon /> Editar interesses
             </Button>
-            <Button onClick={() => router.push(`${base}/oportunidades`)}>
+            <Button onClick={() => navigate(`${base}/oportunidades`)}>
               <TargetIcon /> Oportunidades
             </Button>
           </div>
@@ -244,7 +242,7 @@ export function CompanyView({ supplier, tab }: { supplier: Supplier; tab: "inter
 
       <LineTabs
         value={tab}
-        onChange={(v) => router.push(v === "dados" ? `${base}/dados` : base)}
+        onChange={(v) => navigate(v === "dados" ? `${base}/dados` : base)}
         items={[
           { value: "interesses", label: "Interesses", icon: <PackageIcon /> },
           { value: "dados", label: "Dados da Receita", icon: <Building2Icon /> },

@@ -1,6 +1,4 @@
-"use client"
-
-import Link from "next/link"
+import { Link } from "react-router"
 import { useRef } from "react"
 import { motion, useScroll, useTransform } from "motion/react"
 import { ArrowRightIcon, SparklesIcon } from "lucide-react"
@@ -56,7 +54,7 @@ export function Hero() {
         </motion.p>
         <motion.div {...rise(0.22)} className="mt-9 flex flex-wrap justify-center gap-3">
           <Button asChild size="xl">
-            <Link href="/criar-conta">
+            <Link to="/criar-conta">
               Começar grátis <ArrowRightIcon />
             </Link>
           </Button>

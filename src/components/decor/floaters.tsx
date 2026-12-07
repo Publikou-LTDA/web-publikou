@@ -1,5 +1,3 @@
-"use client"
-
 import { useRef } from "react"
 import { motion, useInView, type MotionValue } from "motion/react"
 import { cn } from "cn"

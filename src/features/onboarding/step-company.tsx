@@ -1,5 +1,3 @@
-"use client"
-
 import { useState, useTransition } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { ArrowRightIcon, Building2Icon, CircleCheckIcon, SearchIcon } from "lucide-react"

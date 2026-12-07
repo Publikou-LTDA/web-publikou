@@ -1,6 +1,4 @@
-"use client"
-
-import { useRouter } from "next/navigation"
+import { useNavigate } from "react-router"
 import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { CircleCheckIcon } from "lucide-react"
@@ -17,7 +15,7 @@ import type { Supplier } from "@/types/api"
 
 /** "Adicionar empresa": POST /internal/supplier looks the CNPJ up at the Receita and registers it in one step. */
 export function NewCompanyDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const router = useRouter()
+  const navigate = useNavigate()
   const { refresh, setActive } = useApp()
   const [value, setValue] = useState("")
   const [busy, setBusy] = useState(false)
@@ -48,7 +46,7 @@ export function NewCompanyDialog({ open, onClose }: { open: boolean; onClose: ()
   function open_(s: Supplier) {
     setActive(s.id_supplier)
     onClose()
-    router.push(`/empresas/${s.id_supplier}?editar=1`)
+    navigate(`/empresas/${s.id_supplier}?editar=1`)
   }
 
   return (

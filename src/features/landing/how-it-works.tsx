@@ -1,5 +1,3 @@
-"use client"
-
 import { useRef, useState } from "react"
 import { AnimatePresence, motion, useInView, useMotionValueEvent, useScroll } from "motion/react"
 import { Building2Icon, CheckCircle2Icon, PackageIcon, SearchIcon, TargetIcon } from "lucide-react"

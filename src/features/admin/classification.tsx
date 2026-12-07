@@ -1,5 +1,3 @@
-"use client"
-
 import { useCallback, useState } from "react"
 import { PackageIcon, RotateCwIcon, SquareIcon, WrenchIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"

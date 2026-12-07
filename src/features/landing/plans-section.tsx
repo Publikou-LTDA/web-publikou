@@ -1,21 +1,11 @@
 import { Floaters } from "@/components/decor/floaters"
 import { Reveal } from "@/components/motion/reveal"
 import { PlanCard } from "@/components/plan/plan-card"
-import { getPublicPlans } from "@/lib/api"
 import type { Plan } from "@/types/api"
 import { FALLBACK_PLANS } from "./content"
 
-async function loadPlans(): Promise<Plan[]> {
-  try {
-    const plans = await getPublicPlans()
-    return plans.length ? plans : FALLBACK_PLANS
-  } catch {
-    return FALLBACK_PLANS
-  }
-}
-
-export async function PlansSection() {
-  const plans = await loadPlans()
+export function PlansSection({ plans: current }: { plans: Plan[] }) {
+  const plans = current.length ? current : FALLBACK_PLANS
   return (
     <section id="planos" className="relative scroll-mt-20 overflow-hidden bg-background">
       <Floaters

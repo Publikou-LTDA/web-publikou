@@ -1,5 +1,3 @@
-"use client"
-
 import { useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { ChevronDownIcon, ChevronRightIcon, LayersIcon, PackageIcon, PlusIcon, RotateCwIcon, SearchIcon, WrenchIcon } from "lucide-react"
