@@ -36,7 +36,11 @@ npm run preview
 | `npm run preview` | `build` e `start` em seguida |
 | `npm run lint` | ESLint |
 
-Em produção é preciso um processo Node rodando `npm start`: só os arquivos estáticos de `dist/client` não bastam, porque o login e as chamadas ao backend passam pelo servidor.
+### Deploy
+
+Na Vercel, o `vercel.json` usa `npm run build:vercel` (`scripts/build-vercel.js`): os arquivos do navegador vão para a CDN e o servidor vira uma função (`server/vercel.ts`). Cadastre `VITE_API_URL` e `VITE_CONTACT_URL` nas variáveis do projeto e faça um novo deploy sempre que mudarem.
+
+Fora da Vercel, rode `npm run build` e mantenha um processo Node com `npm start`. Só os arquivos estáticos não bastam, porque o login e as chamadas ao backend passam pelo servidor.
 
 ### Estrutura
 

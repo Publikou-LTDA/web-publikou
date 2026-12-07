@@ -7,7 +7,8 @@
     "build": "tsc && vite build --outDir dist/client && vite build --ssr server/index.ts --outDir dist/server",
     "start": "node dist/server/index.js",
     "preview": "npm run build && npm start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "build:vercel": "tsc && node scripts/build-vercel.js"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",
