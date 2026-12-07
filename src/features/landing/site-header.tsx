@@ -16,8 +16,8 @@ export function SiteHeader() {
     <>
       <motion.div style={{ scaleX }} className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-primary" aria-hidden />
       <header className="fixed inset-x-0 top-3 z-40 px-3">
-        <div className="mx-auto grid h-14 max-w-6xl grid-cols-[1fr_auto_1fr] items-center rounded-full border border-border bg-background/95 pr-2 pl-5 shadow-xs">
-          <Link to="/" className="justify-self-start" aria-label="Publikou, página inicial">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-1 rounded-full border border-border bg-background/95 pr-2 pl-3.5 shadow-xs sm:pl-5 md:grid md:grid-cols-[1fr_auto_1fr]">
+          <Link to="/" className="shrink-0 justify-self-start max-[359px]:[&_img]:max-h-[18px]" aria-label="Publikou, página inicial">
             <Logo height={22} />
           </Link>
           <nav aria-label="Seções" className="hidden items-center text-sm text-muted-foreground md:flex" onMouseLeave={() => setHovered(null)}>

@@ -13,7 +13,7 @@ import { STEPS } from "./content"
 const ICONS = [Building2Icon, PackageIcon, TargetIcon]
 const ILLUSTRATIONS = [IlluBuilding, IlluSearch, IlluTarget]
 
-function StepVisual({ step }: { step: number }) {
+function StepVisual({ step, ring = 110 }: { step: number; ring?: number }) {
   if (step === 0) {
     return (
       <div className="space-y-4">
@@ -54,7 +54,7 @@ function StepVisual({ step }: { step: number }) {
   }
   return (
     <div className="flex items-center gap-5">
-      <CompatRing percent={94} size={110} />
+      <CompatRing percent={94} size={ring} />
       <div className="space-y-2">
         <NewBadge />
         <p className="font-heading text-xl leading-snug font-semibold">Cadeiras para as escolas municipais</p>
@@ -64,9 +64,51 @@ function StepVisual({ step }: { step: number }) {
   )
 }
 
-/** Sticky storytelling: the section is three screens tall and the active step follows the scroll. */
-export function HowItWorks() {
-  const ref = useRef<HTMLElement>(null)
+function Intro() {
+  return (
+    <>
+      <p className="text-sm font-semibold tracking-[0.14em] text-primary uppercase">Como funciona</p>
+      <h2 className="mt-3 font-heading text-[34px] leading-[1.08] font-semibold tracking-tight sm:text-5xl">Três passos. Depois, é só abrir.</h2>
+    </>
+  )
+}
+
+/** Phones and tablets: the three steps one under the other, no scroll-driven sticky screen (it does not fit short viewports). */
+function StepCard({ index }: { index: number }) {
+  const ref = useRef<HTMLLIElement>(null)
+  // The illustrations animate SVG on the main thread, so they only exist near the screen.
+  const inView = useInView(ref, { margin: "200px" })
+  const Illustration = ILLUSTRATIONS[index]
+  const { title, text } = STEPS[index]
+  return (
+    <motion.li
+      ref={ref}
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.45, ease: EASE_OUT }}
+      className="overflow-hidden rounded-[26px] border border-border bg-background p-5 shadow-xs sm:p-7"
+    >
+      <div className="flex items-start gap-3">
+        <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{index + 1}</span>
+        <div className="min-w-0">
+          <p className="font-heading text-xl font-semibold">{title}</p>
+          <p className="mt-1 text-muted-foreground">{text}</p>
+        </div>
+      </div>
+      <div className="mt-5 flex justify-center rounded-[22px] bg-primary-soft py-3">
+        {inView ? <Illustration className="h-24 w-40 sm:h-36 sm:w-56" /> : <span className="block h-24 w-40 sm:h-36 sm:w-56" />}
+      </div>
+      <div className="mt-5">
+        <StepVisual step={index} ring={84} />
+      </div>
+    </motion.li>
+  )
+}
+
+/** Desktop: sticky storytelling, the section is three screens tall and the active step follows the scroll. */
+function StickySteps() {
+  const ref = useRef<HTMLDivElement>(null)
   const [step, setStep] = useState(0)
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] })
   // The illustrations animate SVG on the main thread, so they only exist while the section is on screen.
@@ -76,13 +118,12 @@ export function HowItWorks() {
   const Illustration = ILLUSTRATIONS[step]
 
   return (
-    <section id="como-funciona" ref={ref} className="relative h-[300vh] scroll-mt-0">
+    <div ref={ref} className="relative hidden h-[300vh] lg:block">
       <div className="sticky top-0 flex h-screen items-center">
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-6 px-4 sm:gap-10 lg:grid-cols-2">
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-2 items-center gap-10 px-4">
           <div>
-            <p className="text-sm font-semibold tracking-[0.14em] text-primary uppercase">Como funciona</p>
-            <h2 className="mt-3 font-heading text-[34px] leading-[1.08] font-semibold tracking-tight sm:text-5xl">Três passos. Depois, é só abrir.</h2>
-            <ol className="relative mt-6 pl-8 sm:mt-10">
+            <Intro />
+            <ol className="relative mt-10 pl-8">
               <span className="absolute top-2 bottom-2 left-[11px] w-0.5 rounded-full bg-border" aria-hidden>
                 <motion.span style={{ scaleY: scrollYProgress }} className="block h-full w-full origin-top rounded-full bg-primary" />
               </span>
@@ -97,7 +138,7 @@ export function HowItWorks() {
                     {i + 1}
                   </span>
                   <p className="font-heading text-xl font-semibold">{s.title}</p>
-                  <p className={cn("mt-1 text-muted-foreground", step !== i && "hidden sm:block")}>{s.text}</p>
+                  <p className="mt-1 text-muted-foreground">{s.text}</p>
                 </motion.li>
               ))}
             </ol>
@@ -111,7 +152,7 @@ export function HowItWorks() {
                 { shape: "dots", className: "-left-10 bottom-0 size-20", motion: "bob" },
               ]}
             />
-            <div className="relative overflow-hidden rounded-[30px] border border-border bg-background p-5 shadow-lg sm:p-9">
+            <div className="relative overflow-hidden rounded-[30px] border border-border bg-background p-9 shadow-lg">
               <div className="mb-6 flex items-center gap-3">
                 <span className="grid size-11 place-items-center rounded-full bg-primary-soft text-primary">
                   <Icon className="size-5" />
@@ -128,7 +169,7 @@ export function HowItWorks() {
                   className="space-y-5"
                 >
                   <div className="-mx-2 flex justify-center rounded-[22px] bg-primary-soft py-3">
-                    {inView ? <Illustration className="h-24 w-40 sm:h-36 sm:w-56" /> : <span className="block h-24 w-40 sm:h-36 sm:w-56" />}
+                    {inView ? <Illustration className="h-36 w-56" /> : <span className="block h-36 w-56" />}
                   </div>
                   <StepVisual step={step} />
                 </motion.div>
@@ -137,6 +178,22 @@ export function HowItWorks() {
           </div>
         </div>
       </div>
+    </div>
+  )
+}
+
+export function HowItWorks() {
+  return (
+    <section id="como-funciona" className="relative scroll-mt-16 lg:scroll-mt-0">
+      <div className="relative mx-auto max-w-2xl px-4 py-20 sm:py-24 lg:hidden">
+        <Intro />
+        <ol className="mt-8 space-y-5">
+          {STEPS.map((s, i) => (
+            <StepCard key={s.title} index={i} />
+          ))}
+        </ol>
+      </div>
+      <StickySteps />
     </section>
   )
 }
