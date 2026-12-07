@@ -9,6 +9,7 @@ import { CompatRing } from "@/components/opportunity/compat-ring"
 import { compatibilityLabel, formatMoney, MODALITY_LABEL } from "@/lib/format"
 import type { Opportunity } from "@/types/api"
 import { benefitsOf, daysOf, dueText, percentOf, plural, reasonsOf } from "./utils"
+import { procurementUrl } from "@/lib/procurement-url"
 
 type Actions = {
   onOpen: () => void
@@ -110,7 +111,7 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
             <Button variant="ghost" size="icon" aria-label="Desfazer interesse" title="Desfazer" onClick={stop(onUndo)} disabled={busy}>
               <Undo2Icon />
             </Button>
-            {o.origin_url && (
+            {procurementUrl(o) && (
               <Button onClick={stop(onParticipate)}>
                 Quero participar <ExternalLinkIcon />
               </Button>

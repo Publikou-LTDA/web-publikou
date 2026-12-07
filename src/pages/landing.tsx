@@ -10,6 +10,7 @@ import { SiteFooter } from "@/features/landing/site-footer"
 import { SiteHeader } from "@/features/landing/site-header"
 import { Stats } from "@/features/landing/stats"
 import type { Plan } from "@/types/api"
+import { PAID_PLANS } from "@/lib/launch"
 
 export default function LandingPage() {
   const plans = useLoaderData<Plan[]>()
@@ -22,7 +23,8 @@ export default function LandingPage() {
         <Stats />
         <HowItWorks />
         <Compatibility />
-        <PlansSection plans={plans} />
+        {/* Planos pagos ainda não lançados (src/lib/launch.ts). */}
+        {PAID_PLANS && <PlansSection plans={plans} />}
         <Faq />
         <FinalCta />
       </main>

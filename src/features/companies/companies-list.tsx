@@ -17,6 +17,7 @@ import { COMPANY_SIZE_LABEL, formatTaxId, scoreToPercent } from "@/lib/format"
 import type { Supplier } from "@/types/api"
 import { usePreferences, useTopOpportunities } from "./data"
 import { NewCompanyDialog } from "./new-company-dialog"
+import { PAID_PLANS } from "@/lib/launch"
 
 function CompanyCard({ supplier, index }: { supplier: Supplier; index: number }) {
   const navigate = useNavigate()
@@ -98,6 +99,7 @@ export function CompaniesList() {
 
   function add() {
     if (!full) return setDialog(true)
+    if (!PAID_PLANS) return toast({ tone: "error", title: "Limite de empresas", description: `Por enquanto, cada conta acompanha ${limit} empresa(s).` })
     toast({ tone: "error", title: "Limite do plano", description: `No ${me?.plan.name} cabem ${limit} empresa(s).`, action: { label: "Ver planos", run: () => navigate("/plano") } })
   }
 
@@ -107,6 +109,7 @@ export function CompaniesList() {
         title="Empresas"
         description="Cada empresa tem os próprios interesses e oportunidades."
         pills={
+          PAID_PLANS &&
           me && (
             <Pill lead={<IconDot icon={<Building2Icon />} className="size-6 [&_svg]:size-3.5" />}>
               {count} de {limit == null ? "ilimitadas" : limit} no plano {me.plan.name}
@@ -130,12 +133,12 @@ export function CompaniesList() {
           ))}
           <button
             type="button"
-            onClick={() => (full ? navigate("/plano") : setDialog(true))}
+            onClick={() => (full ? (PAID_PLANS ? navigate("/plano") : add()) : setDialog(true))}
             className="press flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-subtle p-6 text-center transition-colors hover:bg-accent"
           >
             <IconDot icon={full ? <LockIcon /> : <PlusIcon />} className="size-11" tone={full ? "bg-sky-soft text-sky-ink" : "bg-primary-soft text-primary"} />
-            <span className="font-semibold">{full ? "Mais empresas em outro plano" : "Adicionar empresa"}</span>
-            <span className="max-w-[240px] text-sm text-muted-foreground">{full ? `No ${me?.plan.name ?? "seu plano"} cabem ${limit} empresa(s).` : "Informe o CNPJ; o resto vem da Receita."}</span>
+            <span className="font-semibold">{full ? (PAID_PLANS ? "Mais empresas em outro plano" : "Limite de empresas") : "Adicionar empresa"}</span>
+            <span className="max-w-[240px] text-sm text-muted-foreground">{full ? (PAID_PLANS ? `No ${me?.plan.name ?? "seu plano"} cabem ${limit} empresa(s).` : `Por enquanto, cada conta acompanha ${limit} empresa(s).`) : "Informe o CNPJ; o resto vem da Receita."}</span>
           </button>
         </div>
       )}

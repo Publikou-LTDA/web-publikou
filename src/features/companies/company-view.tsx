@@ -16,6 +16,7 @@ import { catalogName, COMPANY_SIZE_LABEL, formatMoney, formatTaxId, MODALITY_LAB
 import type { PreferencesRes, Supplier } from "@/types/api"
 import { usePreferences, useTopOpportunities } from "./data"
 import { PrefsDialog } from "./prefs-dialog"
+import { PAID_PLANS } from "@/lib/launch"
 
 function Interests({ supplier, prefs, onEdit }: { supplier: Supplier; prefs: PreferencesRes; onEdit: () => void }) {
   const navigate = useNavigate()
@@ -177,7 +178,7 @@ function ReceitaData({ supplier, saved }: { supplier: Supplier; saved: boolean }
             </div>
           </div>
         </Card>
-        <UsageCard idSupplier={supplier.id_supplier} />
+        {PAID_PLANS && <UsageCard idSupplier={supplier.id_supplier} />}
       </div>
     </div>
   )
@@ -220,9 +221,11 @@ export function CompanyView({ supplier, tab }: { supplier: Supplier; tab: "inter
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex flex-wrap gap-1.5">
               <Badge variant="outline">{COMPANY_SIZE_LABEL[supplier.company_size]}</Badge>
-              <Badge variant="outline">
-                {auto ? <ZapIcon /> : <SearchIcon />} {auto ? "Busca automática" : "Busca manual"}
-              </Badge>
+              {PAID_PLANS && (
+                <Badge variant="outline">
+                  {auto ? <ZapIcon /> : <SearchIcon />} {auto ? "Busca automática" : "Busca manual"}
+                </Badge>
+              )}
             </div>
             <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-[36px]">{supplierName(supplier)}</h1>
             <p className="text-sm text-muted-foreground">

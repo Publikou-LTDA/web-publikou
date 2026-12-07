@@ -1,5 +1,5 @@
 import { Link } from "react-router"
-import { useRef } from "react"
+import { useRef, type ReactNode } from "react"
 import { motion, useScroll, useTransform } from "motion/react"
 import { ArrowRightIcon, BadgeCheckIcon, Building2Icon, ChevronRightIcon, HeartIcon, LogOutIcon, PlusIcon, SearchIcon, ShieldCheckIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -19,6 +19,7 @@ import { formatShortDate } from "@/lib/dates"
 import { COMPANY_SIZE_LABEL, formatTaxId, scoreToPercent } from "@/lib/format"
 import { internalGet } from "@/lib/internal"
 import type { Opportunity, Paginated, Supplier } from "@/types/api"
+import { PAID_PLANS } from "@/lib/launch"
 
 function CompanyRow({ supplier, index }: { supplier: Supplier; index: number }) {
   const top = useTopOpportunities(supplier.id_supplier, 1)
@@ -115,13 +116,19 @@ export function Account() {
         </div>
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      {/* Administradores só usam a área de administração: o perfil deles mostra só a capa. */}
+      {!adm && (
+        <>
+      <div className={PAID_PLANS ? "grid gap-4 sm:grid-cols-3" : "grid gap-4 sm:grid-cols-2"}>
         {(
           [
-            [<Building2Icon key="b" />, "Empresas", `${count}${limit == null ? "" : ` de ${limit}`}`, `no plano ${plan.name}`],
+            PAID_PLANS
+              ? [<Building2Icon key="b" />, "Empresas", `${count}${limit == null ? "" : ` de ${limit}`}`, `no plano ${plan.name}`]
+              : [<Building2Icon key="b" />, "Empresas", `${count}`, count === 1 ? "cadastrada" : "cadastradas"],
             [<HeartIcon key="h" />, "Me interessa", interested.data ?? "…", "oportunidades marcadas"],
-            [<SearchIcon key="s" />, auto ? "Busca" : "Buscas no mês", auto ? "Automática" : (usage.data?.manual.month_used ?? "…"), auto ? "roda sozinha todo dia" : "da empresa ativa"],
-          ] as const
+            // Planos pagos ainda não lançados: o uso da busca não aparece.
+            ...(PAID_PLANS ? [[<SearchIcon key="s" />, auto ? "Busca" : "Buscas no mês", auto ? "Automática" : (usage.data?.manual.month_used ?? "…"), auto ? "roda sozinha todo dia" : "da empresa ativa"]] : []),
+          ] as [ReactNode, string, ReactNode, string][]
         ).map(([icon, label, value, foot], i) => (
           <motion.div key={label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 + i * 0.06, duration: 0.4, ease: EASE_OUT }} className="flex items-center gap-4 rounded-[22px] bg-subtle p-5 ring-1 ring-border">
             <IconDot icon={icon} className="size-12 [&_svg]:size-5" tone={i === 1 ? "bg-sky-soft text-sky-ink" : "bg-primary-soft text-primary"} />
@@ -135,7 +142,7 @@ export function Account() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-12">
-        <div className="space-y-3 lg:col-span-7">
+        <div className={PAID_PLANS ? "space-y-3 lg:col-span-7" : "space-y-3 lg:col-span-12"}>
           <div className="flex items-center justify-between px-1">
             <h2 className="font-heading text-lg font-semibold">Suas empresas</h2>
             <Button asChild size="sm" variant="ghost">
@@ -146,6 +153,8 @@ export function Account() {
           </div>
           {!suppliers ? <Skeleton className="h-20" /> : suppliers.map((s, i) => <CompanyRow key={s.id_supplier} supplier={s} index={i} />)}
         </div>
+        {/* Planos pagos ainda não lançados: o cartão do plano não aparece. */}
+        {PAID_PLANS && (
         <div className="lg:col-span-5">
           <div className="relative h-full min-h-[260px] overflow-hidden rounded-[26px] bg-primary p-6 text-white shadow-md">
             <Rings className="-right-20 -bottom-24 size-[300px]" color="rgba(255,255,255,.16)" />
@@ -174,7 +183,10 @@ export function Account() {
             </div>
           </div>
         </div>
+        )}
       </div>
+        </>
+      )}
       <p className="px-1 text-xs text-muted-foreground">Editar perfil e trocar senha ainda não têm endpoint, por isso não aparecem aqui.</p>
     </div>
   )
