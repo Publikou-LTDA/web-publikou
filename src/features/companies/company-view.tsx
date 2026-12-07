@@ -30,7 +30,7 @@ function Interests({ supplier, prefs, onEdit }: { supplier: Supplier; prefs: Pre
   const locations = p.locations ?? []
   const kinds = [p.material !== false && "Materiais", p.service !== false && "Serviços"].filter(Boolean).join(" e ")
   return (
-    <div className="grid gap-4 lg:grid-cols-12">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
       <Card className="lg:col-span-8">
         <CardHead
           band
@@ -147,10 +147,10 @@ function Interests({ supplier, prefs, onEdit }: { supplier: Supplier; prefs: Pre
 
 function ReceitaData({ supplier, saved }: { supplier: Supplier; saved: boolean }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-12">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
       <Card className="lg:col-span-8">
         <CardHead band title="Dados da Receita Federal" description="Vêm da consulta do CNPJ." />
-        <dl className="grid sm:grid-cols-2">
+        <dl className="grid grid-cols-1 sm:grid-cols-2">
           {(
             [
               ["Nome fantasia", supplier.trade_name ?? "—"],
@@ -232,7 +232,7 @@ export function CompanyView({ supplier, tab }: { supplier: Supplier; tab: "inter
               {properName(supplier.legal_name)} · <span className="font-mono">{formatTaxId(supplier.tax_id)}</span>
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
             <Button variant="outline" onClick={() => setEditing(true)}>
               <PencilIcon /> Editar interesses
             </Button>

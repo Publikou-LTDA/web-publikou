@@ -119,7 +119,7 @@ export function Account() {
       {/* Administradores só usam a área de administração: o perfil deles mostra só a capa. */}
       {!adm && (
         <>
-      <div className={PAID_PLANS ? "grid gap-4 sm:grid-cols-3" : "grid gap-4 sm:grid-cols-2"}>
+      <div className={PAID_PLANS ? "grid gap-4 sm:grid-cols-3" : "grid grid-cols-2 gap-3 sm:gap-4"}>
         {(
           [
             PAID_PLANS
@@ -130,8 +130,8 @@ export function Account() {
             ...(PAID_PLANS ? [[<SearchIcon key="s" />, auto ? "Busca" : "Buscas no mês", auto ? "Automática" : (usage.data?.manual.month_used ?? "…"), auto ? "roda sozinha todo dia" : "da empresa ativa"]] : []),
           ] as [ReactNode, string, ReactNode, string][]
         ).map(([icon, label, value, foot], i) => (
-          <motion.div key={label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 + i * 0.06, duration: 0.4, ease: EASE_OUT }} className="flex items-center gap-4 rounded-[22px] bg-subtle p-5 ring-1 ring-border">
-            <IconDot icon={icon} className="size-12 [&_svg]:size-5" tone={i === 1 ? "bg-sky-soft text-sky-ink" : "bg-primary-soft text-primary"} />
+          <motion.div key={label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 + i * 0.06, duration: 0.4, ease: EASE_OUT }} className="flex min-w-0 items-center gap-4 rounded-[22px] bg-subtle p-4 ring-1 ring-border sm:p-5">
+            <IconDot icon={icon} className={PAID_PLANS ? "size-12 [&_svg]:size-5" : "hidden size-12 sm:grid [&_svg]:size-5"} tone={i === 1 ? "bg-sky-soft text-sky-ink" : "bg-primary-soft text-primary"} />
             <div>
               <p className="text-sm text-muted-foreground">{label}</p>
               <p className="num font-heading text-2xl leading-tight font-semibold">{value}</p>
@@ -141,7 +141,7 @@ export function Account() {
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className={PAID_PLANS ? "space-y-3 lg:col-span-7" : "space-y-3 lg:col-span-12"}>
           <div className="flex items-center justify-between px-1">
             <h2 className="font-heading text-lg font-semibold">Suas empresas</h2>

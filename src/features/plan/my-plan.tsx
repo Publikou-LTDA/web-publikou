@@ -24,7 +24,7 @@ export function MyPlan({ plans }: { plans: Plan[] }) {
     return (
       <div className="space-y-6">
         <Skeleton className="h-10 w-56" />
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <Skeleton className="h-32" />
           <Skeleton className="h-32" />
           <Skeleton className="h-32" />
@@ -39,7 +39,7 @@ export function MyPlan({ plans }: { plans: Plan[] }) {
   return (
     <div className="space-y-6">
       <PageHead title="Meu plano" description="Todos os planos têm o mesmo catálogo, filtros, nota e motivo." />
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Stat icon={<CreditCardIcon />} label="Plano atual" value={plan.name} foot={priceLabel(plan)} />
         <Stat
           icon={<Building2Icon />}
@@ -56,7 +56,7 @@ export function MyPlan({ plans }: { plans: Plan[] }) {
           foot={auto ? "todo dia e ao salvar interesses" : u ? `${u.manual.month_used} de ${u.manual.month_limit ?? "∞"} no mês · renova segunda` : "por empresa"}
         />
       </div>
-      <div className="grid items-stretch gap-5 md:grid-cols-3">
+      <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-3">
         {plans.map((p, i) => (
           <Reveal key={p.id_plan} delay={i * 0.08} className="h-full">
             <PlanCard plan={p} current={p.id_plan === plan.id_plan} highlighted={p.code === "pro"} inApp onPick={() => toast({ title: "Fale com a equipe", description: "A troca de plano é feita pela equipe do Publikou." })} />

@@ -125,7 +125,7 @@ export function WherePicker({ form, update }: Props) {
         <Switch checked={form.meEppOnly} onCheckedChange={(meEppOnly) => update({ meEppOnly })} aria-label="Só compras exclusivas para ME/EPP" />
       </label>
 
-      <div className="grid gap-7 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-7 sm:grid-cols-2">
         <Section title="Valor máximo da compra">
           <ChoiceChips
             label="Valor máximo"

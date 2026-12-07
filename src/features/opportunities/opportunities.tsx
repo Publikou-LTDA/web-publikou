@@ -224,7 +224,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
 
   return (
     <div className="space-y-6">
-      <section ref={hero} className="relative overflow-hidden rounded-[30px] bg-primary px-6 py-7 text-white sm:px-9 sm:py-9">
+      <section ref={hero} className="relative overflow-hidden rounded-[30px] bg-primary px-5 py-6 text-white sm:px-9 sm:py-9">
         <motion.div style={{ y: ringsY }} className="absolute -top-48 -right-32 size-[520px]">
           <Rings className="inset-0 size-full" color="rgba(255,255,255,.14)" width={1.5} />
         </motion.div>
@@ -236,7 +236,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
             { shape: "squareFill", className: "right-[4%] bottom-24 size-8", tone: "whiteFill", motion: "sway" },
           ]}
         />
-        <div className="relative grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
           <div className="min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/15 py-1 pr-3 pl-1 text-xs font-semibold">
               <span className="grid size-6 place-items-center rounded-full bg-white text-[10px] text-[#005c9c]">{initials(supplierName(supplier))}</span>
@@ -248,7 +248,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
               <br />
               <span className="text-white/70">{counts.all.data === undefined ? "Carregando…" : fresh ? `${plural(fresh, "compra combina", "compras combinam")} com você.` : totalAll ? "Tudo respondido por aqui." : "Ainda sem compras na lista."}</span>
             </h1>
-            <div className="mt-6 flex flex-wrap gap-2.5">
+            <div className="mt-6 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-2.5">
               {(
                 [
                   [<TargetIcon key="t" />, "Melhor nota", best ? percentOf(best) : 0, "%"],
@@ -256,9 +256,9 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
                   [<HeartIcon key="h" />, "Me interessa", interestedCount, ""],
                 ] as const
               ).map(([icon, label, value, suffix], k) => (
-                <motion.div key={label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + k * 0.07, duration: 0.4, ease: EASE_OUT }} className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-2.5 ring-1 ring-white/15">
-                  <span className="grid size-8 place-items-center rounded-full bg-white/15 [&_svg]:size-4">{icon}</span>
-                  <div>
+                <motion.div key={label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + k * 0.07, duration: 0.4, ease: EASE_OUT }} className="flex min-w-0 items-center gap-3 rounded-2xl bg-white/10 px-3 py-2.5 ring-1 ring-white/15 sm:px-4">
+                  <span className="hidden size-8 place-items-center rounded-full bg-white/15 sm:grid [&_svg]:size-4">{icon}</span>
+                  <div className="min-w-0">
                     <p className="font-heading text-xl leading-none font-semibold">
                       <CountUp to={value} suffix={suffix} />
                     </p>
