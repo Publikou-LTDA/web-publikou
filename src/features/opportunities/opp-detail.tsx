@@ -1,0 +1,199 @@
+import { useEffect, useState } from "react"
+import { CheckIcon, ExternalLinkIcon, HeartIcon, LightbulbIcon, ShieldCheckIcon, Undo2Icon } from "lucide-react"
+import { cn } from "cn"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { AppDialog, Bar, CloseButton, DeadlineBadge, LineTabs, StatusBadge } from "@/components/app/page"
+import { CompatRing } from "@/components/opportunity/compat-ring"
+import { BENEFIT_LABEL, catalogName, compatibilityLabel, formatMoney, MODALITY_LABEL, scoreToPercent } from "@/lib/format"
+import type { Modality, Opportunity } from "@/types/api"
+import { benefitsOf, daysOf, percentOf, reasonsOf } from "./utils"
+
+/** Plain-language help for the modalities synced today. */
+const MOD_HELP: Partial<Record<Modality, string>> = {
+  procurement_exemption: "Dispensa é uma compra direta, sem pregão, para valores menores. O órgão escolhe entre as propostas recebidas no prazo.",
+  electronic_reverse_auction: "Pregão eletrônico é uma disputa on-line de preços: vence o menor lance que atende ao edital.",
+  in_person_reverse_auction: "Pregão presencial é a disputa de preços feita no local, em sessão pública.",
+}
+
+const quantity = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 })
+
+/** The prototype's opportunity dialog (data from the list or GET /internal/opportunity/:id). */
+export function OppDetail({
+  o,
+  open,
+  onOpenChange,
+  onStatus,
+  onParticipate,
+  busy,
+}: {
+  o: Opportunity | null
+  open: boolean
+  onOpenChange: (v: boolean) => void
+  onStatus: (status: "interested" | "discarded" | null) => void
+  onParticipate: () => void
+  busy?: boolean
+}) {
+  const [tab, setTab] = useState<"resumo" | "itens">("resumo")
+  const [last, setLast] = useState<Opportunity | null>(o)
+  useEffect(() => {
+    if (o) setLast(o)
+  }, [o])
+  useEffect(() => {
+    if (o) setTab("resumo")
+  }, [o?.id_opportunity_match]) // eslint-disable-line react-hooks/exhaustive-deps
+  const shown = o ?? last
+  if (!shown) return null
+  const pct = percentOf(shown)
+  const days = daysOf(shown)
+  const close = () => onOpenChange(false)
+
+  return (
+    <AppDialog open={open} onClose={close} size="lg" raw label="Detalhe da oportunidade">
+      <div className="flex items-start gap-4 border-b border-border px-6 py-5">
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex flex-wrap gap-1.5">
+            <StatusBadge status={shown.status} />
+            <DeadlineBadge days={days} />
+            {benefitsOf(shown).map((b) => (
+              <Badge key={b} variant="blue">
+                <ShieldCheckIcon /> {b}
+              </Badge>
+            ))}
+          </div>
+          <h2 className="font-heading text-xl leading-snug font-semibold">{shown.procurement_object ?? shown.description}</h2>
+          <p className="text-sm text-muted-foreground">
+            {shown.buyer_name} · {shown.buyer_unit_name}
+          </p>
+        </div>
+        <CloseButton onClose={close} />
+      </div>
+
+      <div className="flex-1 space-y-5 overflow-y-auto bg-canvas px-6 py-5">
+        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+          <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4">
+            <CompatRing percent={pct} size={72} />
+            <div>
+              <p className="font-heading text-lg font-semibold">{compatibilityLabel(pct)}</p>
+              <p className="text-sm text-muted-foreground">Nota {shown.score.toFixed(2).replace(".", ",")} na escala do match</p>
+            </div>
+          </div>
+          <ul className="space-y-2 rounded-2xl border border-border bg-card p-4 text-sm">
+            {reasonsOf(shown).map((reason) => (
+              <li key={reason} className="flex items-center gap-3">
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-success-soft text-success">
+                  <CheckIcon className="size-3.5" strokeWidth={3} />
+                </span>
+                {reason}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <LineTabs
+          value={tab}
+          onChange={setTab}
+          items={[
+            { value: "resumo", label: "Resumo" },
+            { value: "itens", label: "Itens compatíveis", count: shown.items.length },
+          ]}
+        />
+
+        {tab === "resumo" ? (
+          <div className="overflow-hidden rounded-2xl border border-border bg-card">
+            <dl className="grid sm:grid-cols-2">
+              {(
+                [
+                  ["Valor estimado", formatMoney(shown.estimated_value)],
+                  ["Modalidade", MODALITY_LABEL[shown.modality]],
+                  ["Local", `${shown.city_name}/${shown.state_code}`],
+                  ["Prazo da proposta", days < 0 ? "Encerrada" : days === 0 ? "Encerra hoje" : `Em ${days} dias`],
+                  ["Órgão", shown.buyer_name],
+                  ["Nº de controle PNCP", shown.external_id_procurement],
+                ] as const
+              ).map(([k, v], i) => (
+                <div key={k} className={cn("border-b border-border px-5 py-3", i % 2 === 0 && "sm:border-r")}>
+                  <dt className="text-xs text-muted-foreground">{k}</dt>
+                  <dd className={cn("num mt-0.5 font-semibold", k.includes("PNCP") && "font-mono text-xs")}>{v}</dd>
+                </div>
+              ))}
+            </dl>
+            {MOD_HELP[shown.modality] && (
+              <div className="flex gap-3 bg-primary-soft px-5 py-3 text-sm text-primary-ink">
+                <LightbulbIcon className="mt-0.5 size-4 shrink-0" />
+                <p>{MOD_HELP[shown.modality]}</p>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+            <table className="w-full text-sm">
+              <thead className="bg-subtle text-left text-xs text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-2.5 font-medium">Item</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Qtd.</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Valor</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Compat.</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {shown.items.map((item) => {
+                  const ip = scoreToPercent(item.score)
+                  const benefit = item.benefit_type && item.benefit_type !== "no_benefit" && item.benefit_type !== "not_applicable" ? BENEFIT_LABEL[item.benefit_type] : null
+                  return (
+                    <tr key={item.id_procurement_item}>
+                      <td className="min-w-[220px] px-4 py-3">
+                        <p className="font-semibold">{item.description ? catalogName(item.description) : "Item sem descrição"}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {item.reason}
+                          {benefit ? ` · ${benefit}` : ""}
+                        </p>
+                      </td>
+                      <td className="num px-4 py-3 text-right whitespace-nowrap">{item.quantity != null ? `${quantity.format(item.quantity)} ${item.unit_of_measurement ?? ""}` : "—"}</td>
+                      <td className="num px-4 py-3 text-right whitespace-nowrap">{formatMoney(item.total_value)}</td>
+                      <td className="px-4 py-3">
+                        <div className="ml-auto w-16 space-y-1 text-right">
+                          <span className="num text-xs font-semibold">{ip}%</span>
+                          <Bar value={ip / 100} className="h-1.5" />
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-wrap gap-2 border-t border-border bg-subtle px-6 py-4">
+        {shown.status === "discarded" ? (
+          <Button variant="outline" size="lg" onClick={() => onStatus(null)} disabled={busy}>
+            <Undo2Icon /> Desfazer descarte
+          </Button>
+        ) : (
+          <Button
+            variant="outline"
+            size="lg"
+            disabled={busy}
+            onClick={() => {
+              onStatus("discarded")
+              close()
+            }}
+          >
+            Não é pra mim
+          </Button>
+        )}
+        {shown.origin_url ? (
+          <Button size="lg" className="flex-1" onClick={onParticipate} disabled={busy}>
+            Quero participar <ExternalLinkIcon />
+          </Button>
+        ) : (
+          <Button size="lg" className="flex-1" onClick={() => onStatus("interested")} disabled={busy || shown.status === "interested"}>
+            <HeartIcon /> Me interessa
+          </Button>
+        )}
+      </div>
+    </AppDialog>
+  )
+}
