@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Outlet, ScrollRestoration, useLocation, useMatches, type Location } from "react-router"
+import { PageAnalytics } from "@/components/app/page-analytics"
 import { pageMeta } from "@/lib/page-meta"
 
 const useIsomorphicLayoutEffect = import.meta.env.SSR ? useEffect : useLayoutEffect
@@ -51,6 +52,7 @@ export function RootLayout() {
     <>
       <Outlet />
       <PageHead />
+      <PageAnalytics />
       <ScrollBehavior value="auto" />
       <ScrollRestoration getKey={scrollKey} />
       <ScrollBehavior value="" />
