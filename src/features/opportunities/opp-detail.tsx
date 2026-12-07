@@ -8,6 +8,7 @@ import { CompatRing } from "@/components/opportunity/compat-ring"
 import { BENEFIT_LABEL, catalogName, compatibilityLabel, formatMoney, MODALITY_LABEL, scoreToPercent } from "@/lib/format"
 import type { Modality, Opportunity } from "@/types/api"
 import { benefitsOf, daysOf, percentOf, reasonsOf } from "./utils"
+import { procurementUrl } from "@/lib/procurement-url"
 
 /** Plain-language help for the modalities synced today. */
 const MOD_HELP: Partial<Record<Modality, string>> = {
@@ -184,7 +185,7 @@ export function OppDetail({
             Não é pra mim
           </Button>
         )}
-        {shown.origin_url ? (
+        {procurementUrl(shown) ? (
           <Button size="lg" className="flex-1" onClick={onParticipate} disabled={busy}>
             Quero participar <ExternalLinkIcon />
           </Button>
