@@ -27,7 +27,7 @@ export function DialogShell({ open, onClose, size, label, children }: { open: bo
     <AnimatePresence>
       {open && [
         <motion.div key="overlay" className="fixed inset-0 z-40 bg-deep/50 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={onClose} />,
-        <div key="wrap" className="pointer-events-none fixed inset-0 z-50 grid place-items-center p-3">
+        <div key="wrap" className="pointer-events-none fixed inset-0 z-50 grid items-end justify-items-center pt-6 sm:place-items-center sm:p-3">
           <motion.div
             role="dialog"
             aria-modal="true"
@@ -36,7 +36,7 @@ export function DialogShell({ open, onClose, size, label, children }: { open: bo
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97 }}
             transition={{ duration: 0.25, ease: EASE }}
-            className={cn("pointer-events-auto flex max-h-[min(90vh,860px)] w-full flex-col overflow-hidden rounded-[28px] border border-border bg-background shadow-lg", WIDTH[size])}
+            className={cn("pointer-events-auto flex max-h-[min(92dvh,860px)] w-full flex-col overflow-hidden rounded-t-[28px] border border-b-0 border-border bg-background shadow-lg sm:max-h-[min(90dvh,860px)] sm:rounded-[28px] sm:border-b", WIDTH[size])}
           >
             {children}
           </motion.div>

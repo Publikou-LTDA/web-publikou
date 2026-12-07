@@ -113,7 +113,7 @@ function PlanDialog({ plan, open, onClose }: { plan: Plan | null; open: boolean;
         </>
       }
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {error && (
           <div className="sm:col-span-2">
             <FormAlert show title={error} />
@@ -141,7 +141,7 @@ function PlanDialog({ plan, open, onClose }: { plan: Plan | null; open: boolean;
         <Field id="pm" label="Buscas por mês">
           <Input id="pm" inputMode="numeric" value={draft.month} onChange={(e) => set({ month: ints(e.target.value) })} />
         </Field>
-        <div className="grid gap-3 rounded-xl border border-border bg-subtle p-4 sm:col-span-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-subtle p-4 sm:col-span-2 sm:grid-cols-2">
           {(
             [
               ["auto_match", "Busca automática"],
@@ -182,7 +182,7 @@ function UserPlan({ plans }: { plans: Plan[] }) {
   return (
     <Card className="lg:col-span-8">
       <CardHead band title="Trocar o plano de um usuário" description="A API ainda não lista usuários: informe o id_user." />
-      <div className="grid gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_180px_auto] sm:items-end">
+      <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_180px_auto] sm:items-end">
         <Field id="uid" label="id_user">
           <Input id="uid" className="font-mono" placeholder="usr_…" value={idUser} onChange={(e) => setIdUser(e.target.value)} />
         </Field>
@@ -281,7 +281,7 @@ export function PlansAdmin() {
               </table>
             </div>
           </Card>
-          <div className="grid gap-4 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             <UserPlan plans={plans.data} />
             <Card className="lg:col-span-4">
               <div className="flex h-full gap-3 p-5">

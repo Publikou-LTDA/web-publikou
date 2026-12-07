@@ -36,19 +36,19 @@ export function HeaderAccount({ hideApp = false }: { hideApp?: boolean }) {
             {!pending && <LogOutIcon />}
           </Button>
           {!hideApp && (
-            <Button asChild>
-              <Link to="/inicio">
-                Abrir o Publikou <ArrowRightIcon />
+            <Button asChild className="h-9 px-3.5 text-[13px] sm:h-10 sm:px-5 sm:text-sm">
+              <Link to="/inicio" aria-label="Abrir o Publikou">
+                Abrir<span className="hidden sm:inline"> o Publikou</span> <ArrowRightIcon />
               </Link>
             </Button>
           )}
         </motion.div>
       ) : (
         <motion.div key="out" initial={false} animate={{ opacity: name === undefined ? 0 : 1 }} className="flex items-center gap-1">
-          <Button asChild variant="ghost" className="hidden sm:inline-flex">
+          <Button asChild variant="ghost" className="h-9 px-2.5 text-[13px] sm:h-10 sm:px-5 sm:text-sm">
             <Link to="/entrar">Entrar</Link>
           </Button>
-          <Button asChild>
+          <Button asChild className="h-9 px-3 text-[13px] sm:h-10 sm:px-5 sm:text-sm">
             <Link to="/criar-conta">Criar conta</Link>
           </Button>
         </motion.div>

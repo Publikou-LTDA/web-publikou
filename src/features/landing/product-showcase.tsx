@@ -36,15 +36,15 @@ function AppPreview() {
           </div>
         ))}
       </div>
-      <div className="m-2 flex-1 rounded-[18px] bg-background p-5 shadow-xs ring-1 ring-border md:ml-0">
+      <div className="m-2 min-w-0 flex-1 rounded-[18px] bg-background p-4 shadow-xs ring-1 ring-border sm:p-5 md:ml-0">
         <p className="text-xs font-semibold text-primary">Escritório Total</p>
         <p className="font-heading text-2xl font-semibold">Oportunidades</p>
         <div className="mt-4 space-y-3">
           {DEMO_OPPORTUNITIES.map((o) => (
-            <div key={o.id} className="flex items-center gap-4 rounded-2xl border border-border p-3.5">
+            <div key={o.id} className="flex items-center gap-3 rounded-2xl border border-border p-3 sm:gap-4 sm:p-3.5">
               <CompatRing percent={o.percent} size={46} />
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <NewBadge />
                   <DeadlineBadge daysLeft={o.daysLeft} />
                 </div>

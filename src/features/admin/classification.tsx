@@ -104,7 +104,7 @@ function TypeCard({ stats }: { stats: TypeStats }) {
   return (
     <Card>
       <CardHead band title={material ? "Materiais" : "Serviços"} description={`${integer.format(stats.total)} itens`} action={<IconDot icon={material ? <PackageIcon /> : <WrenchIcon />} className="size-8 [&_svg]:size-3.5" />} />
-      <div className="grid gap-5 p-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2">
         {(
           [
             ["Cobertura", pct(stats.covered), "com classe no catálogo", "bg-primary"],
@@ -185,18 +185,18 @@ export function Classification() {
       {stats.error ? (
         <LoadError error={stats.error} onRetry={stats.retry} />
       ) : !stats.data ? (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Skeleton className="h-48" />
           <Skeleton className="h-48" />
         </div>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {stats.data.types.map((t) => (
             <TypeCard key={t.type} stats={t} />
           ))}
         </div>
       )}
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {stats.data ? <MethodsCard types={stats.data.types} /> : <Skeleton className="h-96 lg:col-span-5" />}
         <Card className="lg:col-span-7">
           <CardHead band title="Execuções" description="Rodadas da classificação dos itens pendentes." />

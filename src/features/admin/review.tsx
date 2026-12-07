@@ -124,7 +124,7 @@ export function Review() {
           ]}
         />
       </PageHead>
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="lg:col-span-8">
           {sample.error ? (
             <LoadError error={sample.error} onRetry={sample.retry} />
@@ -158,7 +158,7 @@ export function Review() {
                       <p className="text-xs text-muted-foreground">Descrição no PNCP</p>
                       <p className="mt-1 font-heading text-xl leading-snug font-semibold">{item.description ?? "Sem descrição"}</p>
                     </div>
-                    <div className="grid gap-3 rounded-xl border border-border bg-subtle p-4 text-sm sm:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-subtle p-4 text-sm sm:grid-cols-3">
                       <KV k="Item do catálogo" v={item.catalog_item_name ? catalogName(item.catalog_item_name) : "—"} />
                       <KV k="Classe atribuída" v={item.catalog_class_name ? catalogName(item.catalog_class_name) : "—"} />
                       <KV k="Grupo" v={item.catalog_group_name ? catalogName(item.catalog_group_name) : "—"} />

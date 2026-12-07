@@ -64,7 +64,7 @@ function Export() {
         </div>
         <div>
           <p className="mb-3 text-sm font-semibold">Métodos</p>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {EXPORT_METHODS.map((m) => (
               <label key={m} className="flex cursor-pointer items-center gap-2.5 text-sm">
                 <Checkbox checked={methods.includes(m)} onCheckedChange={(v) => setMethods((list) => (v ? [...list, m] : list.filter((x) => x !== m)))} />
@@ -218,7 +218,7 @@ export function ExternalClassification() {
   return (
     <div className="space-y-6">
       <PageHead title="Classificação externa" description="Exporte itens para classificar fora do sistema e importe o resultado de volta." />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Export />
         <Import />
       </div>

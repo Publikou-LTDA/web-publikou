@@ -48,7 +48,7 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
         o.status === "discarded" && "opacity-70"
       )}
     >
-      <div className="flex gap-5 p-5 sm:p-6">
+      <div className="flex gap-5 p-4 sm:p-6">
         <div className="hidden w-[76px] shrink-0 flex-col items-center gap-1.5 sm:flex">
           <CompatRing percent={pct} size={66} />
           <span className="text-center text-[11px] leading-tight font-semibold text-primary-ink">{compatibilityLabel(pct)}</span>
@@ -86,8 +86,8 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
       </div>
       <div className="grid grid-cols-2 border-t border-border bg-subtle sm:grid-cols-4">
         {facts.map(([icon, label, value, warn], k) => (
-          <div key={label} className={cn("flex items-center gap-2.5 px-5 py-3", k % 2 === 0 && "border-r border-border", k === 1 && "sm:border-r", k < 2 && "border-b border-border sm:border-b-0")}>
-            <span className={cn("grid size-8 shrink-0 place-items-center rounded-full [&_svg]:size-3.5", warn ? "bg-warning-soft text-warning" : "bg-background text-primary ring-1 ring-border")}>{icon}</span>
+          <div key={label} className={cn("flex min-w-0 items-center gap-2.5 px-4 py-3 sm:px-5", k % 2 === 0 && "border-r border-border", k === 1 && "sm:border-r", k < 2 && "border-b border-border sm:border-b-0")}>
+            <span className={cn("hidden size-8 shrink-0 place-items-center rounded-full sm:grid [&_svg]:size-3.5", warn ? "bg-warning-soft text-warning" : "bg-background text-primary ring-1 ring-border")}>{icon}</span>
             <div className="min-w-0">
               <p className="text-[11px] text-muted-foreground">{label}</p>
               <p className={cn("num truncate text-sm font-semibold", warn && "text-warning")}>{value}</p>
@@ -95,11 +95,11 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
           </div>
         ))}
       </div>
-      <div className="flex flex-wrap items-center gap-2 border-t border-border px-5 py-3.5 sm:px-6">
-        <span className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground transition-colors group-hover:text-primary">
+      <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3 sm:px-6 sm:py-3.5">
+        <span className="hidden items-center gap-1 text-sm font-semibold sm:inline-flex text-muted-foreground transition-colors group-hover:text-primary">
           Ver detalhes <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-1" />
         </span>
-        <span className="flex-1" />
+        <span className="hidden flex-1 sm:block" />
         {o.status === "interested" ? (
           <>
             <motion.span initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 24 }} className="inline-flex h-10 items-center gap-2 rounded-full bg-success pr-4 pl-1.5 text-sm font-semibold text-success-foreground shadow-sm">
@@ -112,21 +112,22 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
               <Undo2Icon />
             </Button>
             {procurementUrl(o) && (
-              <Button onClick={stop(onParticipate)}>
+              <Button className="w-full sm:w-auto" onClick={stop(onParticipate)}>
                 Quero participar <ExternalLinkIcon />
               </Button>
             )}
           </>
         ) : o.status === "discarded" ? (
-          <Button variant="outline" onClick={stop(onUndo)} disabled={busy}>
+          <Button variant="outline" className="flex-1 sm:flex-none" onClick={stop(onUndo)} disabled={busy}>
             <Undo2Icon /> Trazer de volta
           </Button>
         ) : (
           <>
-            <Button variant="outline" onClick={stop(onDiscard)} disabled={busy}>
+            <Button variant="outline" className="flex-1 sm:flex-none" onClick={stop(onDiscard)} disabled={busy}>
               <ThumbsDownIcon /> Não é pra mim
             </Button>
             <Button
+              className="flex-1 sm:flex-none"
               onClick={stop(() => {
                 setPop((p) => p + 1)
                 setTimeout(onInterested, 160)

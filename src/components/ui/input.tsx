@@ -14,7 +14,7 @@ function Input({ className, icon, trailing, type = "text", ...props }: InputProp
       type={type}
       data-slot="input"
       className={cn(
-        "h-11 w-full min-w-0 rounded-xl border border-input bg-background px-3.5 text-[15px] shadow-xs outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-faint",
+        "h-11 w-full min-w-0 rounded-xl border border-input bg-background px-3.5 text-base shadow-xs sm:text-[15px] outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-faint",
         "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25",
         "disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted-foreground",
         "aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/25",
