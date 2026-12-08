@@ -69,14 +69,14 @@ export function AdminHome() {
           </>
         }
       />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat icon={<DatabaseIcon />} label="Contratações sincronizadas" value={loading ? "…" : integer.format(syncs.data!.data.reduce((a, s) => a + (s.procurement_count ?? 0), 0))} foot={`nas últimas ${syncs.data?.data.length ?? 6} sincronizações`} />
         <Stat icon={<LayersIcon />} tone="bg-sky-soft text-sky-ink" label="Cobertura da classificação" value={loading ? "…" : `${total ? Math.round((covered / total) * 100) : 0}%`} foot={`${integer.format(total)} itens`} />
         <Stat icon={<BadgeCheckIcon />} tone="bg-success-soft text-success" label="Precisão conferida" value={loading ? "…" : `${reviewed ? Math.round((correct / reviewed) * 100) : 0}%`} foot={`em ${integer.format(reviewed)} itens conferidos`} />
         <Stat icon={<TriangleAlertIcon />} tone="bg-warning-soft text-warning" label="Precisam de atenção" value={loading ? "…" : attention} foot="falhas e paradas para retomar" />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <Card className="lg:col-span-7">
           <CardHead
             band
@@ -154,7 +154,7 @@ export function AdminHome() {
       </div>
 
       <h2 className="font-heading text-lg font-semibold">Rotinas</h2>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {JOBS.map((j, i) => {
           const run = jobRunning(j.job)
           return (

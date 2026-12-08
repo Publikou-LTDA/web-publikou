@@ -365,7 +365,7 @@ function Picked({ form, update, onKeyword }: { form: PreferencesForm; update: (p
           if (onKeyword(term)) setTerm("")
         }}
       >
-        <Input aria-label="Palavra-chave" placeholder="Outra palavra-chave" value={term} onChange={(e) => setTerm(e.target.value)} maxLength={LIMITS.keywordMax} className="h-9 text-[13px]" />
+        <Input aria-label="Palavra-chave" placeholder="Outra palavra-chave" value={term} onChange={(e) => setTerm(e.target.value)} maxLength={LIMITS.keywordMax} className="h-9 text-base sm:text-[13px]" />
         <Button type="submit" size="icon-sm" className="size-9 shrink-0" aria-label="Adicionar palavra-chave">
           <PlusIcon />
         </Button>

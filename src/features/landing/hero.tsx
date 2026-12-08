@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Floaters } from "@/components/decor/floaters"
 import { Rings } from "@/components/decor/rings"
 import { EASE_OUT } from "@/components/motion/reveal"
+import { PAID_PLANS } from "@/lib/launch"
 
 const rise = (delay: number) => ({
   initial: { opacity: 0, y: 18 },
@@ -44,7 +45,7 @@ export function Hero() {
       <motion.div style={{ y: textY, opacity: textOpacity }} className="relative mx-auto max-w-4xl px-4 text-center">
         <motion.span {...rise(0)} className="inline-flex items-center gap-2 rounded-full bg-primary-soft px-4 py-1.5 text-[13px] font-medium text-primary-ink">
           <SparklesIcon className="size-3.5" />
-          Busca automática todo dia no plano Pro
+          {PAID_PLANS ? "Busca automática todo dia no plano Pro" : "Compras públicas para MEI, ME e EPP"}
         </motion.span>
         <motion.h1 {...rise(0.06)} className="mt-7 font-heading text-[44px] leading-[1.02] font-bold tracking-tight sm:text-[64px] lg:text-[76px]">
           As compras do governo que <span className="text-primary">combinam com você</span>.

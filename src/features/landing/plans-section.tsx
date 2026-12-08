@@ -23,7 +23,7 @@ export function PlansSection({ plans: current }: { plans: Plan[] }) {
           <h2 className="mt-3 font-heading text-[34px] leading-[1.08] font-semibold tracking-tight sm:text-5xl">Comece grátis. Cresça quando quiser.</h2>
           <p className="mt-4 text-lg text-muted-foreground">A mesma qualidade em todos: muda quantas empresas você acompanha e se a busca roda sozinha.</p>
         </Reveal>
-        <div className="mt-14 grid items-stretch gap-5 md:grid-cols-3">
+        <div className="mt-14 grid grid-cols-1 items-stretch gap-5 md:grid-cols-3">
           {plans.map((plan, i) => (
             <Reveal key={plan.id_plan} delay={i * 0.08} className="h-full">
               <PlanCard plan={plan} highlighted={plan.code === "pro"} />

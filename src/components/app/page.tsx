@@ -272,15 +272,15 @@ export function AppDialog({
         children
       ) : (
         <>
-          <div className="flex items-start gap-3 px-6 pt-5 pb-3">
+          <div className="flex items-start gap-3 px-5 pt-5 pb-3 sm:px-6">
             <div className="flex-1 space-y-1">
               <h2 className="font-heading text-lg font-semibold">{title}</h2>
               {description && <p className="text-sm text-muted-foreground">{description}</p>}
             </div>
             <CloseButton onClose={onClose} />
           </div>
-          <div className="overflow-y-auto px-6 pb-5">{children}</div>
-          {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-border bg-subtle px-6 py-3">{footer}</div>}
+          <div className="overflow-y-auto px-5 pb-5 sm:px-6">{children}</div>
+          {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-border bg-subtle px-5 py-3 sm:px-6">{footer}</div>}
         </>
       )}
     </DialogShell>

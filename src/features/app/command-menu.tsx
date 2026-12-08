@@ -56,7 +56,7 @@ export function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChang
             }}
             placeholder="Ir para uma página ou empresa…"
             aria-label="Ir para"
-            className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-faint"
+            className="h-12 flex-1 bg-transparent text-base outline-none sm:text-sm placeholder:text-faint"
           />
           <Kbd>esc</Kbd>
         </div>

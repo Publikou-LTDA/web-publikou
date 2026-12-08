@@ -53,7 +53,7 @@ export function AdvancedPreferences({ form, update, rangeError }: { form: Prefer
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE_OUT }} className="overflow-hidden">
             <div className="grid gap-7 border-t border-border p-5">
               <Group title="Faixa de valor da compra" help="Tira da lista as compras fora da faixa. Em branco, sem limite.">
-                <div className="grid items-start gap-4 sm:grid-cols-3">
+                <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
                   <Field id="value-min" label="Mínimo (R$)" error={rangeError}>
                     <Input id="value-min" inputMode="numeric" placeholder="Sem mínimo" value={form.valueMin} onChange={(e) => update({ valueMin: digits(e.target.value) })} aria-invalid={!!rangeError || undefined} />
                   </Field>
@@ -101,7 +101,7 @@ export function AdvancedPreferences({ form, update, rangeError }: { form: Prefer
                 </div>
               </Group>
 
-              <div className="grid gap-7 md:grid-cols-3">
+              <div className="grid grid-cols-1 gap-7 md:grid-cols-3">
                 <Group title="Registro de preços">
                   <ChoiceChips label="Registro de preços" value={form.priceRegistration} onChange={(priceRegistration) => update({ priceRegistration })} options={TRI} />
                 </Group>

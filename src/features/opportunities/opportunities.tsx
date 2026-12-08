@@ -25,6 +25,8 @@ import { runMatchAction, setOpportunityStatusAction } from "./actions"
 import { OppCard } from "./opp-card"
 import { OppDetail } from "./opp-detail"
 import { daysOf, percentOf, plural, tabQuery, type Tab } from "./utils"
+import { PAID_PLANS } from "@/lib/launch"
+import { procurementUrl } from "@/lib/procurement-url"
 
 const PAGE_SIZE = 25
 const TAB_PARAM: Record<Tab, string | null> = { all: null, interested: "interesse", discarded: "descartadas" }
@@ -157,9 +159,10 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
   }
 
   async function participate(o: Opportunity) {
-    if (!o.origin_url) return
+    const url = procurementUrl(o)
+    if (!url) return
     // Open first (popup blockers), then record the interest.
-    window.open(o.origin_url, "_blank", "noopener,noreferrer")
+    window.open(url, "_blank", "noopener,noreferrer")
     if (o.status !== "interested") await setStatus(o, "interested", { quiet: true })
   }
 
@@ -173,10 +176,15 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
       toast({ title: "Busca concluída", description: `${plural(res.data.result.opportunities, "oportunidade", "oportunidades")} · ${plural(res.data.result.items, "item compatível", "itens compatíveis")}` })
       refreshAll()
     } else {
-      toast({ tone: "error", title: "Não foi possível buscar", description: apiMessage(res.code) })
-      if (res.code === "error.plan_match_weekly_limit" || res.code === "error.plan_match_monthly_limit") invalidate(usageKey(id))
+      const limited = res.code === "error.plan_match_weekly_limit" || res.code === "error.plan_match_monthly_limit"
+      // Sem planos pagos à vista, o limite não aparece: só quando dá para buscar de novo.
+      if (limited && !PAID_PLANS) {
+        const next = usage.data?.manual.next_at
+        toast({ title: "Você buscou há pouco", description: next ? `Dá para buscar de novo a partir de ${formatDayMonth(next)}.` : "Tente de novo em alguns dias." })
+      } else toast({ tone: "error", title: "Não foi possível buscar", description: apiMessage(res.code) })
+      if (limited) invalidate(usageKey(id))
     }
-  }, [id, toast, refreshAll])
+  }, [id, toast, refreshAll, usage.data])
 
   const autoRun = useRef(false)
   useEffect(() => {
@@ -189,6 +197,8 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
   const u = usage.data
   const noPrefs = prefs.data === null
   const exhausted = !!u && !u.auto_match && !u.manual.available
+  // Planos pagos ainda não lançados: o botão fica ativo e o aviso de limite não aparece.
+  const blocked = PAID_PLANS && exhausted
   const totalAll = counts.all.data ?? 0
   const interestedCount = counts.interested.data ?? 0
   const discardedCount = counts.discarded.data ?? 0
@@ -214,7 +224,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
 
   return (
     <div className="space-y-6">
-      <section ref={hero} className="relative overflow-hidden rounded-[30px] bg-primary px-6 py-7 text-white sm:px-9 sm:py-9">
+      <section ref={hero} className="relative overflow-hidden rounded-[30px] bg-primary px-5 py-6 text-white sm:px-9 sm:py-9">
         <motion.div style={{ y: ringsY }} className="absolute -top-48 -right-32 size-[520px]">
           <Rings className="inset-0 size-full" color="rgba(255,255,255,.14)" width={1.5} />
         </motion.div>
@@ -226,7 +236,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
             { shape: "squareFill", className: "right-[4%] bottom-24 size-8", tone: "whiteFill", motion: "sway" },
           ]}
         />
-        <div className="relative grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
           <div className="min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/15 py-1 pr-3 pl-1 text-xs font-semibold">
               <span className="grid size-6 place-items-center rounded-full bg-white text-[10px] text-[#005c9c]">{initials(supplierName(supplier))}</span>
@@ -238,7 +248,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
               <br />
               <span className="text-white/70">{counts.all.data === undefined ? "Carregando…" : fresh ? `${plural(fresh, "compra combina", "compras combinam")} com você.` : totalAll ? "Tudo respondido por aqui." : "Ainda sem compras na lista."}</span>
             </h1>
-            <div className="mt-6 flex flex-wrap gap-2.5">
+            <div className="mt-6 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-2.5">
               {(
                 [
                   [<TargetIcon key="t" />, "Melhor nota", best ? percentOf(best) : 0, "%"],
@@ -246,9 +256,9 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
                   [<HeartIcon key="h" />, "Me interessa", interestedCount, ""],
                 ] as const
               ).map(([icon, label, value, suffix], k) => (
-                <motion.div key={label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + k * 0.07, duration: 0.4, ease: EASE_OUT }} className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-2.5 ring-1 ring-white/15">
-                  <span className="grid size-8 place-items-center rounded-full bg-white/15 [&_svg]:size-4">{icon}</span>
-                  <div>
+                <motion.div key={label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + k * 0.07, duration: 0.4, ease: EASE_OUT }} className="flex min-w-0 items-center gap-3 rounded-2xl bg-white/10 px-3 py-2.5 ring-1 ring-white/15 sm:px-4">
+                  <span className="hidden size-8 place-items-center rounded-full bg-white/15 sm:grid [&_svg]:size-4">{icon}</span>
+                  <div className="min-w-0">
                     <p className="font-heading text-xl leading-none font-semibold">
                       <CountUp to={value} suffix={suffix} />
                     </p>
@@ -302,10 +312,10 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
               <>
                 <SearchIcon className="size-4" />
                 <span>
-                  <span className="font-semibold">Busca manual</span>
+                  <span className="font-semibold">{PAID_PLANS ? "Busca manual" : "Busca"}</span>
                   <span className="text-white/70">
-                    {u.manual.week_limit != null ? ` · ${u.manual.week_used} de ${u.manual.week_limit} nesta semana` : ""}
-                    {u.manual.month_limit != null ? ` · ${u.manual.month_used} de ${u.manual.month_limit} no mês` : ""}
+                    {PAID_PLANS && u.manual.week_limit != null ? ` · ${u.manual.week_used} de ${u.manual.week_limit} nesta semana` : ""}
+                    {PAID_PLANS && u.manual.month_limit != null ? ` · ${u.manual.month_used} de ${u.manual.month_limit} no mês` : ""}
                     {u.last_run_at ? ` · última ${relativeTime(u.last_run_at)}` : ""}
                   </span>
                 </span>
@@ -322,7 +332,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
           )}
           <button
             type="button"
-            disabled={exhausted || noPrefs || running || !u}
+            disabled={blocked || noPrefs || running || !u}
             onClick={runMatch}
             className="press ml-auto inline-flex h-9 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-[#005c9c] disabled:opacity-60"
           >
@@ -332,7 +342,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
         </div>
       </section>
 
-      {exhausted && u && (
+      {blocked && u && (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-wrap items-center gap-4 rounded-[20px] border border-primary-line px-5 py-3.5">
           <IconDot icon={<ClockIcon />} />
           <div className="min-w-[200px] flex-1 text-sm">
@@ -406,7 +416,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
               <Empty
                 title="Pronto para buscar"
                 action={
-                  <Button onClick={runMatch} loading={running} disabled={exhausted}>
+                  <Button onClick={runMatch} loading={running} disabled={blocked}>
                     {!running && <SearchIcon />} Buscar oportunidades
                   </Button>
                 }

@@ -1,7 +1,7 @@
 import { ApiError } from "../lib/api"
 import { backend } from "../lib/backend"
 import { clearSession, getAccessToken, saveSession } from "../lib/session"
-import type { Paginated, Supplier } from "@/types/api"
+import type { Paginated, Supplier, User } from "@/types/api"
 import * as api from "../lib/auth-api"
 import { redirect } from "../lib/redirect"
 import { checkEmail, checkName, checkNewPassword, checkPhone, phoneDigits, safeNext } from "@/features/auth/validation"
@@ -34,9 +34,13 @@ export async function loginAction(_prev: ActionResult | null, form: FormData): P
     return failure(error)
   }
 
+  // Administrators only use the administration area: they start there (or on their profile).
+  const next = safeNext(form.get("next"))
+  const me = await backend<{ user: User }>(`/internal/user/${encodeURIComponent(tokens.id_user)}`, { token: tokens.token }).catch(() => null)
+  if (me?.user.type === "adm") redirect(/^\/(?:admin(?:\/|$)|conta$)/.test(next) ? next : "/admin")
+
   // Where to start (GET /internal/supplier, as the backend docs suggest): no company → register one;
   // one → its opportunities; more → the list.
-  const next = safeNext(form.get("next"))
   if (next === "/") {
     const suppliers = await backend<Paginated<Supplier>>("/internal/supplier?page=1&page_size=2", { token: tokens.token }).catch(() => null)
     if (suppliers?.total === 0) redirect("/empresas/nova")

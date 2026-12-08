@@ -8,6 +8,7 @@ import { CompatRing } from "@/components/opportunity/compat-ring"
 import { BENEFIT_LABEL, catalogName, compatibilityLabel, formatMoney, MODALITY_LABEL, scoreToPercent } from "@/lib/format"
 import type { Modality, Opportunity } from "@/types/api"
 import { benefitsOf, daysOf, percentOf, reasonsOf } from "./utils"
+import { procurementUrl } from "@/lib/procurement-url"
 
 /** Plain-language help for the modalities synced today. */
 const MOD_HELP: Partial<Record<Modality, string>> = {
@@ -50,7 +51,7 @@ export function OppDetail({
 
   return (
     <AppDialog open={open} onClose={close} size="lg" raw label="Detalhe da oportunidade">
-      <div className="flex items-start gap-4 border-b border-border px-6 py-5">
+      <div className="flex items-start gap-4 border-b border-border px-5 py-4 sm:px-6 sm:py-5">
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap gap-1.5">
             <StatusBadge status={shown.status} />
@@ -69,8 +70,8 @@ export function OppDetail({
         <CloseButton onClose={close} />
       </div>
 
-      <div className="flex-1 space-y-5 overflow-y-auto bg-canvas px-6 py-5">
-        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+      <div className="flex-1 space-y-5 overflow-y-auto bg-canvas px-4 py-5 sm:px-6">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
           <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4">
             <CompatRing percent={pct} size={72} />
             <div>
@@ -101,7 +102,7 @@ export function OppDetail({
 
         {tab === "resumo" ? (
           <div className="overflow-hidden rounded-2xl border border-border bg-card">
-            <dl className="grid sm:grid-cols-2">
+            <dl className="grid grid-cols-1 sm:grid-cols-2">
               {(
                 [
                   ["Valor estimado", formatMoney(shown.estimated_value)],
@@ -166,7 +167,7 @@ export function OppDetail({
         )}
       </div>
 
-      <div className="flex flex-wrap gap-2 border-t border-border bg-subtle px-6 py-4">
+      <div className="flex flex-wrap gap-2 border-t border-border bg-subtle px-4 py-3 sm:px-6 sm:py-4">
         {shown.status === "discarded" ? (
           <Button variant="outline" size="lg" onClick={() => onStatus(null)} disabled={busy}>
             <Undo2Icon /> Desfazer descarte
@@ -184,7 +185,7 @@ export function OppDetail({
             Não é pra mim
           </Button>
         )}
-        {shown.origin_url ? (
+        {procurementUrl(shown) ? (
           <Button size="lg" className="flex-1" onClick={onParticipate} disabled={busy}>
             Quero participar <ExternalLinkIcon />
           </Button>

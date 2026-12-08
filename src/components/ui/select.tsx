@@ -8,7 +8,7 @@ function Select({ className, children, ...props }: React.ComponentProps<"select"
     <div className="relative">
       <select
         data-slot="select"
-        className={cn("h-11 w-full appearance-none rounded-xl border border-input bg-background pr-9 pl-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25", className)}
+        className={cn("h-11 w-full appearance-none rounded-xl border border-input bg-background pr-9 pl-3 text-base shadow-xs sm:text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25", className)}
         {...props}
       >
         {children}
