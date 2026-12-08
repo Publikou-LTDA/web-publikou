@@ -1,5 +1,6 @@
 import { useRef } from "react"
-import { motion, useScroll, useTransform } from "motion/react"
+import { motion, useScroll } from "motion/react"
+import { useParallax } from "@/components/motion/use-parallax"
 import { Building2Icon, CircleUserIcon, CreditCardIcon, TargetIcon } from "lucide-react"
 import { cn } from "cn"
 import { Logo } from "@/components/brand/logo"
@@ -65,11 +66,11 @@ export function ProductShowcase() {
   const ref = useRef<HTMLDivElement>(null)
   const enter = useScroll({ target: ref, offset: ["start end", "start 25%"] })
   const pass = useScroll({ target: ref, offset: ["start end", "end start"] })
-  const rotateX = useTransform(enter.scrollYProgress, [0, 1], [32, 0])
-  const scale = useTransform(enter.scrollYProgress, [0, 1], [0.82, 1])
-  const chipA = useTransform(pass.scrollYProgress, [0, 1], [180, -260])
-  const chipB = useTransform(pass.scrollYProgress, [0, 1], [260, -180])
-  const chipC = useTransform(pass.scrollYProgress, [0, 1], [80, -360])
+  const rotateX = useParallax(enter.scrollYProgress, [0, 1], [32, 0], 0)
+  const scale = useParallax(enter.scrollYProgress, [0, 1], [0.82, 1], 1)
+  const chipA = useParallax(pass.scrollYProgress, [0, 1], [120, -160], 0)
+  const chipB = useParallax(pass.scrollYProgress, [0, 1], [160, -120], 0)
+  const chipC = useParallax(pass.scrollYProgress, [0, 1], [60, -220], 0)
   // On phones the tilt comes from a CSS view timeline instead (`showcase-tilt-phone` in index.css), smooth on iOS.
   const desktop = useMediaQuery("(min-width: 768px)")
 

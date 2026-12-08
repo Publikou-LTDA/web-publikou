@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router"
 import { useRef } from "react"
-import { motion, useScroll, useTransform } from "motion/react"
+import { motion, useScroll } from "motion/react"
+import { useParallax } from "@/components/motion/use-parallax"
 import { ArrowUpIcon } from "lucide-react"
 import { cn } from "cn"
 import { Logo } from "@/components/brand/logo"
@@ -18,8 +19,8 @@ export function SiteFooter() {
   const ref = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] })
-  const wordY = useTransform(scrollYProgress, [0, 1], [140, 0])
-  const wordOpacity = useTransform(scrollYProgress, [0, 1], [0, 1])
+  const wordY = useParallax(scrollYProgress, [0, 1], [140, 0], 0)
+  const wordOpacity = useParallax(scrollYProgress, [0, 1], [0, 1], 1)
 
   return (
     <footer ref={ref} className="relative overflow-hidden border-t border-border bg-subtle">
