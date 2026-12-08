@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { MotionConfig } from "motion/react"
 import { Outlet, ScrollRestoration, useLocation, useMatches, type Location } from "react-router"
 import { PageAnalytics } from "@/components/app/page-analytics"
 import { pageMeta } from "@/lib/page-meta"
@@ -48,14 +49,15 @@ function PageHead() {
 }
 
 export function RootLayout() {
+  // "user": with the system's reduce-motion setting on, Motion drops movement (transforms, layout) and keeps the fades.
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <Outlet />
       <PageHead />
       <PageAnalytics />
       <ScrollBehavior value="auto" />
       <ScrollRestoration getKey={scrollKey} />
       <ScrollBehavior value="" />
-    </>
+    </MotionConfig>
   )
 }
