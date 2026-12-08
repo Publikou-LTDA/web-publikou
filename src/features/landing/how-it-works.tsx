@@ -1,15 +1,13 @@
-import { useRef, useState } from "react"
-import { AnimatePresence, motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "motion/react"
+import { useRef } from "react"
+import { motion, useInView, useMotionTemplate, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react"
 import { Building2Icon, CheckCircle2Icon, PackageIcon, SearchIcon, TargetIcon } from "lucide-react"
 import { cn } from "cn"
-import { Floaters } from "@/components/decor/floaters"
 import { Rings } from "@/components/decor/rings"
 import { IlluBuilding, IlluSearch, IlluTarget } from "@/components/illustrations"
-import { EASE_OUT } from "@/components/motion/reveal"
-import { RollingNumber } from "@/components/motion/rolling-number"
-import { useParallax } from "@/components/motion/use-parallax"
+import { Reveal } from "@/components/motion/reveal"
 import { CompatRing } from "@/components/opportunity/compat-ring"
 import { NewBadge } from "@/components/opportunity/badges"
+import { useMediaQuery } from "@/hooks/use-media-query"
 import { STEPS } from "./content"
 
 const ICONS = [Building2Icon, PackageIcon, TargetIcon]
@@ -66,175 +64,151 @@ function StepVisual({ step, ring = 110 }: { step: number; ring?: number }) {
   )
 }
 
-function Intro() {
+function Intro({ className }: { className?: string }) {
   return (
-    <>
+    <Reveal className={className}>
       <p className="text-sm font-semibold tracking-[0.14em] text-primary uppercase">Como funciona</p>
-      <h2 className="mt-3 font-heading text-[34px] leading-[1.08] font-semibold tracking-tight sm:text-5xl">Três passos. Depois, é só abrir.</h2>
-    </>
+      <h2 className="mt-3 font-heading text-[34px] leading-[1.08] font-semibold tracking-tight text-balance sm:text-5xl">Três passos. Depois, é só abrir.</h2>
+    </Reveal>
   )
 }
 
-/** Phones and tablets: the three steps one under the other, no scroll-driven sticky screen (it does not fit short viewports). */
-function StepCard({ index }: { index: number }) {
-  const ref = useRef<HTMLLIElement>(null)
+/** One step as a panel: big number, title and text on one side, the illustration and the product preview on the other. */
+function StepPanel({ index, compact = false }: { index: number; compact?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null)
   // The illustrations animate SVG on the main thread, so they only exist near the screen.
   const inView = useInView(ref, { margin: "200px" })
+  const Icon = ICONS[index]
   const Illustration = ILLUSTRATIONS[index]
   const { title, text } = STEPS[index]
   return (
-    <motion.li
+    <div
       ref={ref}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.45, ease: EASE_OUT }}
-      className="overflow-hidden rounded-[26px] border border-border bg-background p-5 shadow-xs sm:p-7"
+      className={cn(
+        "relative grid h-full overflow-hidden rounded-[32px] border border-border bg-background shadow-lg",
+        compact ? "gap-5 p-5 sm:p-8" : "grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-center gap-10 p-12"
+      )}
     >
-      <div className="flex items-start gap-3">
-        <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{index + 1}</span>
-        <div className="min-w-0">
-          <p className="font-heading text-xl font-semibold">{title}</p>
-          <p className="mt-1 text-muted-foreground">{text}</p>
+      <Rings className="-top-24 -left-24 size-[360px] opacity-60" />
+      <div className="relative">
+        <div className="flex items-center gap-3">
+          <span className="grid size-11 place-items-center rounded-full bg-primary-soft text-primary">
+            <Icon className="size-5" />
+          </span>
+          <span className="text-sm font-semibold text-muted-foreground">Passo {index + 1} de 3</span>
         </div>
+        <p aria-hidden className={cn("num font-heading leading-none font-semibold tracking-tight text-primary/25", compact ? "mt-4" : "mt-6", compact ? "text-5xl" : "text-[120px]")}>
+          0{index + 1}
+        </p>
+        <h3 className={cn("mt-4 font-heading font-semibold tracking-tight", compact ? "text-2xl" : "text-4xl")}>{title}</h3>
+        <p className={cn("mt-3 max-w-md text-muted-foreground", !compact && "text-lg")}>{text}</p>
       </div>
-      <div className="mt-5 flex justify-center rounded-[22px] bg-primary-soft py-3">
-        {inView ? <Illustration className="h-24 w-40 sm:h-36 sm:w-56" /> : <span className="block h-24 w-40 sm:h-36 sm:w-56" />}
-      </div>
-      <div className="mt-5">
-        <StepVisual step={index} ring={84} />
-      </div>
-    </motion.li>
-  )
-}
-
-/** Desktop: sticky storytelling, the section is three screens tall and the active step follows the scroll. */
-function StickySteps() {
-  const ref = useRef<HTMLDivElement>(null)
-  const [step, setStep] = useState(0)
-  // Direction of the last change: the next screen comes from below when going forward, from above when going back.
-  const [dir, setDir] = useState(1)
-  const reduced = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] })
-  // The illustrations animate SVG on the main thread, so they only exist while the section is on screen.
-  const inView = useInView(ref, { margin: "200px" })
-  useMotionValueEvent(scrollYProgress, "change", (v) => {
-    const next = Math.max(0, Math.min(2, Math.floor(v * 3)))
-    if (next !== step) {
-      setDir(next > step ? 1 : -1)
-      setStep(next)
-    }
-  })
-  // Depth behind the card: rings drift slower than the floaters, both against the scroll.
-  const ringsY = useParallax(scrollYProgress, [0, 1], [60, -60], 0)
-  const floatY = useParallax(scrollYProgress, [0, 1], [110, -110], 0)
-  const cardY = useParallax(scrollYProgress, [0, 1], [16, -16], 0)
-  // The progress line follows with a little weight; with reduced motion it tracks the scroll exactly.
-  const fillSmooth = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.5 })
-  const fill = reduced ? scrollYProgress : fillSmooth
-
-  /** Scrolls to the middle of a step's stretch of the section, so clicking a step shows it. */
-  const goTo = (i: number) => {
-    const el = ref.current
-    if (!el) return
-    const top = el.getBoundingClientRect().top + window.scrollY
-    const run = el.offsetHeight - window.innerHeight
-    window.scrollTo({ top: top + run * ((i + 0.5) / 3), behavior: reduced ? "auto" : "smooth" })
-  }
-  const Icon = ICONS[step]
-  const Illustration = ILLUSTRATIONS[step]
-
-  return (
-    <div ref={ref} className="relative hidden h-[300vh] lg:block">
-      <div className="sticky top-0 flex h-screen items-center">
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-2 items-center gap-10 px-4">
-          <div>
-            <Intro />
-            <ol className="relative mt-10 pl-8">
-              <span className="absolute top-2 bottom-2 left-[11px] w-0.5 rounded-full bg-border" aria-hidden>
-                <motion.span style={{ scaleY: fill }} className="block h-full w-full origin-top rounded-full bg-primary" />
-              </span>
-              {STEPS.map((s, i) => (
-                <motion.li key={s.title} animate={{ opacity: step === i ? 1 : 0.35 }} transition={{ duration: 0.3 }} className="relative pb-7 last:pb-0 hover:opacity-80">
-                  <button
-                    type="button"
-                    onClick={() => goTo(i)}
-                    aria-current={step === i ? "step" : undefined}
-                    className="block w-full rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background"
-                  >
-                    <span
-                      className={cn(
-                        "absolute top-0.5 -left-8 grid size-6 place-items-center rounded-full text-xs font-bold transition-[background-color,color,transform] duration-300",
-                        step >= i ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
-                        step === i && "scale-110"
-                      )}
-                    >
-                      {i + 1}
-                    </span>
-                    <span className="block font-heading text-xl font-semibold">{s.title}</span>
-                    <span className="mt-1 block text-muted-foreground">{s.text}</span>
-                  </button>
-                </motion.li>
-              ))}
-            </ol>
-          </div>
-          <div className="relative">
-            <motion.div style={{ y: ringsY }} className="absolute -top-16 -right-10 size-[420px]" aria-hidden>
-              <Rings className="inset-0 size-full" />
-            </motion.div>
-            <Floaters
-              items={[
-                { shape: "squareFill", className: "-left-6 top-10 size-12", tone: "sky", motion: "sway", y: floatY },
-                { shape: "square", className: "-right-4 bottom-12 size-14", motion: "spin", duration: 18 },
-                { shape: "dots", className: "-left-10 bottom-0 size-20", motion: "bob", y: floatY },
-              ]}
-            />
-            <motion.div style={{ y: cardY }} className="relative overflow-hidden rounded-[30px] border border-border bg-background p-9 shadow-lg">
-              <div className="mb-6 flex items-center gap-3">
-                <span className="grid size-11 place-items-center rounded-full bg-primary-soft text-primary">
-                  <Icon className="size-5" />
-                </span>
-                <p className="text-sm font-semibold text-muted-foreground">
-                  Passo <RollingNumber value={step + 1} /> de 3
-                </p>
-              </div>
-              <AnimatePresence mode="wait" custom={dir}>
-                <motion.div
-                  key={step}
-                  custom={dir}
-                  variants={{ enter: (d: number) => ({ opacity: 0, y: d * 24 }), center: { opacity: 1, y: 0 }, exit: (d: number) => ({ opacity: 0, y: d * -24 }) }}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ duration: 0.3, ease: EASE_OUT }}
-                  className="space-y-5"
-                >
-                  <div className="-mx-2 flex justify-center rounded-[22px] bg-primary-soft py-3">
-                    {inView ? <Illustration className="h-36 w-56" /> : <span className="block h-36 w-56" />}
-                  </div>
-                  <StepVisual step={step} />
-                </motion.div>
-              </AnimatePresence>
-            </motion.div>
-          </div>
+      <div className="relative space-y-5">
+        {/* Phones: no illustration, so each panel fits the screen and the stack works. */}
+        <div className={cn("justify-center rounded-[22px] bg-primary-soft py-3", compact ? "hidden" : "flex")}>
+          {inView ? <Illustration className="h-28 w-44 sm:h-36 sm:w-56" /> : <span className="block h-28 w-44 sm:h-36 sm:w-56" />}
+        </div>
+        <div className="rounded-[22px] border border-border p-5">
+          <StepVisual step={index} ring={compact ? 84 : 100} />
         </div>
       </div>
     </div>
   )
 }
 
+const PANEL_VW = 62
+const GAP_VW = 4
+const TRAVEL = (PANEL_VW + GAP_VW) * (STEPS.length - 1)
+
+/** A panel in the horizontal track: full size and opacity when centered, smaller and dimmed on either side. */
+function TrackPanel({ index, progress }: { index: number; progress: MotionValue<number> }) {
+  const at = index / (STEPS.length - 1)
+  const range = [at - 0.5, at, at + 0.5]
+  const scale = useTransform(progress, range, [0.86, 1, 0.86])
+  const opacity = useTransform(progress, range, [0.35, 1, 0.35])
+  return (
+    <motion.li style={{ scale, opacity, width: `${PANEL_VW}vw` }} className="h-[min(560px,72vh)] shrink-0">
+      <StepPanel index={index} />
+    </motion.li>
+  )
+}
+
+/**
+ * Desktop: the section pins for three screens and the steps slide in sideways as you scroll down, one panel at a time.
+ * The scroll is mapped through a spring, so the track decelerates into place instead of sticking to the wheel.
+ */
+function HorizontalSteps() {
+  const ref = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] })
+  // A short hold at both ends: the first panel waits before moving and the last one rests before the page goes on.
+  const track = useTransform(scrollYProgress, [0.08, 0.92], [0, 1], { clamp: true })
+  const smooth = useSpring(track, { stiffness: 120, damping: 26, mass: 0.6 })
+  const x = useMotionTemplate`${useTransform(smooth, [0, 1], [0, -TRAVEL])}vw`
+  const ringsY = useTransform(smooth, [0, 1], [80, -80])
+
+  return (
+    <div ref={ref} className="relative h-[320vh]">
+      <div className="sticky top-0 flex h-screen flex-col justify-center gap-10 overflow-hidden">
+        <motion.div style={{ y: ringsY }} className="pointer-events-none absolute top-1/2 left-1/2 size-[900px] -translate-1/2" aria-hidden>
+          <Rings className="inset-0 size-full opacity-50" />
+        </motion.div>
+        <div className="relative mx-auto flex w-full max-w-6xl items-end justify-between gap-10 px-4">
+          <Intro />
+          <ol className="flex shrink-0 items-center gap-3 pb-2" aria-label="Progresso">
+            {STEPS.map((s, i) => (
+              <StepDot key={s.title} index={i} progress={smooth} />
+            ))}
+          </ol>
+        </div>
+        <motion.ol style={{ x, paddingInline: `${(100 - PANEL_VW) / 2}vw`, gap: `${GAP_VW}vw` }} className="relative flex w-max items-center">
+          {STEPS.map((s, i) => (
+            <TrackPanel key={s.title} index={i} progress={smooth} />
+          ))}
+        </motion.ol>
+      </div>
+    </div>
+  )
+}
+
+/** Progress marker for one step: the bar fills while its panel is coming to the center. */
+function StepDot({ index, progress }: { index: number; progress: MotionValue<number> }) {
+  const at = index / (STEPS.length - 1)
+  const fill = useTransform(progress, index === 0 ? [0, 0.01] : [at - 0.5, at], [0, 1])
+  return (
+    <li className="flex items-center gap-3">
+      <span className="text-sm font-semibold text-muted-foreground">{index + 1}</span>
+      <span className="h-1 w-14 overflow-hidden rounded-full bg-border">
+        <motion.span style={{ scaleX: fill }} className="block h-full origin-left rounded-full bg-primary" />
+      </span>
+    </li>
+  )
+}
+
+/**
+ * Phones, tablets and reduced motion: the panels stack as you scroll. Each one pins a little lower than the one before
+ * (plain CSS sticky, smooth on iOS), so the next step slides up over the previous one like a deck.
+ */
+function StackedSteps() {
+  return (
+    <div className="relative mx-auto max-w-2xl px-4 py-20 sm:py-24">
+      <Intro />
+      <ol className="mt-8 space-y-6">
+        {STEPS.map((s, i) => (
+          <li key={s.title} className="sticky" style={{ top: `${72 + i * 20}px` }}>
+            <StepPanel index={i} compact />
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
 export function HowItWorks() {
+  const desktop = useMediaQuery("(min-width: 1024px)")
+  const reduced = useReducedMotion()
   return (
     <section id="como-funciona" className="relative scroll-mt-16 lg:scroll-mt-0">
-      <div className="relative mx-auto max-w-2xl px-4 py-20 sm:py-24 lg:hidden">
-        <Intro />
-        <ol className="mt-8 space-y-5">
-          {STEPS.map((s, i) => (
-            <StepCard key={s.title} index={i} />
-          ))}
-        </ol>
-      </div>
-      <StickySteps />
+      {desktop && !reduced ? <HorizontalSteps /> : <StackedSteps />}
     </section>
   )
 }
