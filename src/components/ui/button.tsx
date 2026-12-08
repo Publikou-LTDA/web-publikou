@@ -19,8 +19,8 @@ const buttonVariants = cva(
         ghost: "text-foreground before:bg-accent",
         destructive: "bg-destructive text-white before:bg-black/20 hover:border-black/20",
         link: "rounded-none px-0 text-primary underline-offset-4 before:hidden hover:underline",
-        white: "bg-white text-primary-ink shadow-md before:bg-deep hover:border-deep hover:text-white",
-        glass: "bg-white/15 text-white before:bg-white hover:border-white hover:text-primary-ink",
+        white: "bg-white text-brand shadow-md before:bg-deep hover:border-deep hover:text-white",
+        glass: "bg-white/15 text-primary-foreground before:bg-white hover:border-white hover:text-brand",
       },
       size: {
         default: "h-10 px-5 text-sm",
