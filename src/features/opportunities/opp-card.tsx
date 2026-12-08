@@ -48,6 +48,8 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
         o.status === "discarded" && "opacity-70"
       )}
     >
+      {/* Marked "Me interessa": a green edge so the state reads from across the list, not only in the footer. */}
+      {o.status === "interested" && <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-success" />}
       <div className="flex gap-5 p-4 sm:p-6">
         <div className="hidden w-[76px] shrink-0 flex-col items-center gap-1.5 sm:flex">
           <CompatRing percent={pct} size={66} />
