@@ -1,11 +1,13 @@
 import { useRef, useState } from "react"
-import { AnimatePresence, motion, useInView, useMotionValueEvent, useScroll } from "motion/react"
+import { AnimatePresence, motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "motion/react"
 import { Building2Icon, CheckCircle2Icon, PackageIcon, SearchIcon, TargetIcon } from "lucide-react"
 import { cn } from "cn"
 import { Floaters } from "@/components/decor/floaters"
 import { Rings } from "@/components/decor/rings"
 import { IlluBuilding, IlluSearch, IlluTarget } from "@/components/illustrations"
 import { EASE_OUT } from "@/components/motion/reveal"
+import { RollingNumber } from "@/components/motion/rolling-number"
+import { useParallax } from "@/components/motion/use-parallax"
 import { CompatRing } from "@/components/opportunity/compat-ring"
 import { NewBadge } from "@/components/opportunity/badges"
 import { STEPS } from "./content"
@@ -110,10 +112,35 @@ function StepCard({ index }: { index: number }) {
 function StickySteps() {
   const ref = useRef<HTMLDivElement>(null)
   const [step, setStep] = useState(0)
+  // Direction of the last change: the next screen comes from below when going forward, from above when going back.
+  const [dir, setDir] = useState(1)
+  const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] })
   // The illustrations animate SVG on the main thread, so they only exist while the section is on screen.
   const inView = useInView(ref, { margin: "200px" })
-  useMotionValueEvent(scrollYProgress, "change", (v) => setStep(Math.max(0, Math.min(2, Math.floor(v * 3)))))
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    const next = Math.max(0, Math.min(2, Math.floor(v * 3)))
+    if (next !== step) {
+      setDir(next > step ? 1 : -1)
+      setStep(next)
+    }
+  })
+  // Depth behind the card: rings drift slower than the floaters, both against the scroll.
+  const ringsY = useParallax(scrollYProgress, [0, 1], [60, -60], 0)
+  const floatY = useParallax(scrollYProgress, [0, 1], [110, -110], 0)
+  const cardY = useParallax(scrollYProgress, [0, 1], [16, -16], 0)
+  // The progress line follows with a little weight; with reduced motion it tracks the scroll exactly.
+  const fillSmooth = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.5 })
+  const fill = reduced ? scrollYProgress : fillSmooth
+
+  /** Scrolls to the middle of a step's stretch of the section, so clicking a step shows it. */
+  const goTo = (i: number) => {
+    const el = ref.current
+    if (!el) return
+    const top = el.getBoundingClientRect().top + window.scrollY
+    const run = el.offsetHeight - window.innerHeight
+    window.scrollTo({ top: top + run * ((i + 0.5) / 3), behavior: reduced ? "auto" : "smooth" })
+  }
   const Icon = ICONS[step]
   const Illustration = ILLUSTRATIONS[step]
 
@@ -125,46 +152,60 @@ function StickySteps() {
             <Intro />
             <ol className="relative mt-10 pl-8">
               <span className="absolute top-2 bottom-2 left-[11px] w-0.5 rounded-full bg-border" aria-hidden>
-                <motion.span style={{ scaleY: scrollYProgress }} className="block h-full w-full origin-top rounded-full bg-primary" />
+                <motion.span style={{ scaleY: fill }} className="block h-full w-full origin-top rounded-full bg-primary" />
               </span>
               {STEPS.map((s, i) => (
-                <motion.li key={s.title} animate={{ opacity: step === i ? 1 : 0.35 }} transition={{ duration: 0.3 }} className="relative pb-7 last:pb-0">
-                  <span
-                    className={cn(
-                      "absolute top-0.5 -left-8 grid size-6 place-items-center rounded-full text-xs font-bold transition-colors",
-                      step >= i ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-                    )}
+                <motion.li key={s.title} animate={{ opacity: step === i ? 1 : 0.35 }} transition={{ duration: 0.3 }} className="relative pb-7 last:pb-0 hover:opacity-80">
+                  <button
+                    type="button"
+                    onClick={() => goTo(i)}
+                    aria-current={step === i ? "step" : undefined}
+                    className="block w-full rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background"
                   >
-                    {i + 1}
-                  </span>
-                  <p className="font-heading text-xl font-semibold">{s.title}</p>
-                  <p className="mt-1 text-muted-foreground">{s.text}</p>
+                    <span
+                      className={cn(
+                        "absolute top-0.5 -left-8 grid size-6 place-items-center rounded-full text-xs font-bold transition-[background-color,color,transform] duration-300",
+                        step >= i ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+                        step === i && "scale-110"
+                      )}
+                    >
+                      {i + 1}
+                    </span>
+                    <span className="block font-heading text-xl font-semibold">{s.title}</span>
+                    <span className="mt-1 block text-muted-foreground">{s.text}</span>
+                  </button>
                 </motion.li>
               ))}
             </ol>
           </div>
           <div className="relative">
-            <Rings className="-top-16 -right-10 size-[420px]" />
+            <motion.div style={{ y: ringsY }} className="absolute -top-16 -right-10 size-[420px]" aria-hidden>
+              <Rings className="inset-0 size-full" />
+            </motion.div>
             <Floaters
               items={[
-                { shape: "squareFill", className: "-left-6 top-10 size-12", tone: "sky", motion: "sway" },
+                { shape: "squareFill", className: "-left-6 top-10 size-12", tone: "sky", motion: "sway", y: floatY },
                 { shape: "square", className: "-right-4 bottom-12 size-14", motion: "spin", duration: 18 },
-                { shape: "dots", className: "-left-10 bottom-0 size-20", motion: "bob" },
+                { shape: "dots", className: "-left-10 bottom-0 size-20", motion: "bob", y: floatY },
               ]}
             />
-            <div className="relative overflow-hidden rounded-[30px] border border-border bg-background p-9 shadow-lg">
+            <motion.div style={{ y: cardY }} className="relative overflow-hidden rounded-[30px] border border-border bg-background p-9 shadow-lg">
               <div className="mb-6 flex items-center gap-3">
                 <span className="grid size-11 place-items-center rounded-full bg-primary-soft text-primary">
                   <Icon className="size-5" />
                 </span>
-                <p className="text-sm font-semibold text-muted-foreground">Passo {step + 1} de 3</p>
+                <p className="text-sm font-semibold text-muted-foreground">
+                  Passo <RollingNumber value={step + 1} /> de 3
+                </p>
               </div>
-              <AnimatePresence mode="wait">
+              <AnimatePresence mode="wait" custom={dir}>
                 <motion.div
                   key={step}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
+                  custom={dir}
+                  variants={{ enter: (d: number) => ({ opacity: 0, y: d * 24 }), center: { opacity: 1, y: 0 }, exit: (d: number) => ({ opacity: 0, y: d * -24 }) }}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
                   transition={{ duration: 0.3, ease: EASE_OUT }}
                   className="space-y-5"
                 >
@@ -174,7 +215,7 @@ function StickySteps() {
                   <StepVisual step={step} />
                 </motion.div>
               </AnimatePresence>
-            </div>
+            </motion.div>
           </div>
         </div>
       </div>
