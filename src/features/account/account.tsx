@@ -187,7 +187,7 @@ export function Account() {
       </div>
         </>
       )}
-      <p className="px-1 text-xs text-muted-foreground">Editar perfil e trocar senha ainda não têm endpoint, por isso não aparecem aqui.</p>
+      {/* Editar perfil e trocar senha não aparecem: o backend ainda não tem esses endpoints. */}
     </div>
   )
 }
