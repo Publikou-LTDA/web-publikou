@@ -267,6 +267,57 @@
   }
 }
 
+/*
+ * Scroll parallax on phones. A JS scroll handler runs behind iOS's threaded scrolling, so the layers trailed the finger and
+ * shook. Scroll-driven CSS animations run with the scroll itself. Desktop keeps the motion values; without scroll timelines
+ * (or with reduced motion) the layers stay still. Each layer sets --parallax-y (and the text --parallax-fade).
+ */
+@keyframes parallax-y {
+  to { transform: translateY(var(--parallax-y, 0px)); }
+}
+@keyframes parallax-y-fade {
+  60% { opacity: 0; }
+  to { transform: translateY(var(--parallax-y, 0px)); opacity: 0; }
+}
+@keyframes showcase-tilt {
+  from { transform: rotateX(32deg) scale(0.82); }
+}
+@utility parallax-phone {
+  @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      animation: parallax-y linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 100svh;
+      will-change: transform;
+    }
+  }
+}
+@utility parallax-phone-fade {
+  @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      animation: parallax-y-fade linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 100svh;
+      will-change: transform, opacity;
+    }
+  }
+}
+/* The product shot tilts back flat as it comes into view (on the section's view timeline, which the tilt does not move). */
+@utility showcase-timeline {
+  view-timeline-name: --showcase;
+}
+@utility showcase-tilt-phone {
+  @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      transform-origin: center top;
+      animation: showcase-tilt linear both;
+      animation-timeline: --showcase;
+      animation-range: entry 0% entry 100%;
+      will-change: transform;
+    }
+  }
+}
+
 /* Dialog, sheet and menu entrances (Radix keeps the element until the exit animation ends). */
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-out { to { opacity: 0; } }
