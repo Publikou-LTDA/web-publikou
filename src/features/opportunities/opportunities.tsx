@@ -224,7 +224,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
 
   return (
     <div className="space-y-6">
-      <section ref={hero} className="relative overflow-hidden rounded-[30px] bg-primary px-5 py-6 text-white sm:px-9 sm:py-9">
+      <section ref={hero} className="relative overflow-hidden rounded-[30px] bg-primary px-5 py-6 text-primary-foreground sm:px-9 sm:py-9">
         <motion.div style={{ y: ringsY }} className="absolute -top-48 -right-32 size-[520px]">
           <Rings className="inset-0 size-full" color="rgba(255,255,255,.14)" width={1.5} />
         </motion.div>
@@ -246,7 +246,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
               {greeting()}
               {firstName ? `, ${firstName}` : ""}.
               <br />
-              <span className="text-white/70">{counts.all.data === undefined ? "Carregando…" : fresh ? `${plural(fresh, "compra combina", "compras combinam")} com você.` : totalAll ? "Tudo respondido por aqui." : "Ainda sem compras na lista."}</span>
+              <span className="text-primary-foreground/80">{counts.all.data === undefined ? "Carregando…" : fresh ? `${plural(fresh, "compra combina", "compras combinam")} com você.` : totalAll ? "Tudo respondido por aqui." : "Ainda sem compras na lista."}</span>
             </h1>
             <div className="mt-6 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-2.5">
               {(
@@ -262,7 +262,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
                     <p className="font-heading text-xl leading-none font-semibold">
                       <CountUp to={value} suffix={suffix} />
                     </p>
-                    <p className="mt-0.5 text-[11px] text-white/75">{label}</p>
+                    <p className="mt-0.5 text-[11px] text-primary-foreground/80">{label}</p>
                   </div>
                 </motion.div>
               ))}
@@ -296,7 +296,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
         <div className="relative mt-7 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[18px] bg-white/10 p-2.5 pl-4 ring-1 ring-white/15">
           <span className="flex min-w-0 items-center gap-2 text-sm">
             {!u ? (
-              <span className="text-white/70">Carregando o uso…</span>
+              <span className="text-primary-foreground/80">Carregando o uso…</span>
             ) : u.auto_match ? (
               <>
                 <span className="relative flex size-2">
@@ -305,7 +305,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
                 </span>
                 <span>
                   <span className="font-semibold">Busca automática</span>
-                  <span className="text-white/70"> · {u.last_run_at ? `atualizada ${relativeTime(u.last_run_at)}` : "roda todo dia"}</span>
+                  <span className="text-primary-foreground/80"> · {u.last_run_at ? `atualizada ${relativeTime(u.last_run_at)}` : "roda todo dia"}</span>
                 </span>
               </>
             ) : (
@@ -313,7 +313,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
                 <SearchIcon className="size-4" />
                 <span>
                   <span className="font-semibold">{PAID_PLANS ? "Busca manual" : "Busca"}</span>
-                  <span className="text-white/70">
+                  <span className="text-primary-foreground/80">
                     {PAID_PLANS && u.manual.week_limit != null ? ` · ${u.manual.week_used} de ${u.manual.week_limit} nesta semana` : ""}
                     {PAID_PLANS && u.manual.month_limit != null ? ` · ${u.manual.month_used} de ${u.manual.month_limit} no mês` : ""}
                     {u.last_run_at ? ` · última ${relativeTime(u.last_run_at)}` : ""}
@@ -323,9 +323,9 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
             )}
           </span>
           {universe > 0 && (
-            <div className="flex min-w-[160px] flex-1 items-center gap-2.5 text-xs text-white/80">
-              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/20">
-                <motion.span className="block h-full origin-left rounded-full bg-white" initial={{ scaleX: 0 }} animate={{ scaleX: answered / universe }} transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.3 }} />
+            <div className="flex min-w-[160px] flex-1 items-center gap-2.5 text-xs text-primary-foreground/80">
+              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-primary-foreground/15">
+                <motion.span className="block h-full origin-left rounded-full bg-primary-foreground" initial={{ scaleX: 0 }} animate={{ scaleX: answered / universe }} transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.3 }} />
               </span>
               Você respondeu {answered} de {universe}
             </div>

@@ -95,7 +95,7 @@ export function Account() {
         />
         <div className="relative flex flex-col gap-6 px-6 pt-16 pb-7 sm:flex-row sm:items-end sm:px-10 sm:pt-24 sm:pb-9">
           <motion.div initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.45, ease: EASE_OUT }} className="relative w-fit">
-            <Avatar name={user.full_name} className="size-24 text-3xl ring-4 ring-white/10 sm:size-28" tone="bg-primary text-white" />
+            <Avatar name={user.full_name} className="size-24 text-3xl ring-4 ring-white/10 sm:size-28" tone="bg-primary text-primary-foreground" />
             <span className="absolute right-1 bottom-1 grid size-7 place-items-center rounded-full bg-[#38b4f5] text-[#02233a] ring-4 ring-deep">{adm ? <ShieldCheckIcon className="size-3.5" /> : <BadgeCheckIcon className="size-3.5" />}</span>
           </motion.div>
           <div className="min-w-0 flex-1 space-y-2">
@@ -187,7 +187,7 @@ export function Account() {
       </div>
         </>
       )}
-      <p className="px-1 text-xs text-muted-foreground">Editar perfil e trocar senha ainda não têm endpoint, por isso não aparecem aqui.</p>
+      {/* Editar perfil e trocar senha não aparecem: o backend ainda não tem esses endpoints. */}
     </div>
   )
 }
