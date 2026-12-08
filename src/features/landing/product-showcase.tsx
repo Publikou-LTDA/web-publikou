@@ -8,6 +8,7 @@ import { DeadlineBadge, NewBadge } from "@/components/opportunity/badges"
 import { formatMoney } from "@/lib/format"
 import { DEMO_OPPORTUNITIES } from "./content"
 import { PAID_PLANS } from "@/lib/launch"
+import { useMediaQuery } from "@/hooks/use-media-query"
 
 const NAV = [
   { icon: TargetIcon, label: "Oportunidades", count: 5 },
@@ -69,10 +70,12 @@ export function ProductShowcase() {
   const chipA = useTransform(pass.scrollYProgress, [0, 1], [180, -260])
   const chipB = useTransform(pass.scrollYProgress, [0, 1], [260, -180])
   const chipC = useTransform(pass.scrollYProgress, [0, 1], [80, -360])
+  // On phones the tilt comes from a CSS view timeline instead (`showcase-tilt-phone` in index.css), smooth on iOS.
+  const desktop = useMediaQuery("(min-width: 768px)")
 
   return (
-    <section className="relative mx-auto max-w-6xl px-4 pb-24" style={{ perspective: 1400 }} aria-label="Prévia do sistema">
-      <motion.div ref={ref} style={{ rotateX, scale, transformOrigin: "center top" }} className="relative rounded-[30px] border border-border bg-background p-2 shadow-lg">
+    <section className="showcase-timeline relative mx-auto max-w-6xl px-4 pb-24" style={{ perspective: 1400 }} aria-label="Prévia do sistema">
+      <motion.div ref={ref} style={desktop ? { rotateX, scale, transformOrigin: "center top" } : undefined} className="showcase-tilt-phone relative rounded-[30px] border border-border bg-background p-2 shadow-lg">
         <AppPreview />
       </motion.div>
       <motion.div style={{ y: chipA }} className="absolute top-[18%] -left-2 hidden items-center gap-3 rounded-3xl border border-border bg-background p-3 pr-5 shadow-lg md:flex lg:-left-10">
