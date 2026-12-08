@@ -55,7 +55,7 @@ export function FinalCta() {
             <SparklesIcon className="size-3.5" /> Grátis para começar
           </span>
           <h2 className="font-heading text-[36px] leading-[1.05] font-semibold tracking-tight sm:text-[52px]">Sua próxima venda pode ter sido publicada hoje.</h2>
-          <p className="max-w-md text-lg text-white/80">Cadastre a empresa em 3 minutos. A gente lê o PNCP todo dia e mostra o que combina com você.</p>
+          <p className="max-w-md text-lg text-primary-foreground/80">Cadastre a empresa em 3 minutos. A gente lê o PNCP todo dia e mostra o que combina com você.</p>
           <div className="flex flex-wrap gap-3">
             <Button asChild size="xl" variant="white">
               <Link to="/criar-conta">
@@ -66,7 +66,7 @@ export function FinalCta() {
               <Link to="/entrar">Já tenho conta</Link>
             </Button>
           </div>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/80">
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-primary-foreground/80">
             {["Sem cartão de crédito", "Para MEI, ME e EPP", "CNPJ com letras aceito"].map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <span className="grid size-5 place-items-center rounded-full bg-white/20">
