@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from "react-router"
 import { useEffect, useState, type ReactNode } from "react"
-import { motion, useSpring, useTransform } from "motion/react"
+import { motion, useReducedMotion, useSpring, useTransform } from "motion/react"
 import { CheckIcon, ChevronsUpDownIcon, CircleUserIcon, GlobeIcon, LogOutIcon, MenuIcon, PanelLeftIcon, PlusIcon, SearchIcon, ShieldCheckIcon } from "lucide-react"
 import { cn } from "cn"
 import { Logo } from "@/components/brand/logo"
@@ -19,12 +19,17 @@ import { UsageCard } from "./usage-mini"
 import { PAID_PLANS } from "@/lib/launch"
 
 const COLLAPSED_KEY = "pk3-collapsed"
+/** Weighted curve that decelerates into place, for the sidebar opening and closing. */
+const EASE_PANEL = [0.22, 1, 0.36, 1] as const
+/** The active-page pill glides to the new item and settles without bouncing. */
+const PILL = { type: "spring", stiffness: 380, damping: 36, mass: 0.8 } as const
 
-function NavLink({ item, collapsed, layoutId, onNavigate }: { item: NavItem; collapsed: boolean; layoutId: string; onNavigate?: () => void }) {
+function NavLink({ item, collapsed, layoutId, onNavigate, index, mobile }: { item: NavItem; collapsed: boolean; layoutId: string; onNavigate?: () => void; index: number; mobile?: boolean }) {
   const { pathname } = useLocation()
   const on = item.match.test(pathname)
   return (
-    <li>
+    // In the mobile drawer the items slide in one after the other as it opens.
+    <motion.li initial={mobile ? { opacity: 0, x: -12 } : false} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4, ease: EASE_PANEL, delay: 0.08 + index * 0.04 }}>
       <Link
         to={item.href}
         onClick={onNavigate}
@@ -36,12 +41,17 @@ function NavLink({ item, collapsed, layoutId, onNavigate }: { item: NavItem; col
           collapsed && "justify-center px-0"
         )}
       >
-        {on && <motion.span layoutId={layoutId} className="absolute inset-0 rounded-full bg-primary-soft ring-1 ring-primary-line" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+        {/* ring-inset: an outer ring was clipped by the scrolling nav at the left and right edges. */}
+        {on && <motion.span layoutId={layoutId} className="absolute inset-0 rounded-full bg-primary-soft ring-1 ring-primary-line ring-inset" transition={PILL} />}
         <span className={cn("relative", on && "text-primary")}>{item.icon}</span>
-        {!collapsed && <span className="relative flex-1 truncate">{item.label}</span>}
+        {!collapsed && (
+          <motion.span initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, ease: EASE_PANEL, delay: 0.12 }} className="relative flex-1 truncate">
+            {item.label}
+          </motion.span>
+        )}
         {!!item.count && !collapsed && <span className="num relative grid h-5 min-w-5 place-items-center rounded-full bg-sky px-1.5 text-[11px] font-bold text-sky-foreground">{item.count}</span>}
       </Link>
-    </li>
+    </motion.li>
   )
 }
 
@@ -169,14 +179,14 @@ function SideNav({ collapsed, setCollapsed, mobile, onNavigate }: { collapsed: b
           <PanelLeftIcon />
         </Button>
       ) : (
-        <div className="mt-2 space-y-3 px-1">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3, ease: EASE_PANEL, delay: 0.12 }} className="mt-2 space-y-3 px-1">
           <ContextHead />
-        </div>
+        </motion.div>
       )}
       <nav className="mt-4 flex-1 overflow-y-auto" aria-label="Principal">
         <ul className="space-y-1">
-          {nav.map((item) => (
-            <NavLink key={item.label} item={item} collapsed={collapsed} layoutId={mobile ? "nav-m" : "nav-active"} onNavigate={onNavigate} />
+          {nav.map((item, i) => (
+            <NavLink key={item.label} index={i} mobile={mobile} item={item} collapsed={collapsed} layoutId={mobile ? "nav-m" : "nav-active"} onNavigate={onNavigate} />
           ))}
         </ul>
       </nav>
@@ -194,6 +204,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [commandOpen, setCommandOpen] = useState(false)
   const view = useView()
+  const reduced = useReducedMotion()
   const title = usePageTitle()
   const { y, progress } = useWindowScroll()
   const bar = useSpring(progress, { stiffness: 260, damping: 40 })
@@ -228,9 +239,18 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh bg-side">
-      <aside className={cn("sticky top-0 hidden h-dvh shrink-0 md:flex", collapsed ? "w-[76px]" : "w-[268px]")} aria-label="Menu">
-        <SideNav collapsed={collapsed} setCollapsed={setCollapsed} />
-      </aside>
+      <motion.aside
+        initial={false}
+        animate={{ width: collapsed ? 76 : 268 }}
+        transition={{ duration: reduced ? 0 : 0.5, ease: EASE_PANEL }}
+        className="sticky top-0 hidden h-dvh shrink-0 overflow-hidden md:flex"
+        aria-label="Menu"
+      >
+        {/* Fixed-width content: while the aside grows, the open menu is revealed from the left instead of squeezed. */}
+        <div className={cn("h-full shrink-0", collapsed ? "w-[76px]" : "w-[268px]")}>
+          <SideNav collapsed={collapsed} setCollapsed={setCollapsed} />
+        </div>
+      </motion.aside>
       <Dialog open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="left" className="w-[86vw] max-w-[300px] bg-side" aria-describedby={undefined}>
           <DialogTitle className="sr-only">Menu</DialogTitle>
