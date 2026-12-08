@@ -77,30 +77,37 @@ export function FinalCta() {
             ))}
           </ul>
         </Reveal>
-        <div className="relative mx-auto h-[210px] w-full max-w-[420px] sm:h-[260px] md:h-[340px]" aria-hidden>
-          {cards.map(({ o, rotate, x, y }, i) => (
-            <motion.div
-              key={o.id}
-              style={desktop ? { rotate, x, y } : phoneFan[i]}
-              className="cta-move-phone absolute top-6 left-1/2 -ml-[105px] w-[210px] rounded-[26px] bg-white p-3.5 text-[#0b1220] shadow-lg sm:-ml-[135px] sm:w-[270px] sm:p-4"
-            >
-              <div className="flex items-center gap-3">
-                <CompatRing percent={o.percent} size={desktop ? 50 : 44} />
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {i === 2 && <NewBadge />}
-                    <DeadlineBadge daysLeft={o.daysLeft} />
+        <div className="relative mx-auto h-[230px] w-full max-w-[420px] sm:h-[260px] md:h-[340px]" aria-hidden>
+          {cards.map(({ o, rotate, x, y }, i) => {
+            const badges = (
+              <>
+                {i === 2 && <NewBadge />}
+                <DeadlineBadge daysLeft={o.daysLeft} />
+              </>
+            )
+            return (
+              <motion.div
+                key={o.id}
+                style={desktop ? { rotate, x, y } : phoneFan[i]}
+                className="cta-move-phone absolute top-6 left-1/2 -ml-[105px] w-[210px] rounded-[26px] bg-white p-3.5 text-[#0b1220] shadow-lg sm:-ml-[135px] sm:w-[270px] sm:p-4"
+              >
+                {/* Phones: the card is too narrow for the ring and the deadline side by side, so the badges get their own row. */}
+                <div className="mb-2.5 flex flex-wrap items-center gap-1.5 sm:hidden">{badges}</div>
+                <div className="flex items-center gap-3">
+                  <CompatRing percent={o.percent} size={desktop ? 50 : 44} />
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1.5 hidden flex-wrap items-center gap-1.5 sm:flex">{badges}</div>
+                    <p className="truncate text-sm font-semibold">{o.object}</p>
+                    <p className="truncate text-xs text-[#5b6678]">{o.buyer}</p>
                   </div>
-                  <p className="mt-1.5 truncate text-sm font-semibold">{o.object}</p>
-                  <p className="truncate text-xs text-[#5b6678]">{o.buyer}</p>
                 </div>
-              </div>
-              <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl bg-[#f4f5f7] px-3 py-2 text-xs">
-                <span className="min-w-0 truncate text-[#5b6678]">{MODALITY_LABEL[o.modality]}</span>
-                <span className="num shrink-0 font-semibold">{formatMoney(o.value)}</span>
-              </div>
-            </motion.div>
-          ))}
+                <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl bg-[#f4f5f7] px-3 py-2 text-xs">
+                  <span className="min-w-0 truncate text-[#5b6678]">{MODALITY_LABEL[o.modality]}</span>
+                  <span className="num shrink-0 font-semibold">{formatMoney(o.value)}</span>
+                </div>
+              </motion.div>
+            )
+          })}
         </div>
       </div>
     </section>
