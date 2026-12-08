@@ -11,6 +11,7 @@ import { Empty, IconDot, LoadError, Skeleton } from "@/components/app/page"
 import { Floaters } from "@/components/decor/floaters"
 import { Rings } from "@/components/decor/rings"
 import { EASE_OUT } from "@/components/motion/reveal"
+import { RollingNumber } from "@/components/motion/rolling-number"
 import { CompatRing } from "@/components/opportunity/compat-ring"
 import { initials, supplierName, useApp } from "@/features/app/app-provider"
 import { usageKey, useUsage } from "@/features/app/usage-mini"
@@ -446,7 +447,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
                     <motion.div initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="mb-3 flex items-center gap-2.5 px-1">
                       <span className={cn("grid size-7 place-items-center rounded-full [&_svg]:size-3.5", tone)}>{icon}</span>
                       <h2 className="text-sm font-semibold">{title}</h2>
-                      <span className="num rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{group.length}</span>
+                      <RollingNumber value={group.length} className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground" />
                       <span className="ml-1 h-px flex-1 bg-border" />
                     </motion.div>
                     <div className="grid grid-cols-[minmax(0,1fr)] gap-3">

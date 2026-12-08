@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react"
 import { motion } from "motion/react"
+import { RollingNumber } from "@/components/motion/rolling-number"
 import { ClockIcon } from "lucide-react"
 import { cn } from "cn"
 import { Badge } from "@/components/ui/badge"
@@ -135,7 +136,7 @@ export function LineTabs<T extends string>({ value, onChange, items }: { value: 
           <button key={it.value} type="button" role="tab" aria-selected={on} onClick={() => onChange(it.value)} className={cn("relative inline-flex shrink-0 items-center gap-1.5 pt-1 pb-3 text-sm font-medium transition-colors [&_svg]:size-4", on ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>
             {it.icon}
             {it.label}
-            {it.count != null && <span className="num rounded-full bg-muted px-1.5 text-xs text-muted-foreground">{it.count}</span>}
+            {it.count != null && <RollingNumber value={it.count} className="rounded-full bg-muted px-1.5 text-xs text-muted-foreground" />}
             {on && <motion.span layoutId={id} className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-primary" />}
           </button>
         )

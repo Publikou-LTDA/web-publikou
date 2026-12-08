@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react"
 import { motion } from "motion/react"
 import { cn } from "cn"
+import { RollingNumber } from "@/components/motion/rolling-number"
 
 type Option<T extends string> = { value: T; label: ReactNode; icon?: ReactNode; count?: number | string }
 
@@ -27,7 +28,7 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
             <span className="relative inline-flex items-center gap-1.5">
               {o.icon}
               {o.label}
-              {o.count != null && <span className="num text-xs text-faint">{o.count}</span>}
+              {o.count != null && <RollingNumber value={o.count} className="text-xs text-faint" />}
             </span>
           </button>
         )
