@@ -1,6 +1,7 @@
 import { Link } from "react-router"
 import { useRef, type CSSProperties } from "react"
-import { motion, useScroll, useTransform } from "motion/react"
+import { motion, useScroll } from "motion/react"
+import { useParallax } from "@/components/motion/use-parallax"
 import { ArrowRightIcon, SparklesIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Floaters } from "@/components/decor/floaters"
@@ -18,11 +19,12 @@ const rise = (delay: number) => ({
 export function Hero() {
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] })
-  const ringsY = useTransform(scrollYProgress, [0, 1], [0, -320])
-  const blobY = useTransform(scrollYProgress, [0, 1], [0, 260])
-  const dotY = useTransform(scrollYProgress, [0, 1], [0, -160])
-  const textY = useTransform(scrollYProgress, [0, 1], [0, 220])
-  const textOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0])
+  // Background layers drift at different depths; the copy sinks a little and fades as the hero leaves.
+  const ringsY = useParallax(scrollYProgress, [0, 1], [0, -200])
+  const blobY = useParallax(scrollYProgress, [0, 1], [0, 160])
+  const dotY = useParallax(scrollYProgress, [0, 1], [0, -110])
+  const textY = useParallax(scrollYProgress, [0, 1], [0, 140])
+  const textOpacity = useParallax(scrollYProgress, [0, 0.6], [1, 0])
   // Phones get the same parallax from CSS scroll timelines (smooth on iOS); see `parallax-phone` in index.css.
   const desktop = useMediaQuery("(min-width: 768px)")
   const phone = (y: number) => ({ "--parallax-y": `${y}px` }) as CSSProperties

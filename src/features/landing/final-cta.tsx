@@ -1,6 +1,7 @@
 import { Link } from "react-router"
 import { useRef, type CSSProperties } from "react"
-import { motion, useScroll, useTransform } from "motion/react"
+import { motion, useScroll } from "motion/react"
+import { useParallax } from "@/components/motion/use-parallax"
 import { ArrowRightIcon, CheckIcon, SparklesIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Floaters } from "@/components/decor/floaters"
@@ -17,12 +18,13 @@ export function FinalCta() {
   const ref = useRef<HTMLElement>(null)
   const pass = useScroll({ target: ref, offset: ["start end", "end start"] })
   const fan = useScroll({ target: ref, offset: ["start end", "center center"] })
-  const ringsA = useTransform(pass.scrollYProgress, [0, 1], [-140, 140])
-  const ringsB = useTransform(pass.scrollYProgress, [0, 1], [120, -120])
+  const ringsA = useParallax(pass.scrollYProgress, [0, 1], [-100, 100], 0)
+  const ringsB = useParallax(pass.scrollYProgress, [0, 1], [90, -90], 0)
+  // With reduced motion the fan rests already open (the last value).
   const cards = [
-    { o: DEMO_OPPORTUNITIES[2], rotate: useTransform(fan.scrollYProgress, [0, 1], [-4, -16]), x: useTransform(fan.scrollYProgress, [0, 1], [-20, -110]), y: useTransform(fan.scrollYProgress, [0, 1], [60, 30]) },
-    { o: DEMO_OPPORTUNITIES[1], rotate: useTransform(fan.scrollYProgress, [0, 1], [4, 15]), x: useTransform(fan.scrollYProgress, [0, 1], [20, 110]), y: useTransform(fan.scrollYProgress, [0, 1], [60, 44]) },
-    { o: DEMO_OPPORTUNITIES[0], rotate: undefined, x: undefined, y: useTransform(fan.scrollYProgress, [0, 1], [120, 0]) },
+    { o: DEMO_OPPORTUNITIES[2], rotate: useParallax(fan.scrollYProgress, [0, 1], [-4, -16], -16), x: useParallax(fan.scrollYProgress, [0, 1], [-20, -110], -110), y: useParallax(fan.scrollYProgress, [0, 1], [60, 30], 30) },
+    { o: DEMO_OPPORTUNITIES[1], rotate: useParallax(fan.scrollYProgress, [0, 1], [4, 15], 15), x: useParallax(fan.scrollYProgress, [0, 1], [20, 110], 110), y: useParallax(fan.scrollYProgress, [0, 1], [60, 44], 44) },
+    { o: DEMO_OPPORTUNITIES[0], rotate: undefined, x: undefined, y: useParallax(fan.scrollYProgress, [0, 1], [120, 0], 0) },
   ]
   // Phones: a narrower fan that stays inside the panel, driven by CSS (`cta-move-phone` in index.css), smooth on iOS.
   const desktop = useMediaQuery("(min-width: 768px)")
