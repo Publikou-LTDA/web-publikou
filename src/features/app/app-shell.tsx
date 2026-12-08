@@ -32,11 +32,11 @@ function NavLink({ item, collapsed, layoutId, onNavigate }: { item: NavItem; col
         aria-current={on ? "page" : undefined}
         className={cn(
           "relative flex h-11 items-center gap-3 rounded-full px-4 text-[14px] transition-colors [&_svg]:size-[18px]",
-          on ? "font-semibold text-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground",
+          on ? "font-semibold text-primary-ink" : "text-muted-foreground hover:bg-accent hover:text-foreground",
           collapsed && "justify-center px-0"
         )}
       >
-        {on && <motion.span layoutId={layoutId} className="absolute inset-0 rounded-full bg-background shadow-sm ring-1 ring-border" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+        {on && <motion.span layoutId={layoutId} className="absolute inset-0 rounded-full bg-primary-soft ring-1 ring-primary-line" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
         <span className={cn("relative", on && "text-primary")}>{item.icon}</span>
         {!collapsed && <span className="relative flex-1 truncate">{item.label}</span>}
         {!!item.count && !collapsed && <span className="num relative grid h-5 min-w-5 place-items-center rounded-full bg-sky px-1.5 text-[11px] font-bold text-sky-foreground">{item.count}</span>}
