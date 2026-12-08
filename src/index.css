@@ -318,6 +318,29 @@
   }
 }
 
+/* Final call to action on phones: rings and the fan of cards move on the section's view timeline (same reason as above). */
+@keyframes scroll-move {
+  from { transform: translate(var(--x0, 0px), var(--y0, 0px)) rotate(var(--r0, 0deg)); }
+  to { transform: translate(var(--x1, 0px), var(--y1, 0px)) rotate(var(--r1, 0deg)); }
+}
+@utility cta-timeline {
+  view-timeline-name: --cta;
+}
+@utility cta-move-phone {
+  @media (max-width: 767px) {
+    /* Without scroll timelines or with reduced motion: the final, open position. */
+    transform: translate(var(--x1, 0px), var(--y1, 0px)) rotate(var(--r1, 0deg));
+  }
+  @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: scroll-move linear both;
+      animation-timeline: --cta;
+      animation-range: var(--range, cover 0% cover 100%);
+      will-change: transform;
+    }
+  }
+}
+
 /* Dialog, sheet and menu entrances (Radix keeps the element until the exit animation ends). */
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-out { to { opacity: 0; } }
