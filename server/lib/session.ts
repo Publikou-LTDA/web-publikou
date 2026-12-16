@@ -18,6 +18,19 @@ export const SESSION_COOKIE = {
 /** The backend session lasts 30 days from login, without renewal. */
 const SESSION_MAX_AGE = 60 * 60 * 24 * 30
 
+/** Renew a little early, so a token never expires on its way to the backend. */
+const RENEW_BEFORE = 10 * 1000
+
+/** Read from the token itself, by the server's clock: the clock of the person's device may be wrong. */
+function expired(token: string) {
+  try {
+    const { exp } = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString()) as { exp: number }
+    return !(exp * 1000 - RENEW_BEFORE > Date.now())
+  } catch {
+    return true
+  }
+}
+
 /**
  * `Secure` only when the page is really served over HTTPS (x-forwarded-proto from the proxy in front).
  * Safari drops Secure cookies on plain http, even on localhost, so a production build tested locally would lose the session.
@@ -34,7 +47,7 @@ export function firstName(fullName: string) {
 export function saveSession(tokens: TokenRes) {
   const c = getContext()
   const base = cookieBase()
-  setCookie(c, SESSION_COOKIE.access, tokens.token, { ...base, httpOnly: true, expires: new Date(tokens.expires_at) })
+  setCookie(c, SESSION_COOKIE.access, tokens.token, { ...base, httpOnly: true, maxAge: SESSION_MAX_AGE })
   setCookie(c, SESSION_COOKIE.refresh, tokens.refresh_token, { ...base, httpOnly: true, maxAge: SESSION_MAX_AGE })
   setCookie(c, SESSION_COOKIE.user, tokens.id_user, { ...base, httpOnly: true, maxAge: SESSION_MAX_AGE })
   // setCookie encodes the value itself; the page decodes once.
@@ -51,7 +64,10 @@ export function hasSession() {
   return getCookie(getContext(), SESSION_COOKIE.refresh) !== undefined
 }
 
-/** Refresh tokens are single use: two refreshes with the same token revoke the session, so concurrent callers share one. */
+/**
+ * Refresh tokens are single use, so concurrent callers share one refresh. Other processes (Vercel) and requests that left
+ * with the old cookie refresh again with the same token: the backend accepts that for JWT_REFRESH_REUSE_WINDOW.
+ */
 const inFlight = new Map<string, Promise<TokenRes | null>>()
 
 /**
@@ -60,7 +76,7 @@ const inFlight = new Map<string, Promise<TokenRes | null>>()
 export async function getAccessToken(): Promise<string | null> {
   const c = getContext()
   const access = getCookie(c, SESSION_COOKIE.access)
-  if (access) return access
+  if (access && !expired(access)) return access
 
   const refresh = getCookie(c, SESSION_COOKIE.refresh)
   if (!refresh) return null
