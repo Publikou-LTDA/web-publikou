@@ -1,5 +1,5 @@
-import { useCallback, useState } from "react"
-import { RotateCwIcon, SquareIcon } from "lucide-react"
+import { useCallback, useState, type ReactNode } from "react"
+import { CloudDownloadIcon, RefreshCwIcon, RotateCwIcon, SquareIcon } from "lucide-react"
 import { cn } from "cn"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -12,8 +12,9 @@ import { MODALITY_LABEL } from "@/lib/format"
 import { internalGet } from "@/lib/internal"
 import { apiMessage } from "@/lib/messages"
 import type { Paginated, RunStatus, Sync } from "@/types/api"
-import { retrySyncAction, stopSyncAction } from "./actions"
+import { retrySyncAction, runJobAction, stopSyncAction } from "./actions"
 import { integer, RunStatusBadge, usePolling } from "./common"
+import { ConfirmDialog } from "./confirm"
 
 const PAGE_SIZE = 20
 type Filter = "all" | RunStatus
@@ -25,6 +26,11 @@ export function useSyncs(status: Filter, page: number, size = PAGE_SIZE) {
 export const syncTypeLabel = (s: Sync) => (s.type === "insert" ? "Novas" : s.type === "update" ? "Alteradas" : "—")
 export const syncModality = (s: Sync) => (s.modality ? MODALITY_LABEL[s.modality] : "Todas")
 export const syncWindow = (s: Sync) => `${formatShortDay(s.window_start)} → ${formatShortDay(s.window_end)}`
+
+const SYNC_JOBS: { job: "sync-insert" | "sync-update"; type: Sync["type"]; label: string; text: string; icon: ReactNode }[] = [
+  { job: "sync-insert", type: "insert", label: "Baixar novas", text: "Baixa do PNCP as contratações novas com proposta em aberto.", icon: <CloudDownloadIcon /> },
+  { job: "sync-update", type: "update", label: "Atualizar alteradas", text: "Atualiza as contratações que mudaram desde a última vez.", icon: <RefreshCwIcon /> },
+]
 
 const HEAD = ["Sincronização", "Tipo", "Modalidade", "Janela", "Status", "Cursor", "Contratações", "Início", "Fim", ""]
 
@@ -94,12 +100,17 @@ function SyncTable({ syncs }: { syncs: Sync[] }) {
   )
 }
 
-/** /admin/sincronizacoes — GET /internal/sync (status is the only filter), stop and retry; polls every 5 s while one runs. */
+/** /admin/sincronizacoes — GET /internal/sync (status is the only filter), run by hand, stop and retry; polls every 5 s while one runs. */
 export function Syncs() {
+  const toast = useToast()
   const [filter, setFilter] = useState<Filter>("all")
   const [page, setPage] = useState(1)
+  const [confirm, setConfirm] = useState<(typeof SYNC_JOBS)[number] | null>(null)
   const syncs = useSyncs(filter, page)
-  const running = !!syncs.data?.data.some((s) => s.status === "running")
+  // Running syncs are read apart from the filter, so the buttons and the polling see them on any tab.
+  const active = useSyncs("running", 1)
+  const runningSyncs = active.data?.data ?? []
+  const running = runningSyncs.length > 0
   usePolling(running, useCallback(() => invalidate("admin:syncs"), []))
   const pages = syncs.data ? Math.max(1, Math.ceil(syncs.data.total / PAGE_SIZE)) : 1
 
@@ -109,7 +120,16 @@ export function Syncs() {
         title="Sincronizações"
         description="Importação das contratações do PNCP. A lista atualiza a cada 5 s enquanto houver uma em andamento."
         pills={running && <Pill lead={<Dot className="ml-2 bg-primary" pulse />}>Atualizando</Pill>}
-      />
+      >
+        {SYNC_JOBS.map((j) => {
+          const busy = runningSyncs.some((s) => s.type === j.type)
+          return (
+            <Button key={j.job} variant="secondary" disabled={!active.data || busy} onClick={() => setConfirm(j)} title={busy ? "Já existe uma em andamento" : j.text}>
+              {j.icon} {busy ? "Rodando…" : j.label}
+            </Button>
+          )
+        })}
+      </PageHead>
       <div className="no-scrollbar -mx-4 overflow-x-auto px-4">
         <Segmented
           label="Status"
@@ -160,6 +180,22 @@ export function Syncs() {
           </CardFoot>
         </Card>
       )}
+
+      <ConfirmDialog
+        open={!!confirm}
+        onOpenChange={(v) => !v && setConfirm(null)}
+        title={confirm ? `${confirm.label} agora?` : ""}
+        description={confirm ? `${confirm.text} Roda em segundo plano; a nova sincronização aparece nesta lista.` : ""}
+        confirmLabel="Rodar agora"
+        onConfirm={async () => {
+          if (!confirm) return
+          const res = await runJobAction(confirm.job)
+          setConfirm(null)
+          if (!res.ok) return toast({ tone: "error", title: "Não foi possível rodar", description: apiMessage(res.code) })
+          toast({ title: "Sincronização iniciada", description: "Rodando em segundo plano." })
+          setTimeout(() => invalidate("admin:syncs"), 600)
+        }}
+      />
     </div>
   )
 }
