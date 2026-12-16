@@ -9,7 +9,6 @@ export interface PreferencesForm {
   keywords: string[]
   where: "company" | "states" | "cities"
   states: string[]
-  /** A city saved earlier comes without its name (the API only returns id_city): `name` is empty then. */
   cities: City[]
   material: boolean
   service: boolean
@@ -104,7 +103,7 @@ export function fromResponse(res: PreferencesRes): PreferencesForm {
   }
   const locations = p.locations ?? []
   const states = locations.filter((l) => !l.id_city).map((l) => l.state_code)
-  const cities = locations.filter((l) => l.id_city).map((l) => ({ id_city: l.id_city as string, city_code: "", name: "", state_code: l.state_code }))
+  const cities = locations.filter((l) => l.id_city).map((l) => ({ id_city: l.id_city as string, city_code: "", name: l.city_name ?? "", state_code: l.state_code }))
   return {
     classes,
     items,

@@ -13,6 +13,8 @@ const MESSAGES: Record<string, string> = {
   "error.plan_code_in_use": "Já existe um plano ativo com este código.",
   "error.plan_default_required": "É preciso ter um plano padrão.",
   "error.plan_in_use": "Este plano está em uso por algum usuário.",
+  "error.sync_running": "Já tem uma sincronização deste tipo rodando.",
+  "error.nightly_running": "A rotina da noite já está rodando.",
   "error.sync_not_running": "Esta sincronização não está rodando.",
   "error.sync_not_failed": "Só dá para tentar de novo uma sincronização que falhou ou foi parada.",
   "error.classification_running": "Já tem uma classificação rodando.",

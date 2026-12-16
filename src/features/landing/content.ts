@@ -50,7 +50,7 @@ export const COMPAT_REASONS = [
 export const FAQ = [
   { q: "Preciso já ter vendido para o governo?", a: "Não. O Publikou foi pensado para quem nunca participou. Explicamos cada termo técnico na própria tela." },
   { q: "De onde vêm as compras?", a: "Do Portal Nacional de Contratações Públicas (PNCP), que reúne as compras de prefeituras, estados e órgãos federais." },
-  { q: "O Publikou participa da licitação por mim?", a: "Não. Nós encontramos e explicamos; o “Quero participar” leva você ao portal de origem para enviar a proposta." },
+  { q: "O Publikou participa da licitação por mim?", a: "Não. Nós encontramos e explicamos; o “Quero participar” leva você à página da compra no PNCP, e “Ver proposta original”, ao sistema do órgão, onde a proposta é enviada." },
   { q: "Meu CNPJ tem letras. Funciona?", a: "Sim. O CNPJ alfanumérico é aceito no cadastro." },
 ]
 

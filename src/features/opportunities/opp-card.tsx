@@ -8,7 +8,8 @@ import { StatusBadge } from "@/components/app/page"
 import { CompatRing } from "@/components/opportunity/compat-ring"
 import { compatibilityLabel, formatMoney, MODALITY_LABEL } from "@/lib/format"
 import type { Opportunity } from "@/types/api"
-import { benefitsOf, daysOf, dueText, percentOf, plural, reasonsOf } from "./utils"
+import { benefitsOf, closedLabel, daysOf, dueText, percentOf, plural, reasonsOf, showsStatus } from "./utils"
+import { OriginLink } from "./origin-link"
 import { procurementUrl } from "@/lib/procurement-url"
 
 type Actions = {
@@ -25,6 +26,7 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
   const pct = percentOf(o)
   const days = daysOf(o)
   const urgent = days >= 0 && days <= 3
+  const closed = closedLabel(o)
   const reasons = reasonsOf(o)
   const benefit = benefitsOf(o)[0]
   const [pop, setPop] = useState(0)
@@ -34,7 +36,7 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
   }
   const facts: [ReactNode, string, string, boolean][] = [
     [<WalletIcon key="w" />, "Valor estimado", formatMoney(o.estimated_value), false],
-    [<ClockIcon key="c" />, "Prazo da proposta", dueText(days), urgent],
+    [<ClockIcon key="c" />, "Prazo da proposta", closed ?? dueText(days), urgent],
     [<MapPinIcon key="m" />, "Local", `${o.city_name}/${o.state_code}`, false],
     [<LayersIcon key="l" />, "Itens compatíveis", plural(o.matched_item_count ?? o.items.length, "item", "itens"), false],
   ]
@@ -60,7 +62,8 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
             <span className="sm:hidden">
               <Badge>{pct}%</Badge>
             </span>
-            <StatusBadge status={o.status} />
+            {showsStatus(o) && <StatusBadge status={o.status} />}
+            {closed && <Badge variant={closed === "Encerrada" ? "secondary" : "destructive"}>{closed}</Badge>}
             <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">{MODALITY_LABEL[o.modality]}</span>
             {benefit && (
               <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary-ink">
@@ -113,9 +116,10 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
             <Button variant="ghost" size="icon" aria-label="Desfazer interesse" title="Desfazer" onClick={stop(onUndo)} disabled={busy}>
               <Undo2Icon />
             </Button>
+            <OriginLink o={o} className="w-full sm:w-auto" />
             {procurementUrl(o) && (
               <Button className="w-full sm:w-auto" onClick={stop(onParticipate)}>
-                Quero participar <ExternalLinkIcon />
+                {closed ? "Ver no PNCP" : "Quero participar"} <ExternalLinkIcon />
               </Button>
             )}
           </>

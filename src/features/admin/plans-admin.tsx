@@ -6,14 +6,15 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Select } from "@/components/ui/select"
 import { useToast } from "@/components/ui/toaster"
-import { AppDialog, Card, CardHead, IconDot, LoadError, PageHead, Skeleton } from "@/components/app/page"
+import { AppDialog, Card, LoadError, PageHead, Skeleton } from "@/components/app/page"
 import { Field } from "@/components/form/field"
 import { FormAlert } from "@/components/form/form-alert"
 import { priceLabel } from "@/features/plan/my-plan"
 import { invalidate, useRemote } from "@/hooks/use-remote"
 import { apiMessage } from "@/lib/messages"
 import type { Plan, PlanCode, PlanInput } from "@/types/api"
-import { createPlanAction, deletePlanAction, setUserPlanAction, updatePlanAction } from "./actions"
+import { createPlanAction, deletePlanAction, updatePlanAction } from "./actions"
+import { UsersAdmin } from "./users-admin"
 
 function usePlans() {
   return useRemote("admin:plans", async () => {
@@ -161,48 +162,6 @@ function PlanDialog({ plan, open, onClose }: { plan: Plan | null; open: boolean;
   )
 }
 
-/** PUT /internal/user/:id/plan. The API has no user list or search, so it takes the id. */
-function UserPlan({ plans }: { plans: Plan[] }) {
-  const toast = useToast()
-  const [idUser, setIdUser] = useState("")
-  const [choice, setChoice] = useState(() => (plans.find((p) => p.code === "pro") ?? plans[0])?.id_plan ?? "")
-  const [busy, setBusy] = useState(false)
-
-  async function change() {
-    const id = idUser.trim()
-    setBusy(true)
-    const res = await setUserPlanAction(id, choice)
-    setBusy(false)
-    if (!res.ok) return toast({ tone: "error", title: "Não foi possível trocar", description: res.status === 404 ? "Usuário não encontrado." : apiMessage(res.code) })
-    const plan = plans.find((p) => p.id_plan === choice)
-    toast({ title: "Plano trocado", description: `${id} agora está no ${plan?.name ?? "novo plano"}.` })
-    setIdUser("")
-  }
-
-  return (
-    <Card className="lg:col-span-8">
-      <CardHead band title="Trocar o plano de um usuário" description="A API ainda não lista usuários: informe o id_user." />
-      <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_180px_auto] sm:items-end">
-        <Field id="uid" label="id_user">
-          <Input id="uid" className="font-mono" placeholder="usr_…" value={idUser} onChange={(e) => setIdUser(e.target.value)} />
-        </Field>
-        <Field id="np" label="Novo plano">
-          <Select id="np" value={choice} onChange={(e) => setChoice(e.target.value)}>
-            {plans.map((p) => (
-              <option key={p.id_plan} value={p.id_plan}>
-                {p.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Button disabled={idUser.trim().length < 4 || !choice} loading={busy} onClick={change}>
-          Trocar plano
-        </Button>
-      </div>
-    </Card>
-  )
-}
-
 function YesNo({ value }: { value: boolean }) {
   return value ? (
     <span className="grid size-6 place-items-center rounded-full bg-success-soft text-success">
@@ -217,7 +176,7 @@ function YesNo({ value }: { value: boolean }) {
 
 const limit = (v: number | null) => (v == null ? "Ilimitado" : v)
 
-/** /admin/planos — plan CRUD and the plan of a user. */
+/** /admin/planos — plan CRUD, and the users with the plan of each one. */
 export function PlansAdmin() {
   const plans = usePlans()
   const [editing, setEditing] = useState<{ plan: Plan | null } | null>(null)
@@ -281,18 +240,10 @@ export function PlansAdmin() {
               </table>
             </div>
           </Card>
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <UserPlan plans={plans.data} />
-            <Card className="lg:col-span-4">
-              <div className="flex h-full gap-3 p-5">
-                <IconDot icon={<InfoIcon />} />
-                <div className="text-sm">
-                  <p className="font-semibold">Sempre um plano padrão</p>
-                  <p className="text-muted-foreground">Quem não tem plano atribuído fica no padrão. A API recusa remover ou desmarcar o último.</p>
-                </div>
-              </div>
-            </Card>
-          </div>
+          <p className="flex items-center gap-2 px-1 text-sm text-muted-foreground">
+            <InfoIcon className="size-4 shrink-0" /> Quem não tem plano atribuído fica no plano padrão. Por isso sempre existe um: a API recusa remover ou desmarcar o último.
+          </p>
+          <UsersAdmin plans={plans.data} />
         </>
       )}
       {editing && <PlanDialog key={editing.plan?.id_plan ?? "new"} plan={editing.plan} open onClose={() => setEditing(null)} />}

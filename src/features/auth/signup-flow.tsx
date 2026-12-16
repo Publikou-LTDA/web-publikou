@@ -138,6 +138,17 @@ export function SignupFlow() {
                 <Button type="submit" size="xl" loading={pending} className="mt-1 w-full">
                   Criar conta {!pending && <ArrowRightIcon />}
                 </Button>
+                <p className="text-center text-[13px] text-muted-foreground">
+                  Ao criar a conta, você concorda com os{" "}
+                  <Link to="/termos" target="_blank" className="font-semibold text-primary-ink underline-offset-4 hover:underline">
+                    Termos de Uso
+                  </Link>{" "}
+                  e declara que leu a{" "}
+                  <Link to="/privacidade" target="_blank" className="font-semibold text-primary-ink underline-offset-4 hover:underline">
+                    Política de Privacidade
+                  </Link>
+                  .
+                </p>
                 <p className="text-center text-sm text-muted-foreground">
                   Já tem conta?{" "}
                   <Link to="/entrar" className="font-semibold text-primary-ink underline-offset-4 hover:underline">

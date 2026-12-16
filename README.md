@@ -35,10 +35,11 @@ npm run preview
 | `npm start` | Sobe o build em produção, na porta `PORT` (padrão 3000) |
 | `npm run preview` | `build` e `start` em seguida |
 | `npm run lint` | ESLint |
+| `npm test` | Testes (Vitest), em `tests/` |
 
 ### Deploy
 
-Na Vercel, o `vercel.json` usa `npm run build:vercel` (`scripts/build-vercel.js`): os arquivos do navegador vão para a CDN e o servidor vira uma função (`server/vercel.ts`). Cadastre `VITE_API_URL`, `VITE_CONTACT_URL` e `VITE_PROCUREMENT_URL` nas variáveis do projeto e faça um novo deploy sempre que mudarem (elas entram no build).
+Na Vercel, o `vercel.json` usa `npm run build:vercel` (`scripts/build-vercel.js`): os arquivos do navegador vão para a CDN e o servidor vira uma função (`server/vercel.ts`). Cadastre `VITE_API_URL`, `VITE_CONTACT_URL`, `VITE_PROCUREMENT_URL` e `VITE_LEGAL_*` nas variáveis do projeto e faça um novo deploy sempre que mudarem (elas entram no build).
 
 Fora da Vercel, rode `npm run build` e mantenha um processo Node com `npm start`. Só os arquivos estáticos não bastam, porque o login e as chamadas ao backend passam pelo servidor.
 
@@ -62,7 +63,10 @@ server/
   api.ts            leituras (`/api/*`)
   actions/          escritas (`/api/actions/*`)
   lib/              sessão e cliente do backend
+tests/            testes das regras (links, sessão, validação, actions)
 ```
+
+O CI (`.github/workflows/ci.yml`) roda lint, testes e build em todo pull request e em push para `main` e `develop`.
 
 ### Backend
 
@@ -103,12 +107,13 @@ As leituras do navegador passam por `/api/internal/*` (`server/api.ts`), que só
 | `/inicio` | `GET /internal/supplier` (leva para o cadastro, as oportunidades ou a lista) |
 | `/empresas` | `GET /internal/supplier`, plano (`supplier_count` / `max_suppliers`) |
 | `/empresas/:id` | `GET /internal/supplier/:id`, `.../match/usage`, `.../opportunity`, `.../preferences`; `?editar=1` abre a edição dos interesses (`POST` ou `PUT .../preferences`, catálogo, municípios) |
-| `/empresas/:id/dados` | `GET /internal/supplier/:id` (dados da Receita) |
+| `/empresas/:id/dados` | `GET /internal/supplier/:id` (dados da Receita); `DELETE /internal/supplier/:id` (remover empresa) |
 | `/empresas/:id/oportunidades` | `GET .../opportunity`, `POST .../match`, `GET .../match/usage`, `GET` e `PATCH /internal/opportunity/:id` |
 | `/empresas/:id/o-que-eu-vendo` | redireciona para `/empresas/:id?editar=1` |
 | `/plano` | `GET /internal/user/:id/plan`, `GET /public/plan` |
-| `/conta` | `GET /internal/user/:id`, plano, empresas e `.../opportunity?status=interested` |
+| `/conta` | `GET` e `PUT /internal/user/:id` (nome e telefone), `POST /internal/auth/password/change`, plano, empresas e `.../opportunity?status=interested` |
 | `/planos` (pública) | `GET /public/plan` |
+| `/termos`, `/privacidade` (públicas) | nenhum |
 
 ### Administração (`user.type = adm`)
 
@@ -119,21 +124,30 @@ As leituras do navegador passam por `/api/internal/*` (`server/api.ts`), que só
 | `/admin/classificacao` | `GET /internal/classification/run` (parar, tentar de novo), `GET .../stats` |
 | `/admin/conferencia` | `GET .../classification/sample`, `POST .../classification/review` |
 | `/admin/classificacao-externa` | `GET .../classification/export` (CSV), `POST .../classification/import` (lotes de 1000, simulação antes) |
-| `/admin/planos` | `POST`, `PUT`, `DELETE /internal/plan`, `PUT /internal/user/:id/plan` |
+| `/admin/planos` | `POST`, `PUT`, `DELETE /internal/plan`, `GET /internal/user` (busca), `PUT /internal/user/:id/plan` |
 
 ### Planos pagos (ainda não lançados)
 
 Tudo o que envolve plano pago fica atrás de `PAID_PLANS` em `src/lib/launch.ts` (hoje `false`): as telas `/planos` e `/plano` redirecionam, a landing não mostra a seção de planos, o menu não tem "Meu plano" e as telas não mostram nome de plano, "Uso da busca", contadores ou avisos de limite. A busca manual continua; se o backend recusar pelo limite, aparece uma mensagem neutra com a data da próxima busca. A tela de administração de planos (`/admin/planos`) continua. Para lançar, troque para `true`.
 
-### Link da licitação
+### Links da licitação
 
-O botão "Quero participar" monta o link com `VITE_PROCUREMENT_URL` a partir do número de controle do PNCP (`external_id_procurement`, no formato `CNPJ-1-SEQUENCIAL/ANO`). Sem a variável, usa a página do edital no PNCP; sem número de controle reconhecível, usa o `origin_url`. Sem nenhum dos dois, o botão vira "Me interessa".
+São dois botões, no detalhe da oportunidade e no cartão das marcadas como "Me interessa":
+
+- **Quero participar:** a página da contratação no PNCP, montada com `VITE_PROCUREMENT_URL` a partir do número de controle (`external_id_procurement`). A API devolve o número sem pontuação (`0858422900012210000132023`); `src/lib/procurement-url.ts` separa CNPJ, sequencial e ano e também o formata para exibir. Também marca a oportunidade como "Me interessa". Se o número não for reconhecido, o botão vira "Me interessa".
+- **Ver proposta original:** o `origin_url`, a página do sistema do órgão. Só aparece quando o PNCP informa um endereço da web.
+
+Numa contratação encerrada, cancelada ou suspensa, o primeiro botão vira "Ver no PNCP" e não marca interesse.
+
+### Termos e privacidade
+
+Os textos ficam em `src/pages/terms.tsx` e `src/pages/privacy.tsx`; ao mudar, atualize `LEGAL_UPDATED_AT` em `src/lib/legal.ts`. A empresa responsável e o contato vêm de `VITE_LEGAL_NAME`, `VITE_LEGAL_TAX_ID`, `VITE_LEGAL_ADDRESS` e `VITE_LEGAL_EMAIL`. O que não for preenchido não aparece na página.
 
 ### Administradores
 
-Quem é `adm` só vê a administração: o login leva para `/admin`, e as telas de fornecedor (`/inicio`, `/empresas`, oportunidades, cadastro de empresa) redirecionam para lá. O perfil (`/conta`) mostra só a capa.
+Quem é `adm` só vê a administração: o login leva para `/admin`, e as telas de fornecedor (`/inicio`, `/empresas`, oportunidades, cadastro de empresa) redirecionam para lá. O perfil (`/conta`) não mostra empresas nem plano.
 
-O que a API ainda não tem fica de fora das telas: edição de perfil, troca de senha logado, busca de usuários, nome do município salvo e exportação de oportunidades.
+O que a API ainda não tem fica de fora das telas: troca de e-mail, exclusão da conta e exportação de oportunidades.
 
 ## Fluxo de branches
 
