@@ -1,7 +1,7 @@
 import { Link } from "react-router"
 import { useCallback, useState, type ReactNode } from "react"
 import { motion } from "motion/react"
-import { ActivityIcon, ArrowRightIcon, BadgeCheckIcon, CloudDownloadIcon, DatabaseIcon, LayersIcon, PlayIcon, RefreshCwIcon, TargetIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react"
+import { ActivityIcon, ArrowRightIcon, BadgeCheckIcon, CalendarXIcon, CloudDownloadIcon, DatabaseIcon, LayersIcon, MoonIcon, PlayIcon, RefreshCwIcon, TargetIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/components/ui/toaster"
 import { Bar, Card, CardHead, Dot, IconDot, LoadError, PageHead, Pill, Skeleton, Stat } from "@/components/app/page"
@@ -17,11 +17,13 @@ import { ConfirmDialog } from "./confirm"
 import { syncModality, syncTypeLabel, syncWindow, useSyncs } from "./syncs"
 
 const JOBS: { job: JobName; text: string; icon: ReactNode; danger?: boolean }[] = [
+  { job: "nightly", text: "Faz tudo o que está abaixo, em sequência. Roda sozinha todo dia à 1h.", icon: <MoonIcon />, danger: true },
   { job: "sync-insert", text: "Baixa do PNCP as contratações novas com proposta em aberto.", icon: <CloudDownloadIcon /> },
   { job: "sync-update", text: "Atualiza as contratações que mudaram desde a última vez.", icon: <RefreshCwIcon /> },
+  { job: "close-expired", text: "Encerra as contratações com o prazo de proposta vencido.", icon: <CalendarXIcon /> },
   { job: "classify-pending", text: "Classifica no catálogo os itens que ainda não têm classe.", icon: <LayersIcon /> },
-  { job: "match-automatic", text: "Roda o match das empresas em planos com busca automática.", icon: <TargetIcon /> },
-  { job: "purge-procurements", text: "Apaga contratações encerradas que não casaram com ninguém.", icon: <Trash2Icon />, danger: true },
+  { job: "match-automatic", text: "Roda o match das empresas em planos com busca automática e avisa por e-mail.", icon: <TargetIcon /> },
+  { job: "purge-procurements", text: "Apaga contratações encerradas, canceladas ou suspensas que não casaram com ninguém.", icon: <Trash2Icon />, danger: true },
 ]
 
 /** /admin — overview of syncs, classification and the jobs (POST /internal/job/:job/run, 202). */
@@ -186,7 +188,7 @@ export function AdminHome() {
         onOpenChange={(v) => !v && setConfirm(null)}
         title={confirm ? `Rodar ${confirm.job}?` : ""}
         description={confirm ? `${confirm.text}${confirm.danger ? " Não dá para desfazer." : " Roda em segundo plano; acompanhe nas listas."}` : ""}
-        confirmLabel={confirm?.danger ? "Apagar encerradas" : "Rodar agora"}
+        confirmLabel={confirm?.job === "purge-procurements" ? "Apagar encerradas" : "Rodar agora"}
         destructive={confirm?.danger}
         onConfirm={async () => {
           if (!confirm) return

@@ -13,6 +13,7 @@ const COLUMNS = [
   { title: "Produto", links: NAV_LINKS.map((l) => ({ label: l.label, href: `#${l.id}` })) },
   { title: "Conta", links: [{ label: "Entrar", href: "/entrar" }, { label: "Criar conta grátis", href: "/criar-conta" }] },
   { title: "De onde vem", links: [{ label: "Portal Nacional de Contratações Públicas" }, { label: "Catálogo de compras do governo" }, { label: "Atualizado todo dia" }] },
+  { title: "Legal", links: [{ label: "Termos de Uso", href: "/termos" }, { label: "Política de Privacidade", href: "/privacidade" }] },
 ] as const
 
 export function SiteFooter() {
@@ -32,7 +33,7 @@ export function SiteFooter() {
           { shape: "plus", className: "left-[40%] top-12 size-4", tone: "mid", motion: "sway" },
         ]}
       />
-      <div className="relative mx-auto grid grid-cols-1 max-w-6xl gap-10 px-4 py-16 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))]">
+      <div className="relative mx-auto grid grid-cols-1 max-w-6xl gap-10 px-4 py-16 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.5fr)_repeat(4,minmax(0,1fr))]">
         <div className="space-y-5">
           <Logo height={24} />
           <p className="max-w-xs text-muted-foreground">As compras públicas que combinam com a sua empresa, todo dia, em português claro.</p>

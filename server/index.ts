@@ -22,7 +22,8 @@ server.use(async (c, next) => {
   if (!/\.\w+$/.test(c.req.path) || c.req.path === "/index.html") return next()
   return withEtag(c, async () => {
     const res = await publicFile(c, next)
-    if (res) c.res = res
+    // For a file that does not exist it answers what next() did, which is not a response.
+    if (res instanceof Response) c.res = res
   })
 })
 server.route("/", createApp(async () => template))

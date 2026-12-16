@@ -1,7 +1,8 @@
 import { ApiError } from "../lib/api"
 import { backend } from "../lib/backend"
+import { call } from "../lib/call"
 import { getAccessToken } from "../lib/session"
-import type { PreferencesReq, Supplier } from "@/types/api"
+import type { PreferencesReq, SuccessRes, Supplier } from "@/types/api"
 
 export type SupplierResult = { ok: true; supplier: Supplier } | { ok: false; code: string }
 export type SaveResult = { ok: true } | { ok: false; code: string }
@@ -33,4 +34,9 @@ export async function savePreferencesAction(idSupplier: string, preferences: Pre
   } catch (error) {
     return failure(error)
   }
+}
+
+/** DELETE /internal/supplier/:id — the company leaves the account, with its preferences and opportunities. */
+export async function deleteSupplierAction(idSupplier: string) {
+  return call<SuccessRes>(`/internal/supplier/${encodeURIComponent(idSupplier)}`, { method: "DELETE" })
 }

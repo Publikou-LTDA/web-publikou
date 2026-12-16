@@ -25,7 +25,7 @@ import type { Opportunity, Paginated, Supplier } from "@/types/api"
 import { runMatchAction, setOpportunityStatusAction } from "./actions"
 import { OppCard } from "./opp-card"
 import { OppDetail } from "./opp-detail"
-import { daysOf, percentOf, plural, tabQuery, type Tab } from "./utils"
+import { closedLabel, daysOf, percentOf, plural, tabQuery, type Tab } from "./utils"
 import { PAID_PLANS } from "@/lib/launch"
 import { procurementUrl } from "@/lib/procurement-url"
 
@@ -164,7 +164,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
     if (!url) return
     // Open first (popup blockers), then record the interest.
     window.open(url, "_blank", "noopener,noreferrer")
-    if (o.status !== "interested") await setStatus(o, "interested", { quiet: true })
+    if (o.status !== "interested" && !closedLabel(o)) await setStatus(o, "interested", { quiet: true })
   }
 
   // ----- match -----
@@ -219,7 +219,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
     ? [
         ["soon", "Encerram em até 3 dias", <ClockIcon key="c" />, "bg-warning-soft text-warning", items.filter((o) => daysOf(o) >= 0 && daysOf(o) <= 3)],
         ["later", "Com mais tempo para preparar", <CalendarDaysIcon key="d" />, "bg-primary-soft text-primary", items.filter((o) => daysOf(o) > 3)],
-        ["closed", "Encerradas", <ArchiveIcon key="a" />, "bg-muted text-muted-foreground", items.filter((o) => daysOf(o) < 0)],
+        ["closed", "Encerradas, canceladas ou suspensas", <ArchiveIcon key="a" />, "bg-muted text-muted-foreground", items.filter((o) => daysOf(o) < 0)],
       ]
     : []
 

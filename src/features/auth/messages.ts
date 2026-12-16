@@ -1,6 +1,7 @@
 /** Backend error codes (publikou-backend-service, modules/auth and modules/user) in plain Portuguese. */
 const MESSAGES: Record<string, string> = {
   "error.invalid_credentials": "E-mail ou senha incorretos.",
+  "error.invalid_current_password": "A senha atual está incorreta.",
   "error.email_not_verified": "Falta confirmar o seu e-mail.",
   "error.email_verification_required": "Faz tempo que você não entra. Confirme o seu e-mail de novo.",
   "error.email_already_in_use": "Já existe uma conta com este e-mail.",

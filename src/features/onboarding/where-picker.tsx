@@ -232,8 +232,7 @@ function CityPicker({ form, update }: Props) {
           ))}
           {form.cities.map((c) => (
             <Chip key={c.id_city} kind="Cidade" onRemove={() => update({ cities: form.cities.filter((x) => x.id_city !== c.id_city) })}>
-              {/* The API does not return the name of a city saved earlier. */}
-              {c.name ? `${properName(c.name)}/${c.state_code}` : `Município salvo/${c.state_code}`}
+              {`${properName(c.name)}/${c.state_code}`}
             </Chip>
           ))}
         </AnimatePresence>

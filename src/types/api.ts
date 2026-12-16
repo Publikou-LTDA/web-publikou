@@ -81,7 +81,7 @@ export interface Paginated<T> {
 export type CompanySize = "mei" | "me" | "epp"
 export type ItemType = "material" | "service"
 
-/** POST/GET /internal/supplier. The city comes only as `id_city` (no name in the API yet). */
+/** POST/GET /internal/supplier. The city comes only as `id_city`. */
 export interface Supplier {
   id_supplier: string
   id_user: string
@@ -188,6 +188,14 @@ export interface UserPlan {
   ended_at: ISODate | null
 }
 
+/** GET /internal/user (administrators): everyone who has not been removed, with the plan in effect. */
+export interface UserRow extends User {
+  id_plan: string
+  plan_code: PlanCode
+  plan_name: string
+  supplier_count: number
+}
+
 /** GET /internal/user/:id/plan */
 export interface GetUserPlanRes {
   plan: Plan
@@ -221,7 +229,7 @@ export interface CatalogItem {
   active: boolean
 }
 
-/** Enum arrays may come as `null` when empty. Locations carry no city name. */
+/** Enum arrays may come as `null` when empty. */
 export interface Preferences {
   id_supplier_preferences: string
   id_supplier: string
@@ -240,7 +248,8 @@ export interface Preferences {
   catalog_class_ids: string[] | null
   catalog_item_ids: string[] | null
   keywords: string[] | null
-  locations: { id_city: string | null; state_code: string }[] | null
+  /** `city_name` is `null` for a whole state. */
+  locations: (LocationPreference & { city_name: string | null })[] | null
 }
 
 /** GET /internal/supplier/:id/preferences (404 = none yet). */
@@ -275,8 +284,13 @@ export interface MatchUsage {
   last_run_at: ISODate | null
 }
 
+/** Situation of the procurement: only `pending` ones still take proposals (until `proposal_closes_at`). */
+export type ProcurementStatus = "pending" | "done" | "cancelled" | "suspended"
+export type ProcurementItemStatus = "pending" | "done" | "cancelled"
+
 export interface OpportunityItem {
   id_procurement_item: string
+  status: ProcurementItemStatus
   description: string | null
   quantity: number | null
   unit_of_measurement: string | null
@@ -294,9 +308,11 @@ export interface Opportunity {
   score: number
   description: string
   matched_item_count: number | null
-  /** `null` means new. */
+  /** `null` means new; `sent`, announced by e-mail and not answered yet. */
   status: OpportunityStatus | null
   id_procurement: string
+  procurement_status: ProcurementStatus
+  /** Control number of the PNCP, without punctuation. */
   external_id_procurement: string
   procurement_object: string | null
   modality: Modality
@@ -326,7 +342,7 @@ export interface OpportunityMatch {
 // ---------- Administration ----------
 
 export type RunStatus = "running" | "success" | "failed" | "stopped"
-export type JobName = "sync-insert" | "sync-update" | "classify-pending" | "purge-procurements" | "match-automatic"
+export type JobName = "nightly" | "sync-insert" | "sync-update" | "close-expired" | "purge-procurements" | "classify-pending" | "match-automatic"
 export type ClassificationMethod = "code" | "name" | "short_name" | "similar" | "keyword" | "external"
 
 export interface Sync {

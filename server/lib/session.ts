@@ -50,8 +50,12 @@ export function saveSession(tokens: TokenRes) {
   setCookie(c, SESSION_COOKIE.access, tokens.token, { ...base, httpOnly: true, maxAge: SESSION_MAX_AGE })
   setCookie(c, SESSION_COOKIE.refresh, tokens.refresh_token, { ...base, httpOnly: true, maxAge: SESSION_MAX_AGE })
   setCookie(c, SESSION_COOKIE.user, tokens.id_user, { ...base, httpOnly: true, maxAge: SESSION_MAX_AGE })
-  // setCookie encodes the value itself; the page decodes once.
-  setCookie(c, SESSION_COOKIE.name, firstName(tokens.full_name), { ...base, httpOnly: false, maxAge: SESSION_MAX_AGE })
+  saveName(tokens.full_name)
+}
+
+/** The first name shown in the header. setCookie encodes the value itself; the page decodes once. */
+export function saveName(fullName: string) {
+  setCookie(getContext(), SESSION_COOKIE.name, firstName(fullName), { ...cookieBase(), httpOnly: false, maxAge: SESSION_MAX_AGE })
 }
 
 export function clearSession() {
