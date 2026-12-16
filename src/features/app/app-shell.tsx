@@ -87,7 +87,7 @@ function ContextHead() {
         </Link>
       ) : (
         <DropdownMenu>
-          <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-2xl bg-background p-2.5 text-left shadow-xs ring-1 ring-border transition-colors outline-none hover:bg-subtle">
+          <DropdownMenuTrigger title={supplierName(active)} className="flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-2xl bg-background p-2.5 text-left shadow-xs ring-1 ring-border transition-colors outline-none hover:bg-subtle">
             <Avatar name={supplierName(active)} className="size-9 text-xs" />
             <span className="min-w-0 flex-1 leading-tight">
               <span className="block truncate text-sm font-semibold">{supplierName(active)}</span>
@@ -98,15 +98,16 @@ function ContextHead() {
             </span>
             <ChevronsUpDownIcon className="size-4 shrink-0 text-faint" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-(--radix-dropdown-menu-trigger-width) min-w-[240px]">
+          <DropdownMenuContent align="start" className="w-(--radix-dropdown-menu-trigger-width) max-w-[calc(100vw-24px)] min-w-[240px]">
             <DropdownMenuLabel>Suas empresas</DropdownMenuLabel>
             {suppliers.map((s) => (
-              <DropdownMenuItem key={s.id_supplier} onSelect={() => pick(s.id_supplier)}>
-                <span className="flex flex-1 items-center gap-2">
+              <DropdownMenuItem key={s.id_supplier} title={supplierName(s)} onSelect={() => pick(s.id_supplier)}>
+                {/* min-w-0: long legal names truncate instead of pushing the menu wider. */}
+                <span className="flex min-w-0 flex-1 items-center gap-2">
                   <Avatar name={supplierName(s)} className="size-6 text-[10px]" />
                   <span className="truncate text-foreground">{supplierName(s)}</span>
                 </span>
-                {s.id_supplier === active.id_supplier && <CheckIcon className="text-primary!" />}
+                {s.id_supplier === active.id_supplier && <CheckIcon className="shrink-0 text-primary!" />}
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />
@@ -179,7 +180,7 @@ function SideNav({ collapsed, setCollapsed, mobile, onNavigate }: { collapsed: b
           <PanelLeftIcon />
         </Button>
       ) : (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3, ease: EASE_PANEL, delay: 0.12 }} className="mt-2 space-y-3 px-1">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3, ease: EASE_PANEL, delay: 0.12 }} className="mt-2 min-w-0 space-y-3 px-1">
           <ContextHead />
         </motion.div>
       )}
