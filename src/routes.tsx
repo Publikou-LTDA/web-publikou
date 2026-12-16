@@ -43,6 +43,8 @@ export const routes: RouteObject[] = [
       PAID_PLANS
         ? page("/planos", () => import("@/pages/plans"), { title: "Planos", description: "Comece grátis. Os planos pagos acompanham mais empresas e buscam sozinhos todo dia.", shared: true }, plans)
         : { path: "/planos", caseSensitive: true, loader: () => redirect("/", 307) },
+      page("/termos", () => import("@/pages/terms"), { title: "Termos de Uso", description: "As regras para usar o Publikou.", shared: true }),
+      page("/privacidade", () => import("@/pages/privacy"), { title: "Política de Privacidade", description: "Quais dados o Publikou usa, para quê e quais são os seus direitos.", shared: true }),
       {
         Component: AuthLayout,
         children: [

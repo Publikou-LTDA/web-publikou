@@ -16,14 +16,13 @@ export function useView() {
   return isAdmin || pathname.startsWith("/admin") ? "admin" : "user"
 }
 
-/** New (unanswered) open opportunities of a company: everything open minus the answered and the e-mailed ones. */
+/** Open opportunities of a company still without an answer, announced by e-mail or not (discarded ones are already out of "all"). */
 export function useFreshCount(idSupplier: string | undefined) {
   const total = (query: Record<string, string>) => (signal: AbortSignal) => internalGet<Paginated<Opportunity>>(`/supplier/${idSupplier}/opportunity`, { ...query, page: 1, page_size: 1 }, { signal }).then((r) => r.total)
   const all = useRemote(idSupplier ? `opps:${idSupplier}:count:all:false` : null, total({}))
   const interested = useRemote(idSupplier ? `opps:${idSupplier}:count:interested:false` : null, total({ status: "interested" }))
-  const sent = useRemote(idSupplier ? `opps:${idSupplier}:count:sent:false` : null, total({ status: "sent" }))
-  if (all.data === undefined || interested.data === undefined || sent.data === undefined) return undefined
-  return Math.max(0, all.data - interested.data - sent.data)
+  if (all.data === undefined || interested.data === undefined) return undefined
+  return Math.max(0, all.data - interested.data)
 }
 
 export function useNav() {

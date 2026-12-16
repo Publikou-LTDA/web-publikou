@@ -16,6 +16,7 @@ import { catalogName, COMPANY_SIZE_LABEL, formatMoney, formatTaxId, MODALITY_LAB
 import type { PreferencesRes, Supplier } from "@/types/api"
 import { usePreferences, useTopOpportunities } from "./data"
 import { PrefsDialog } from "./prefs-dialog"
+import { RemoveCompany } from "./remove-company"
 import { PAID_PLANS } from "@/lib/launch"
 
 function Interests({ supplier, prefs, onEdit }: { supplier: Supplier; prefs: PreferencesRes; onEdit: () => void }) {
@@ -71,7 +72,7 @@ function Interests({ supplier, prefs, onEdit }: { supplier: Supplier; prefs: Pre
           {locations.length ? (
             locations.map((l, i) => (
               <Chip key={i} kind={l.id_city ? "Cidade" : "UF"}>
-                {l.id_city ? `Município salvo/${l.state_code}` : `${l.state_code} inteiro`}
+                {l.city_name ? `${properName(l.city_name)}/${l.state_code}` : `${l.state_code} inteiro`}
               </Chip>
             ))
           ) : (
@@ -179,6 +180,7 @@ function ReceitaData({ supplier, saved }: { supplier: Supplier; saved: boolean }
           </div>
         </Card>
         {PAID_PLANS && <UsageCard idSupplier={supplier.id_supplier} />}
+        <RemoveCompany supplier={supplier} />
       </div>
     </div>
   )

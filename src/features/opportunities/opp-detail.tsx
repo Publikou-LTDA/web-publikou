@@ -7,8 +7,9 @@ import { AppDialog, Bar, CloseButton, DeadlineBadge, LineTabs, StatusBadge } fro
 import { CompatRing } from "@/components/opportunity/compat-ring"
 import { BENEFIT_LABEL, catalogName, compatibilityLabel, formatMoney, MODALITY_LABEL, scoreToPercent } from "@/lib/format"
 import type { Modality, Opportunity } from "@/types/api"
-import { benefitsOf, daysOf, percentOf, reasonsOf } from "./utils"
-import { procurementUrl } from "@/lib/procurement-url"
+import { benefitsOf, closedLabel, daysOf, percentOf, reasonsOf, showsStatus } from "./utils"
+import { OriginLink } from "./origin-link"
+import { formatControlNumber, procurementUrl } from "@/lib/procurement-url"
 
 /** Plain-language help for the modalities synced today. */
 const MOD_HELP: Partial<Record<Modality, string>> = {
@@ -47,6 +48,8 @@ export function OppDetail({
   if (!shown) return null
   const pct = percentOf(shown)
   const days = daysOf(shown)
+  const closed = closedLabel(shown)
+  const pncpUrl = procurementUrl(shown)
   const close = () => onOpenChange(false)
 
   return (
@@ -54,8 +57,8 @@ export function OppDetail({
       <div className="flex items-start gap-4 border-b border-border px-5 py-4 sm:px-6 sm:py-5">
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap gap-1.5">
-            <StatusBadge status={shown.status} />
-            <DeadlineBadge days={days} />
+            {showsStatus(shown) && <StatusBadge status={shown.status} />}
+            {closed && closed !== "Encerrada" ? <Badge variant="destructive">{closed}</Badge> : <DeadlineBadge days={days} />}
             {benefitsOf(shown).map((b) => (
               <Badge key={b} variant="blue">
                 <ShieldCheckIcon /> {b}
@@ -108,9 +111,9 @@ export function OppDetail({
                   ["Valor estimado", formatMoney(shown.estimated_value)],
                   ["Modalidade", MODALITY_LABEL[shown.modality]],
                   ["Local", `${shown.city_name}/${shown.state_code}`],
-                  ["Prazo da proposta", days < 0 ? "Encerrada" : days === 0 ? "Encerra hoje" : `Em ${days} dias`],
+                  ["Prazo da proposta", closed ? closed : days === 0 ? "Encerra hoje" : `Em ${days} dias`],
                   ["Órgão", shown.buyer_name],
-                  ["Nº de controle PNCP", shown.external_id_procurement],
+                  ["Nº de controle PNCP", formatControlNumber(shown.external_id_procurement)],
                 ] as const
               ).map(([k, v], i) => (
                 <div key={k} className={cn("border-b border-border px-5 py-3", i % 2 === 0 && "sm:border-r")}>
@@ -149,6 +152,11 @@ export function OppDetail({
                           {item.reason}
                           {benefit ? ` · ${benefit}` : ""}
                         </p>
+                        {item.status !== "pending" && (
+                          <Badge variant={item.status === "cancelled" ? "destructive" : "secondary"} className="mt-1.5">
+                            {item.status === "cancelled" ? "Item cancelado" : "Item encerrado"}
+                          </Badge>
+                        )}
                       </td>
                       <td className="num px-4 py-3 text-right whitespace-nowrap">{item.quantity != null ? `${quantity.format(item.quantity)} ${item.unit_of_measurement ?? ""}` : "—"}</td>
                       <td className="num px-4 py-3 text-right whitespace-nowrap">{formatMoney(item.total_value)}</td>
@@ -185,9 +193,10 @@ export function OppDetail({
             Não é pra mim
           </Button>
         )}
-        {procurementUrl(shown) ? (
+        <OriginLink o={shown} size="lg" />
+        {pncpUrl ? (
           <Button size="lg" className="flex-1" onClick={onParticipate} disabled={busy}>
-            Quero participar <ExternalLinkIcon />
+            {closed ? "Ver no PNCP" : "Quero participar"} <ExternalLinkIcon />
           </Button>
         ) : (
           <Button size="lg" className="flex-1" onClick={() => onStatus("interested")} disabled={busy || shown.status === "interested"}>

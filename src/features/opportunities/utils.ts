@@ -10,7 +10,15 @@ export function tabQuery(tab: Tab, closed: boolean) {
 }
 
 export const percentOf = (o: Opportunity) => scoreToPercent(o.score)
-export const daysOf = (o: Opportunity) => daysUntil(o.proposal_closes_at)
+/** Days until the deadline; negative when it passed or when the procurement no longer takes proposals. */
+export const daysOf = (o: Opportunity) => ((o.procurement_status ?? "pending") === "pending" ? daysUntil(o.proposal_closes_at) : -1)
+
+/** "Cancelada", "Suspensa" or "Encerrada"; `null` while the procurement takes proposals. */
+export function closedLabel(o: Opportunity) {
+  if (o.procurement_status === "cancelled") return "Cancelada"
+  if (o.procurement_status === "suspended") return "Suspensa"
+  return daysOf(o) < 0 ? "Encerrada" : null
+}
 
 /** First sentence of each item reason ("Item do catálogo que você escolheu: cadeira escolar."), without repeats. */
 export function reasonsOf(o: Opportunity) {
@@ -37,6 +45,9 @@ export function dueText(days: number) {
   if (days === 1) return "Encerra amanhã"
   return `Encerra em ${days} dias`
 }
+
+/** "Nova" and "Avisada por e-mail" ask for an answer, so they leave once the procurement closes. */
+export const showsStatus = (o: Opportunity) => !closedLabel(o) || o.status === "interested" || o.status === "discarded"
 
 export function plural(n: number, one: string, many: string) {
   return `${n} ${n === 1 ? one : many}`

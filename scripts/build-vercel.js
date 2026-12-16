@@ -9,7 +9,9 @@ const output = ".vercel/output"
 const fn = `${output}/functions/server.func`
 const json = (path, value) => writeFile(path, JSON.stringify(value, null, 2))
 
-if (!loadEnv("production", process.cwd()).VITE_API_URL) console.warn("\nVITE_API_URL is not set: sign-in and the signed-in area will not work in this build.\n")
+const env = loadEnv("production", process.cwd())
+if (!env.VITE_API_URL) console.warn("\nVITE_API_URL is not set: sign-in and the signed-in area will not work in this build.\n")
+if (!env.VITE_LEGAL_NAME || !env.VITE_LEGAL_EMAIL) console.warn("\nVITE_LEGAL_NAME or VITE_LEGAL_EMAIL is not set: /termos and /privacidade will not say who answers for the product.\n")
 
 await rm(output, { recursive: true, force: true })
 await build({ build: { outDir: `${output}/static` } })

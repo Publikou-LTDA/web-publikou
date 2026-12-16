@@ -20,6 +20,8 @@ import { COMPANY_SIZE_LABEL, formatTaxId, scoreToPercent } from "@/lib/format"
 import { internalGet } from "@/lib/internal"
 import type { Opportunity, Paginated, Supplier } from "@/types/api"
 import { PAID_PLANS } from "@/lib/launch"
+import { PasswordForm } from "./password-form"
+import { ProfileForm } from "./profile-form"
 
 function CompanyRow({ supplier, index }: { supplier: Supplier; index: number }) {
   const top = useTopOpportunities(supplier.id_supplier, 1)
@@ -53,7 +55,7 @@ function useTotals(suppliers: Supplier[] | undefined) {
   })
 }
 
-/** /conta — GET /internal/user/:id, the plan and the companies. The API has no profile edit or password change yet. */
+/** /conta — GET /internal/user/:id, the plan and the companies, with the profile and password forms. */
 export function Account() {
   const { me, suppliers, active, error, retry } = useApp()
   const cover = useRef<HTMLElement>(null)
@@ -116,7 +118,7 @@ export function Account() {
         </div>
       </section>
 
-      {/* Administradores só usam a área de administração: o perfil deles mostra só a capa. */}
+      {/* Administradores só usam a área de administração: o perfil deles não mostra empresas nem plano. */}
       {!adm && (
         <>
       <div className={PAID_PLANS ? "grid gap-4 sm:grid-cols-3" : "grid grid-cols-2 gap-3 sm:gap-4"}>
@@ -187,7 +189,10 @@ export function Account() {
       </div>
         </>
       )}
-      {/* Editar perfil e trocar senha não aparecem: o backend ainda não tem esses endpoints. */}
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <ProfileForm user={user} />
+        <PasswordForm email={user.email} />
+      </div>
     </div>
   )
 }

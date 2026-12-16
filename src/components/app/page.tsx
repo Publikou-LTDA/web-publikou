@@ -180,7 +180,7 @@ export function StatusBadge({ status, label }: { status: OpportunityStatus | nul
       </Badge>
     )
   if (status === "discarded") return <Badge variant="secondary">Não é pra mim</Badge>
-  if (status === "sent") return <Badge variant="blue">Enviada</Badge>
+  if (status === "sent") return <Badge variant="blue">Avisada por e-mail</Badge>
   return (
     <span className="inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap text-primary">
       <span className="relative flex size-2">
