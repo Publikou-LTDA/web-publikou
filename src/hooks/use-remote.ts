@@ -9,6 +9,11 @@ export function invalidate(prefix: string) {
   for (const listener of listeners) listener(prefix)
 }
 
+/** Forget every answer without reloading: they belong to the person who was signed in. */
+export function clearRemote() {
+  cache.clear()
+}
+
 /** Replace a cached answer (e.g. after a mutation) and update every component showing it. */
 export function setCached<T>(key: string, value: T) {
   cache.set(key, Promise.resolve(value))

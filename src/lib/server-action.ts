@@ -1,3 +1,5 @@
+import { clearRemote } from "@/hooks/use-remote"
+
 type Answer = { result?: unknown; redirect?: string }
 
 let navigate = async (to: string) => window.location.assign(to)
@@ -16,7 +18,11 @@ async function send(name: string, args: unknown[]) {
   })
   if (!res.ok) throw new Error(`${name}: HTTP ${res.status}`)
   const answer = (await res.json()) as Answer
-  if (answer.redirect) await navigate(answer.redirect)
+  if (answer.redirect) {
+    // Only signing in and out redirect: what was loaded belongs to the previous person.
+    clearRemote()
+    await navigate(answer.redirect)
+  }
   return answer.result
 }
 

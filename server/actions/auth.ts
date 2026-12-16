@@ -35,9 +35,19 @@ export async function loginAction(_prev: ActionResult | null, form: FormData): P
   }
 
   // Administrators only use the administration area: they start there (or on their profile).
-  const next = safeNext(form.get("next"))
+  let next = safeNext(form.get("next"))
   const me = await backend<{ user: User }>(`/internal/user/${encodeURIComponent(tokens.id_user)}`, { token: tokens.token }).catch(() => null)
   if (me?.user.type === "adm") redirect(/^\/(?:admin(?:\/|$)|conta$)/.test(next) ? next : "/admin")
+
+  // The page to go back to may be a company of another account, left open when the session ended.
+  const company = next.match(/^\/empresas\/([^/?#]+)/)?.[1]
+  if (company && company !== "nova") {
+    const denied = await backend(`/internal/supplier/${company}`, { token: tokens.token }).then(
+      () => false,
+      (error: unknown) => error instanceof ApiError && [400, 403, 404].includes(error.status)
+    )
+    if (denied) next = "/"
+  }
 
   // Where to start (GET /internal/supplier, as the backend docs suggest): no company → register one;
   // one → its opportunities; more → the list.
