@@ -39,7 +39,7 @@ npm run preview
 
 ### Deploy
 
-Na Vercel, o `vercel.json` usa `npm run build:vercel` (`scripts/build-vercel.js`): os arquivos do navegador vão para a CDN e o servidor vira uma função (`server/vercel.ts`). Cadastre `VITE_API_URL`, `VITE_CONTACT_URL`, `VITE_PROCUREMENT_URL` e `VITE_LEGAL_*` nas variáveis do projeto e faça um novo deploy sempre que mudarem (elas entram no build).
+Na Vercel, o `vercel.json` usa `npm run build:vercel` (`scripts/build-vercel.js`): os arquivos do navegador vão para a CDN e o servidor vira uma função (`server/vercel.ts`). Cadastre `VITE_API_URL`, `VITE_CONTACT_URL`, `VITE_PROCUREMENT_URL` e `VITE_LEGAL_*` nas variáveis do projeto e faça um novo deploy sempre que mudarem (elas entram no build). Cadastre também `API_PROXY_SECRET`, lida em execução: sem ela, todos os visitantes dividem o mesmo limite de requisições no backend.
 
 Fora da Vercel, rode `npm run build` e mantenha um processo Node com `npm start`. Só os arquivos estáticos não bastam, porque o login e as chamadas ao backend passam pelo servidor.
 
@@ -83,9 +83,14 @@ Copie o `.env.example` para `.env.local` e aponte `VITE_API_URL` para o [publiko
 | `/redefinir-senha?token=` | `POST /public/auth/password/reset` (destino de `PASSWORD_RESET_URL` no backend) |
 | Botão "Sair" | `POST /internal/auth/logout` |
 
-- O backend não tem CORS: as chamadas saem do nosso servidor (actions em `server/actions/auth.ts`, chamadas pelas telas por `src/features/auth/actions.ts`), repassando o IP do visitante em `X-Forwarded-For` para o rate limit.
+- O backend não tem CORS: as chamadas saem do nosso servidor (actions em `server/actions/auth.ts`, chamadas pelas telas por `src/features/auth/actions.ts`), repassando o IP do visitante em `X-Visitor-IP` para o limite de requisições. O backend só acredita nele com o segredo `API_PROXY_SECRET` (igual ao `PROXY_SECRET` de lá).
+- O cadastro responde igual quando o e-mail já tem conta, para não revelar quem usa o Publikou: a pessoa fica sabendo pelo e-mail que recebe.
 - A sessão fica em cookies: `pk_at` (access token) e `pk_rt` (refresh token) são `httpOnly`; `pk_name` guarda só o primeiro nome, para o header.
 - O refresh token é de uso único. `getAccessToken()` (`server/lib/session.ts`) renova o access token vencido com uma única chamada por vez, como pede o backend.
+
+## Cabeçalhos de segurança
+
+`server/lib/security.ts` envia HSTS, `X-Frame-Options: DENY` e os demais cabeçalhos em todas as respostas, e a Content Security Policy nas páginas (menos no `npm run dev`). A política só permite arquivos do próprio site: um script, imagem ou fonte de outro endereço precisa ser liberado ali.
 
 ## Cadastro da empresa (`/empresas/nova`)
 

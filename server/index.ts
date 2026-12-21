@@ -6,6 +6,7 @@ import { Hono } from "hono"
 import { compress } from "hono/compress"
 import { etag } from "hono/etag"
 import { createApp } from "./app"
+import { securityHeaders } from "./lib/security"
 
 /** Production server: the files of `dist/client`, then the app (session, API and pages). */
 const root = fileURLToPath(new URL("../client", import.meta.url))
@@ -13,6 +14,7 @@ const template = readFileSync(`${root}/index.html`, "utf8")
 
 const server = new Hono()
 server.use(compress())
+server.use(securityHeaders())
 // File names under /assets carry a content hash.
 server.use("/assets/*", serveStatic({ root, onFound: (_path, c) => c.header("Cache-Control", "public, max-age=31536000, immutable") }))
 const publicFile = serveStatic({ root, onFound: (_path, c) => c.header("Cache-Control", "public, max-age=0") })

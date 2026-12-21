@@ -18,24 +18,6 @@ import { formatPhone } from "./validation"
 
 const STEPS = ["Sua conta", "Confirmar e-mail"]
 
-/** 400 error.email_already_in_use: point to sign-in and password reset with the same address. */
-function EmailInUse({ email }: { email: string }) {
-  const q = encodeURIComponent(email)
-  return (
-    <>
-      Já existe uma conta com este e-mail.{" "}
-      <Link to={`/entrar?email=${q}`} className="font-semibold underline underline-offset-4">
-        Entrar com ele
-      </Link>{" "}
-      ou{" "}
-      <Link to={`/esqueci-senha?email=${q}`} className="font-semibold underline underline-offset-4">
-        redefinir a senha
-      </Link>
-      .
-    </>
-  )
-}
-
 const slide = {
   enter: (dir: number) => ({ opacity: 0, x: dir * 48 }),
   center: { opacity: 1, x: 0 },
@@ -68,7 +50,6 @@ export function SignupFlow() {
   }
 
   const email = state?.ok ? (state.email ?? values.email) : values.email
-  const emailInUse = error?.code === "error.email_already_in_use" && !cleared.has("email")
   const describe = (id: string, invalid?: string) => ({ "aria-invalid": !!invalid || undefined, "aria-describedby": invalid ? fieldMessageId(id) : undefined })
 
   return (
@@ -86,7 +67,7 @@ export function SignupFlow() {
                   { id: "signup-email", name: "email" as const, label: "E-mail", icon: <MailIcon />, type: "email", autoComplete: "email", placeholder: "nome@empresa.com.br" },
                 ].map((f, i) => (
                   <motion.div key={f.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 + i * 0.06 }}>
-                    <Field id={f.id} label={f.label} error={f.name === "email" && emailInUse ? <EmailInUse email={values.email} /> : fieldError(f.name)}>
+                    <Field id={f.id} label={f.label} error={fieldError(f.name)}>
                       <Input
                         id={f.id}
                         name={f.name}
@@ -161,7 +142,7 @@ export function SignupFlow() {
             <CheckInbox
               title="Confirme seu e-mail"
               email={email}
-              description="Abra o link para ativar a conta. Ele vale por 24 horas."
+              description="Abra o link para ativar a conta. Ele vale por 24 horas. Se você já tinha uma conta com este e-mail, a mensagem explica como entrar."
               onResend={() => resendVerificationAction(email)}
             >
               <Link to={`/entrar?email=${encodeURIComponent(email)}`} className={buttonVariants({ variant: "outline", size: "lg" })}>

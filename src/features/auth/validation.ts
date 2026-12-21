@@ -8,9 +8,14 @@ export function checkEmail(email: string) {
   if (!EMAIL.test(email) || email.length > LIMITS.emailMax) return "Digite um e-mail válido, como nome@empresa.com.br."
 }
 
+/** The name goes in the e-mails, so the backend refuses what is not a name (shared/utils/validators.go). */
+const PERSON_NAME = /^\p{L}[\p{L}\p{M} .'’-]*$/u
+const DOMAIN = /\p{L}{2,}\.\p{L}{2,}/u
+
 export function checkName(name: string) {
   if (name.length < LIMITS.nameMin) return "Digite o seu nome completo."
   if (name.length > LIMITS.nameMax) return "O nome pode ter até 255 caracteres."
+  if (!PERSON_NAME.test(name) || DOMAIN.test(name)) return "Use só letras no nome, sem números nem links."
 }
 
 export function checkNewPassword(password: string) {
@@ -43,6 +48,9 @@ export function formatPhone(value: string) {
 
 /** Only same-site paths, to avoid open redirects through `?voltar=`. */
 export function safeNext(value: FormDataEntryValue | string | null | undefined) {
-  const next = typeof value === "string" ? value : ""
-  return next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/"
+  if (typeof value !== "string" || !value.startsWith("/")) return "/"
+  // Resolved as the browser does: it drops tabs and line breaks and reads "\\" as "/", so "/\t/site" is another site.
+  const site = "http://site.invalid"
+  const url = URL.canParse(value, site) ? new URL(value, site) : null
+  return url?.origin === site && !url.pathname.startsWith("//") ? url.pathname + url.search + url.hash : "/"
 }

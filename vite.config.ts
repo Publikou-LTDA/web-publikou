@@ -17,7 +17,7 @@ function appServer(): Plugin {
         vite.middlewares.use(async (req, res, next) => {
           try {
             const { createApp } = (await vite.ssrLoadModule("/server/app.ts")) as typeof import("./server/app")
-            const app = createApp(async (url) => vite.transformIndexHtml(url, await readFile(path("./index.html"), "utf8")))
+            const app = createApp(async (url) => vite.transformIndexHtml(url, await readFile(path("./index.html"), "utf8")), { csp: false })
             await getRequestListener(app.fetch, { overrideGlobalObjects: false })(req, res)
           } catch (error) {
             vite.ssrFixStacktrace(error as Error)

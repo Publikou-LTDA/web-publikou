@@ -30,5 +30,6 @@ await json(`${output}/config.json`, {
     { handle: "hit" },
     // File names under /assets carry a content hash.
     { src: "/assets/.*", headers: { "Cache-Control": "public, max-age=31536000, immutable" }, continue: true },
+    { src: "/.*", headers: { "X-Content-Type-Options": "nosniff" }, continue: true },
   ],
 })
