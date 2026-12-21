@@ -12,9 +12,9 @@ export const refreshSession = (refreshToken: string) => post<TokenRes>("/public/
 /** POST /internal/auth/logout — revokes the session of this access token. */
 export const logout = (token: string) => post<SuccessRes>("/internal/auth/logout", {}, token)
 
-/** POST /public/user — creates the account and sends the confirmation link. */
+/** POST /public/user — creates the account and sends the confirmation link. Also 201 when the e-mail already has an account, and its owner is told by e-mail. */
 export const createUser = (data: { full_name: string; email: string; password: string; phone: string | null }) =>
-  post<{ user: { id_user: string; email: string; full_name: string } }>("/public/user", data)
+  post<SuccessRes>("/public/user", data)
 
 /** POST /public/auth/email/verify */
 export const verifyEmail = (token: string) => post<SuccessRes>("/public/auth/email/verify", { token })

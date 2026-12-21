@@ -2,7 +2,7 @@ import { Hono } from "hono"
 import type { ContentfulStatusCode } from "hono/utils/http-status"
 import type { GetUserPlanRes, Plan, User } from "@/types/api"
 import { API_URL, ApiError, apiFetch } from "./lib/api"
-import { backend, visitorIp } from "./lib/backend"
+import { backend, visitorHeaders } from "./lib/backend"
 import { getPublicPlans } from "./lib/plans"
 import { clearSession, getAccessToken, getUserId } from "./lib/session"
 
@@ -19,9 +19,8 @@ api.get("/internal/:path{.+}", async (c) => {
   const token = await getAccessToken()
   if (!token) return c.json({ message: "Unauthorized", code: "unauthorized", status: 401, success: false }, 401)
 
-  const ip = visitorIp()
   const res = await fetch(`${API_URL}/internal/${url.pathname.slice(prefix.length)}${url.search}`, {
-    headers: { Accept: "application/json", Authorization: `Bearer ${token}`, ...(ip ? { "X-Forwarded-For": ip } : {}) },
+    headers: { Accept: "application/json", Authorization: `Bearer ${token}`, ...visitorHeaders() },
   })
   // A revoked session (logout elsewhere, password reset) cannot be renewed.
   if (res.status === 401) clearSession()

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { checkNewPassword, checkPhone, formatPhone, phoneDigits, safeNext } from "@/features/auth/validation"
+import { checkName, checkNewPassword, checkPhone, formatPhone, phoneDigits, safeNext } from "@/features/auth/validation"
 
 describe("safeNext", () => {
   it("keeps paths of this site", () => {
@@ -8,6 +8,20 @@ describe("safeNext", () => {
 
   it("refuses addresses that leave the site", () => {
     for (const next of ["https://exemplo.com", "//exemplo.com", "/\\exemplo.com", "javascript:alert(1)", "", null, undefined]) expect(safeNext(next)).toBe("/")
+  })
+
+  it("refuses what the browser would read as another site", () => {
+    for (const next of ["/\t/exemplo.com", "/\n/exemplo.com", "/\t\\exemplo.com", "/..//exemplo.com", "/.//exemplo.com"]) expect(safeNext(next)).toBe("/")
+  })
+})
+
+describe("checkName", () => {
+  it("takes names of people", () => {
+    for (const name of ["Maria Silva", "João D'Ávila", "Ana-Lúcia St. Clair", "José Jr."]) expect(checkName(name)).toBeUndefined()
+  })
+
+  it("refuses links and numbers, which would go in the e-mails", () => {
+    for (const name of ["Acesse golpe.example", "https://golpe.example", "Ligue 11900000000", "<b>Maria</b>", "Al"]) expect(checkName(name)).toBeDefined()
   })
 })
 
