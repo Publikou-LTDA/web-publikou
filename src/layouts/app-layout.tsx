@@ -6,14 +6,14 @@ import { AdminGuard } from "@/features/app/admin-guard"
 import { AppProvider } from "@/features/app/app-provider"
 import { AppShell } from "@/features/app/app-shell"
 
-/** Signed-in area. Moving to another section (/empresas, /plano, /admin…) makes the page rise and unblur. */
+/** Signed-in area. Moving to another section (/empresas, /plano, /admin…) makes the page rise. */
 export function AppLayout() {
   const section = useLocation().pathname.split("/")[1]
   return (
     <AppProvider>
       <Toaster>
         <AppShell>
-          <motion.div key={section} initial={{ opacity: 0, y: 18, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.4, ease: EASE_OUT }}>
+          <motion.div key={section} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: EASE_OUT }}>
             <AdminGuard>
               <Outlet />
             </AdminGuard>

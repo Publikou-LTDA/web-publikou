@@ -1,8 +1,7 @@
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { animate, AnimatePresence, motion, useInView, useScroll, useTransform } from "motion/react"
-import { ArchiveIcon, CalendarDaysIcon, ClockIcon, HeartIcon, LoaderCircleIcon, RefreshCwIcon, SearchIcon, SparklesIcon, TargetIcon } from "lucide-react"
-import { cn } from "cn"
+import { animate, motion, useInView, useScroll, useTransform } from "motion/react"
+import { ArchiveIcon, ClockIcon, HeartIcon, LoaderCircleIcon, RefreshCwIcon, SearchIcon, SparklesIcon, TargetIcon } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Segmented } from "@/components/ui/segmented"
 import { Switch } from "@/components/ui/switch"
@@ -11,7 +10,6 @@ import { Empty, IconDot, LoadError, Skeleton } from "@/components/app/page"
 import { Floaters } from "@/components/decor/floaters"
 import { Rings } from "@/components/decor/rings"
 import { EASE_OUT } from "@/components/motion/reveal"
-import { RollingNumber } from "@/components/motion/rolling-number"
 import { CompatRing } from "@/components/opportunity/compat-ring"
 import { initials, supplierName, useApp } from "@/features/app/app-provider"
 import { usageKey, useUsage } from "@/features/app/usage-mini"
@@ -23,8 +21,8 @@ import { InternalError, internalGet } from "@/lib/internal"
 import { apiMessage } from "@/lib/messages"
 import type { Opportunity, Paginated, Supplier } from "@/types/api"
 import { runMatchAction, setOpportunityStatusAction } from "./actions"
-import { OppCard } from "./opp-card"
 import { OppDetail } from "./opp-detail"
+import { OppList, type OppActions } from "./opp-list"
 import { closedLabel, daysOf, objectOf, percentOf, plural, tabQuery, withStatus, type Tab } from "./utils"
 import { PAID_PLANS } from "@/lib/launch"
 import { procurementUrl } from "@/lib/procurement-url"
@@ -195,6 +193,13 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
       })
   }
 
+  // The list keeps the same `actions` for good and always reaches the current functions.
+  const current = useRef<OppActions>(null)
+  useEffect(() => {
+    current.current = { open: (o) => setParam("abrir", o.id_opportunity_match), status: (o, s) => void setStatus(o, s), participate: (o) => void participate(o) }
+  })
+  const [actions] = useState<OppActions>(() => ({ open: (o) => current.current?.open(o), status: (o, s) => current.current?.status(o, s), participate: (o) => current.current?.participate(o) }))
+
   // ----- match -----
   const [running, setRunning] = useState(false)
   const runMatch = useCallback(async () => {
@@ -245,15 +250,6 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
   const ringsY = useTransform(scrollYProgress, [0, 1], [0, -60])
   const dotsY = useTransform(scrollYProgress, [0, 1], [0, 50])
   const firstName = me?.user.full_name.split(/\s+/)[0] ?? ""
-
-  // Inside "soon" the first to close comes first; the others keep the order of the backend (best score).
-  const groups: [string, string, React.ReactNode, string, Opportunity[]][] = items
-    ? [
-        ["soon", "Encerram em até 3 dias", <ClockIcon key="c" />, "bg-warning-soft text-warning", items.filter((o) => daysOf(o) >= 0 && daysOf(o) <= 3).sort((a, b) => Date.parse(a.proposal_closes_at) - Date.parse(b.proposal_closes_at))],
-        ["later", "Com mais tempo para preparar", <CalendarDaysIcon key="d" />, "bg-primary-soft text-primary", items.filter((o) => daysOf(o) > 3)],
-        ["closed", "Encerradas, canceladas ou suspensas", <ArchiveIcon key="a" />, "bg-muted text-muted-foreground", items.filter((o) => daysOf(o) < 0)],
-      ]
-    : []
 
   return (
     <div className="space-y-6">
@@ -426,7 +422,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
           </div>
 
           {hiddenClosed > 0 && (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[20px] border border-border bg-subtle px-5 py-3 text-sm">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[20px] border border-border bg-raised px-5 py-3 text-sm">
               <ArchiveIcon className="size-4 shrink-0 text-muted-foreground" />
               <p className="min-w-0 flex-1">
                 {hiddenClosed === 1 ? "1 compra que interessava já encerrou." : `${hiddenClosed} compras que interessavam já encerraram.`}
@@ -484,42 +480,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
           ) : (
             <div className="space-y-8">
               {running && <Skeleton className="h-36 rounded-[24px]" />}
-              {groups
-                .filter((g) => g[4].length)
-                .map(([key, title, icon, tone, group]) => (
-                  <section key={key}>
-                    <motion.div initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="mb-3 flex items-center gap-2.5 px-1">
-                      <span className={cn("grid size-7 place-items-center rounded-full [&_svg]:size-3.5", tone)}>{icon}</span>
-                      <h2 className="text-sm font-semibold">{title}</h2>
-                      <RollingNumber value={group.length} className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground" />
-                      <span className="ml-1 h-px flex-1 bg-border" />
-                    </motion.div>
-                    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
-                      <AnimatePresence mode="popLayout" initial={false}>
-                        {group.map((o, k) => (
-                          <motion.div
-                            key={o.id_opportunity_match}
-                            layout
-                            initial={{ opacity: 0, y: 22 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.2 } }}
-                            transition={{ duration: 0.42, ease: EASE_OUT, delay: Math.min(k, 5) * 0.05, layout: { duration: 0.3, ease: [0.77, 0, 0.175, 1] } }}
-                          >
-                            <OppCard
-                              o={o}
-                              busy={busy === o.id_opportunity_match}
-                              onOpen={() => setParam("abrir", o.id_opportunity_match)}
-                              onInterested={() => setStatus(o, "interested")}
-                              onDiscard={() => setStatus(o, "discarded")}
-                              onUndo={() => setStatus(o, null)}
-                              onParticipate={() => participate(o)}
-                            />
-                          </motion.div>
-                        ))}
-                      </AnimatePresence>
-                    </div>
-                  </section>
-                ))}
+              <OppList items={items} busy={busy} actions={actions} />
               {list && list.items.length < list.total && (
                 <div className="flex justify-center">
                   <Button variant="outline" onClick={loadMore} loading={loadingMore}>

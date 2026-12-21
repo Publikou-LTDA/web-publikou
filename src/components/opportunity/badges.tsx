@@ -3,14 +3,11 @@ import { cn } from "cn"
 import { Badge } from "@/components/ui/badge"
 import { deadlineLabel } from "@/lib/format"
 
-/** "Nova": a quiet pulsing dot and the word, for opportunities without an answer yet. */
+/** "Nova": a dot and the word, for opportunities without an answer yet. */
 export function NewBadge({ className, children = "Nova" }: { className?: string; children?: React.ReactNode }) {
   return (
     <span className={cn("inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap text-primary", className)}>
-      <span className="relative flex size-2">
-        <span className="absolute inset-0 animate-ping rounded-full bg-primary opacity-40 motion-reduce:animate-none" />
-        <span className="relative size-2 rounded-full bg-primary" />
-      </span>
+      <span className="size-2 rounded-full bg-primary" />
       {children}
     </span>
   )
