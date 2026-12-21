@@ -7,7 +7,7 @@ import { api } from "@server/api"
 const jwt = (secondsLeft: number, id = "a") => `h.${Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + secondsLeft, id })).toString("base64url")}.s`
 const tokens = (token: string) => ({ token, refresh_token: "rt_2", expires_at: "", id_user: "usr_1", full_name: "Maria Silva" })
 
-type Call = { path: string; method: string; token: string | null; ip: string | null; body: unknown }
+type Call = { path: string; method: string; token: string | null; ip: string | null; secret: string | null; body: unknown }
 let calls: Call[]
 let routes: Record<string, (call: Call) => Response | Promise<Response>>
 
@@ -15,6 +15,7 @@ const app = new Hono().use(contextStorage()).route("/api/actions", actions).rout
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } })
 
 beforeEach(() => {
+  vi.stubEnv("API_PROXY_SECRET", "secret")
   calls = []
   routes = {}
   vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
@@ -23,7 +24,8 @@ beforeEach(() => {
       path: url.replace("http://backend.test", ""),
       method: init.method ?? "GET",
       token: headers.get("Authorization"),
-      ip: headers.get("X-Forwarded-For"),
+      ip: headers.get("X-Visitor-IP"),
+      secret: headers.get("X-Proxy-Secret"),
       body: init.body ? JSON.parse(String(init.body)) : undefined,
     }
     calls.push(call)
@@ -42,7 +44,16 @@ describe("session", () => {
     routes["GET /internal/supplier"] = () => json({ data: [] })
     const res = await get("/api/internal/supplier", { pk_at: token, pk_rt: "rt_1" })
     expect(res.status).toBe(200)
-    expect(calls).toEqual([expect.objectContaining({ path: "/internal/supplier", token: `Bearer ${token}`, ip: "203.0.113.7" })])
+    expect(calls).toEqual([expect.objectContaining({ path: "/internal/supplier", token: `Bearer ${token}`, ip: "203.0.113.7", secret: "secret" })])
+  })
+
+  it("passes only the address written by the proxy in front, and none without the secret", async () => {
+    routes["GET /internal/supplier"] = () => json({ data: [] })
+    const headers = { cookie: cookies({ pk_at: jwt(600), pk_rt: "rt_1" }), "x-forwarded-for": "198.51.100.1, 203.0.113.7" }
+    await app.request("/api/internal/supplier", { headers })
+    vi.stubEnv("API_PROXY_SECRET", "")
+    await app.request("/api/internal/supplier", { headers })
+    expect(calls.map((c) => [c.ip, c.secret])).toEqual([["203.0.113.7", "secret"], [null, null]])
   })
 
   it("renews an expired token once for simultaneous requests and saves the new pair", async () => {
@@ -106,6 +117,15 @@ describe("actions", () => {
     const res = await act("account/changePasswordAction", [{ current: "errada123", password: "novaSenha1", confirm: "novaSenha1" }], jar)
     expect(await result(res)).toMatchObject({ ok: false, fields: { current: expect.any(String) } })
     expect(calls[0].body).toEqual({ current_password: "errada123", new_password: "novaSenha1" })
+  })
+
+  it("answers the sign-up the same way whatever the backend knows about the e-mail", async () => {
+    routes["POST /public/user"] = () => json({ success: true }, 201)
+    const form = { name: "Maria Silva", email: "maria@exemplo.com", phone: "", password: "senhaForte1" }
+    const body = new FormData()
+    for (const [key, value] of Object.entries(form)) body.set(key, value)
+    const data = await app.request("/api/actions/auth/signupAction", { method: "POST", body, headers: { host: "publikou.test", "x-forwarded-for": "203.0.113.7" } })
+    expect(await result(data)).toEqual({ ok: true, email: "maria@exemplo.com" })
   })
 
   it("removes a company", async () => {

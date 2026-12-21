@@ -31,7 +31,9 @@ export async function render(request: Request, plans: ServerContext["plans"]) {
     status: (context.statusCode === 200 ? status : context.statusCode) as 200,
     shared,
     html,
+    // React writes one, to replay a form sent before the page starts. Text from data is always escaped.
+    scripts: [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]),
     head: [`<title>${escapeHtml(title)}</title>`, `<meta name="description" content="${escapeHtml(description)}" />`, ...(noindex ? ['<meta name="robots" content="noindex" />'] : []), ...fonts].join("\n    "),
-    data: `<script>window.__staticRouterHydrationData = ${data}</script>`,
+    data: `window.__staticRouterHydrationData = ${data}`,
   }
 }

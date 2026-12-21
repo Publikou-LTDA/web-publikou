@@ -60,7 +60,7 @@ export async function loginAction(_prev: ActionResult | null, form: FormData): P
   redirect(next)
 }
 
-/** POST /public/user. The backend e-mails the confirmation link; login only works after it. */
+/** POST /public/user. The backend e-mails the confirmation link; login only works after it. The answer is the same for an e-mail that already has an account. */
 export async function signupAction(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
   const name = text(form, "name").replace(/\s+/g, " ")
   const email = text(form, "email")
@@ -73,9 +73,7 @@ export async function signupAction(_prev: ActionResult | null, form: FormData): 
     await api.createUser({ full_name: name, email, password, phone: phone || null })
     return { ok: true, email }
   } catch (error) {
-    const result = failure(error)
-    if (!result.ok && result.code === "error.email_already_in_use") return { ...result, fields: { email: "Já existe uma conta com este e-mail." } }
-    return result
+    return failure(error)
   }
 }
 
