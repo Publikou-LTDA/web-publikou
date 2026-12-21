@@ -132,7 +132,7 @@ export function Account() {
             ...(PAID_PLANS ? [[<SearchIcon key="s" />, auto ? "Busca" : "Buscas no mês", auto ? "Automática" : (usage.data?.manual.month_used ?? "…"), auto ? "roda sozinha todo dia" : "da empresa ativa"]] : []),
           ] as [ReactNode, string, ReactNode, string][]
         ).map(([icon, label, value, foot], i) => (
-          <motion.div key={label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 + i * 0.06, duration: 0.4, ease: EASE_OUT }} className="flex min-w-0 items-center gap-4 rounded-[22px] bg-subtle p-4 ring-1 ring-border sm:p-5">
+          <motion.div key={label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 + i * 0.06, duration: 0.4, ease: EASE_OUT }} className="flex min-w-0 items-center gap-4 rounded-[22px] bg-raised p-4 ring-1 ring-border sm:p-5">
             <IconDot icon={icon} className={PAID_PLANS ? "size-12 [&_svg]:size-5" : "hidden size-12 sm:grid [&_svg]:size-5"} tone={i === 1 ? "bg-sky-soft text-sky-ink" : "bg-primary-soft text-primary"} />
             <div>
               <p className="text-sm text-muted-foreground">{label}</p>

@@ -7,7 +7,7 @@ import { LEGAL, LEGAL_UPDATED_AT } from "@/lib/legal"
 /** Long text page of the site (/termos and /privacidade). */
 export function LegalPage({ title, intro, children }: { title: string; intro: ReactNode; children: ReactNode }) {
   return (
-    <div id="topo" className="min-h-dvh overflow-x-clip bg-background">
+    <div id="topo" className="min-h-dvh overflow-x-clip bg-panel">
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-4 pt-32 pb-24">
         <h1 className="font-heading text-[34px] leading-tight font-semibold tracking-tight sm:text-5xl">{title}</h1>

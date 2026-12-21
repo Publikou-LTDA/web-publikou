@@ -4,7 +4,7 @@ import { STATS } from "./content"
 
 export function Stats() {
   return (
-    <section className="relative overflow-hidden border-y border-border bg-subtle" aria-label="Números">
+    <section className="relative overflow-hidden border-y border-border bg-raised" aria-label="Números">
       <Floaters
         items={[
           { shape: "square", className: "left-[4%] top-6 size-8", motion: "spin", duration: 16 },

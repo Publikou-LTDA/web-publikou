@@ -199,7 +199,7 @@ export function StatusBadge({ status, label }: { status: OpportunityStatus | nul
 export function Empty({ illustration = "search", title, children, action }: { illustration?: "search" | "building" | "target"; icon?: ReactNode; title: string; children?: ReactNode; action?: ReactNode }) {
   const Il = illustration === "building" ? IlluBuilding : illustration === "target" ? IlluTarget : IlluSearch
   return (
-    <div className="relative flex flex-col items-center justify-center gap-3 overflow-hidden rounded-[24px] border border-dashed border-border bg-subtle px-6 py-10 text-center">
+    <div className="relative flex flex-col items-center justify-center gap-3 overflow-hidden rounded-[24px] border border-dashed border-border bg-raised px-6 py-10 text-center">
       <Floaters
         items={[
           { shape: "square", className: "left-[8%] top-6 size-8", motion: "spin", duration: 16 },
