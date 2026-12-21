@@ -28,7 +28,7 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
             <span className="relative inline-flex items-center gap-1.5">
               {o.icon}
               {o.label}
-              {o.count != null && <RollingNumber value={o.count} className={cn("text-xs", on ? "text-primary-ink/75" : "text-faint")} />}
+              {o.count != null && <RollingNumber value={o.count} className={cn("text-xs", on ? "text-primary-ink" : "text-faint")} />}
             </span>
           </button>
         )

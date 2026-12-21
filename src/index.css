@@ -22,6 +22,7 @@
   --color-side: var(--side);
   --color-panel: var(--panel);
   --color-subtle: var(--subtle);
+  --color-raised: var(--raised);
   --color-faint: var(--faint);
   --color-primary-hover: var(--primary-hover);
   --color-primary-soft: var(--primary-soft);
@@ -36,14 +37,11 @@
   --color-deep: var(--deep);
   /* Brand blue that stays the same in both themes, for text on white. */
   --color-brand: #0073c1;
-  /*
-   * Covers: the one big blue region of a page, with white text, the same in both themes. The light blue (--primary) is only
-   * for what can be clicked, what is selected and the score, so a cover never competes with a button.
-   */
-  --color-cover: #00568f;
+  /* Covers: the one big blue region of a page, with white text. Tiles are the blocks on top of it. */
+  --color-cover: var(--cover);
   --color-cover-foreground: #ffffff;
-  --color-cover-muted: #cfe5f6;
-  --color-cover-tile: #17689f;
+  --color-cover-muted: var(--cover-muted);
+  --color-cover-tile: var(--cover-tile);
   --color-line-strong: var(--line-strong);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
@@ -54,7 +52,7 @@
   --color-warning-line: var(--warning-line);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-soft: var(--destructive-soft);
-  --shadow-xs: 0 1px 2px 0 rgb(16 24 40 / 0.06), 0 1px 3px 0 rgb(16 24 40 / 0.04);
+  --shadow-xs: 0 1px 2px 0 rgb(12 27 41 / 0.06), 0 2px 6px -1px rgb(12 27 41 / 0.05);
   --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -95,74 +93,83 @@
 }
 
 :root {
+  color-scheme: light;
   --font-inter: "Inter Variable", "Inter Fallback";
   --font-outfit: "Outfit Variable", "Outfit Fallback";
   --font-jetbrains: "JetBrains Mono Variable", "JetBrains Mono Fallback";
   --radius: 0.75rem;
-  /* surfaces · light theme uses gray layers with white cards */
+  /*
+   * Light theme: an almost white page (panel) with white cards told apart by border and shadow, and a pale side.
+   * Grays, blues and text share the hue of the brand (OKLCH 248); another hue in the grays made the page look dirty.
+   */
   --background: #ffffff;
-  --foreground: #0b1220;
-  --canvas: #eef0f4;
-  --side: #e7eaef;
-  --panel: #f3f5f8;
-  --subtle: #f6f7fa;
+  --foreground: #0c1b29;
+  --canvas: #edf2f6;
+  --side: #edf2f6;
+  --panel: #f8fafd;
+  --subtle: #f6f8fa;
+  /* blocks that sit alone on the page, without a card around them */
+  --raised: #ffffff;
   --card: #ffffff;
-  --card-foreground: #0b1220;
+  --card-foreground: #0c1b29;
   --popover: #ffffff;
-  --popover-foreground: #0b1220;
-  --muted: #eceff3;
-  --muted-foreground: #4b5669;
-  --faint: #667085;
-  --accent: #e4e8ee;
-  --accent-foreground: #0b1220;
-  --border: #dce0e7;
+  --popover-foreground: #0c1b29;
+  --muted: #e8eef3;
+  --muted-foreground: #425364;
+  --faint: #586675;
+  --accent: #dae2ea;
+  --accent-foreground: #0c1b29;
+  --border: #dae0e7;
   /* outline of buttons, a step above the separators */
-  --line-strong: #b4bbc7;
+  --line-strong: #b0bcc8;
   /* outline of fields: 3:1 against the surfaces */
-  --input: #7f8897;
-  --ring: #0073c1;
+  --input: #748493;
+  --ring: #005d9f;
   /* brand · Azul Publikou + Céu */
   --primary: #0073c1;
   --primary-foreground: #ffffff;
-  --primary-hover: #00609f;
-  --primary-soft: #eef6fc;
-  --primary-line: #d9ebf8;
+  --primary-hover: #005d9f;
+  --primary-soft: #e5f1fe;
+  --primary-line: #9ccdfd;
   /* background shapes: quieter than any border */
-  --decor: #d9ebf8;
-  --primary-ink: #005c9c;
-  --primary-mid: #7db8e5;
-  --secondary: #eef6fc;
-  --secondary-foreground: #005c9c;
-  --sky: #38b4f5;
-  --sky-foreground: #02233a;
-  --sky-soft: #ecf8ff;
-  --sky-line: #c9ecff;
-  --sky-ink: #0369a1;
+  --decor: #d5e9fd;
+  --primary-ink: #01528c;
+  --primary-mid: #388ed9;
+  --cover: #0073c1;
+  --cover-muted: #ebf5fe;
+  --cover-tile: #015fa0;
+  --secondary: #e5f1fe;
+  --secondary-foreground: #01528c;
+  --sky: #77c7ff;
+  --sky-foreground: #0c1b29;
+  --sky-soft: #e5f1fe;
+  --sky-line: #9ccdfd;
+  --sky-ink: #01528c;
   --deep: #00091a;
   /* states */
-  --success: #0b7a3b;
+  --success: #12773d;
   --success-foreground: #ffffff;
-  --success-soft: #ecfdf3;
-  --success-line: #c6f0d6;
-  --warning: #b45309;
-  --warning-soft: #fffaeb;
-  --warning-line: #fedf89;
-  --destructive: #d92d20;
+  --success-soft: #dcfce5;
+  --success-line: #8bdda8;
+  --warning: #9c5300;
+  --warning-soft: #fff2d9;
+  --warning-line: #f5c165;
+  --destructive: #c92324;
   --destructive-foreground: #ffffff;
-  --destructive-soft: #fef3f2;
+  --destructive-soft: #ffecec;
   --chart-1: #0073c1;
-  --chart-2: #38b4f5;
-  --chart-3: #7db8e5;
-  --chart-4: #005c9c;
+  --chart-2: #77c7ff;
+  --chart-3: #388ed9;
+  --chart-4: #01528c;
   --chart-5: #0a2540;
-  --sidebar: #e7eaef;
-  --sidebar-foreground: #0b1220;
+  --sidebar: #edf2f6;
+  --sidebar-foreground: #0c1b29;
   --sidebar-primary: #0073c1;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #ffffff;
-  --sidebar-accent-foreground: #0b1220;
-  --sidebar-border: #dce0e7;
-  --sidebar-ring: #0073c1;
+  --sidebar-accent-foreground: #0c1b29;
+  --sidebar-border: #dae0e7;
+  --sidebar-ring: #005d9f;
 }
 
 .dark {
@@ -174,6 +181,7 @@
   --side: #0b0b0d;
   --panel: #141417;
   --subtle: #242429;
+  --raised: #242429;
   --card: #1d1d21;
   --card-foreground: #f3f3f5;
   --popover: #242429;
@@ -195,6 +203,10 @@
   --decor: #1b3650;
   --primary-ink: #9ad0f8;
   --primary-mid: #3f88bf;
+  /* deeper than the brand blue, so it does not glow on black */
+  --cover: #00568f;
+  --cover-muted: #cfe5f6;
+  --cover-tile: #17689f;
   --secondary: #13304a;
   --secondary-foreground: #9ad0f8;
   --sky: #7dd0ff;
@@ -248,6 +260,9 @@
   * {
     scrollbar-color: var(--line-strong) transparent;
   }
+  [data-theme-change] * {
+    transition: none !important;
+  }
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -256,6 +271,13 @@
 }
 @utility num {
   font-variant-numeric: tabular-nums;
+}
+
+/* A card of a long list: off screen the browser does not lay it out nor paint it. The margin keeps its shadow whole. */
+@utility card-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 300px;
+  overflow-clip-margin: 24px;
 }
 
 @utility press {

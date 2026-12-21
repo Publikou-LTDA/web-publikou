@@ -7,7 +7,7 @@ import { FALLBACK_PLANS } from "./content"
 export function PlansSection({ plans: current }: { plans: Plan[] }) {
   const plans = current.length ? current : FALLBACK_PLANS
   return (
-    <section id="planos" className="relative scroll-mt-20 overflow-hidden bg-background">
+    <section id="planos" className="relative scroll-mt-20 overflow-hidden bg-panel">
       <Floaters
         className="hidden md:block"
         items={[

@@ -135,7 +135,7 @@ export function CompaniesList() {
           <button
             type="button"
             onClick={() => (full ? (PAID_PLANS ? navigate("/plano") : add()) : setDialog(true))}
-            className="press flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-subtle p-6 text-center transition-colors hover:bg-accent"
+            className="press flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-raised p-6 text-center transition-colors hover:bg-accent"
           >
             <IconDot icon={full ? <LockIcon /> : <PlusIcon />} className="size-11" tone={full ? "bg-sky-soft text-sky-ink" : "bg-primary-soft text-primary"} />
             <span className="font-semibold">{full ? (PAID_PLANS ? "Mais empresas em outro plano" : "Limite de empresas") : "Adicionar empresa"}</span>

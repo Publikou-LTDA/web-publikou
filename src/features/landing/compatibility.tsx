@@ -27,7 +27,7 @@ export function Compatibility() {
   })
 
   return (
-    <section id="compatibilidade" ref={ref} className="scroll-mt-20 bg-subtle">
+    <section id="compatibilidade" ref={ref} className="scroll-mt-20 bg-raised">
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-4 py-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:py-32">
         <Reveal>
           <p className="text-sm font-semibold tracking-[0.14em] text-primary uppercase">Compatibilidade</p>

@@ -161,7 +161,7 @@ function MethodsCard({ types }: { types: TypeStats[] }) {
       <CardFoot>
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <span className="size-2 rounded-full bg-warning" />
-          Amarelo: métodos &quot;provável&quot;, os que mais pedem conferência.
+          Métodos &quot;provável&quot;, os que mais pedem conferência.
         </span>
       </CardFoot>
     </Card>

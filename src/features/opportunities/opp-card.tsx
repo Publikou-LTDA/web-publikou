@@ -49,10 +49,11 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
     <article
       onClick={onOpen}
       className={cn(
-        "group relative cursor-pointer overflow-hidden rounded-[26px] border bg-card shadow-xs transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:shadow-lg",
+        "group relative cursor-pointer overflow-hidden rounded-[26px] border transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:shadow-lg",
         // Marked "Me interessa": a green outline, so the state reads from across the list.
         o.status === "interested" ? "border-success" : "border-border hover:border-primary-line",
-        o.status === "discarded" && "opacity-70"
+        // Discarded: flat on the page with a quiet title. Fading the whole card made its text hard to read.
+        o.status === "discarded" ? "bg-panel" : "bg-card shadow-xs"
       )}
     >
       <div className="flex gap-5 p-4 sm:p-6">
@@ -74,7 +75,7 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
               </span>
             )}
           </div>
-          <h3 className="mt-2.5 font-heading text-[19px] leading-snug font-semibold transition-colors group-hover:text-primary-ink">
+          <h3 className={cn("mt-2.5 font-heading text-[19px] leading-snug font-semibold transition-colors group-hover:text-primary-ink", o.status === "discarded" && "text-muted-foreground")}>
             {/* A button, so the keyboard opens the details too; the click goes up to the card. */}
             <button type="button" className="line-clamp-3 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/70">
               {objectOf(o)}
@@ -140,7 +141,9 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
             <Button variant="outline" className="flex-1 sm:flex-none" onClick={stop(onDiscard)} disabled={busy}>
               <ThumbsDownIcon /> Não é pra mim
             </Button>
+            {/* Soft, not filled: with a filled button in each card of the list, none of them stood out. */}
             <Button
+              variant="secondary"
               className="flex-1 sm:flex-none"
               onClick={stop(() => {
                 setPop((p) => p + 1)

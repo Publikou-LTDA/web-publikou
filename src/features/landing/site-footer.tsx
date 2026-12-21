@@ -4,6 +4,7 @@ import { motion, useScroll } from "motion/react"
 import { useParallax } from "@/components/motion/use-parallax"
 import { ArrowUpIcon } from "lucide-react"
 import { cn } from "cn"
+import { ThemeToggle } from "@/components/app/theme-toggle"
 import { Logo } from "@/components/brand/logo"
 import { buttonVariants } from "@/components/ui/button"
 import { Floaters } from "@/components/decor/floaters"
@@ -24,12 +25,12 @@ export function SiteFooter() {
   const wordOpacity = useParallax(scrollYProgress, [0, 1], [0, 1], 1)
 
   return (
-    <footer ref={ref} className="relative overflow-hidden border-t border-border bg-subtle">
+    <footer ref={ref} className="relative overflow-hidden border-t border-border bg-raised">
       <Floaters
         className="hidden md:block"
         items={[
           { shape: "square", className: "right-[8%] top-10 size-10", motion: "spin", duration: 18 },
-          { shape: "dots", className: "right-[22%] top-20 size-16", motion: "bob" },
+          { shape: "dots", className: "right-[1%] top-48 size-16", motion: "bob" },
           { shape: "plus", className: "left-[40%] top-12 size-4", tone: "mid", motion: "sway" },
         ]}
       />
@@ -61,13 +62,14 @@ export function SiteFooter() {
       </div>
       <div className="relative mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-6 text-sm text-muted-foreground">
         <span>© {new Date().getFullYear()} Publikou</span>
+        <ThemeToggle className="ml-auto" />
         <a href="#topo" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "font-normal text-muted-foreground hover:text-foreground")}>
           Voltar ao topo <ArrowUpIcon className="size-3.5 group-hover/button:-translate-y-0.5" />
         </a>
       </div>
       <motion.p
         aria-hidden
-        style={{ y: wordY, opacity: wordOpacity, color: "var(--primary-line)", fontSize: "clamp(84px, 21vw, 300px)" }}
+        style={{ y: wordY, opacity: wordOpacity, color: "var(--decor)", fontSize: "clamp(84px, 21vw, 300px)" }}
         className="pointer-events-none text-center font-heading leading-[0.78] font-bold tracking-tighter select-none"
       >
         publikou

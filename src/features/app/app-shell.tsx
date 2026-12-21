@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogTitle, SheetContent } from "@/components/ui/dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Avatar, IconDot, Kbd } from "@/components/app/page"
+import { ThemeToggle } from "@/components/app/theme-toggle"
 import { logoutAction } from "@/features/auth/actions"
 import { useWindowScroll } from "@/hooks/use-window-scroll"
 import { COMPANY_SIZE_LABEL } from "@/lib/format"
@@ -260,7 +261,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </Dialog>
       <div className="flex min-w-0 flex-1 flex-col md:py-2.5 md:pr-2.5">
         <div className="flex min-h-full flex-1 flex-col bg-panel md:rounded-[26px] md:border md:border-border md:shadow-sm">
-          <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 border-b border-border px-4 backdrop-blur md:rounded-t-[26px] md:px-8" style={{ background: "color-mix(in oklab, var(--panel) 86%, transparent)" }}>
+          <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 border-b border-border bg-panel px-4 md:rounded-t-[26px] md:px-8">
             <Button variant="ghost" size="icon-sm" className="md:hidden" aria-label="Abrir menu" onClick={() => setMobileOpen(true)}>
               <MenuIcon />
             </Button>
@@ -276,7 +277,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </Badge>
                 </span>
               )}
-              <button type="button" onClick={() => setCommandOpen(true)} className="press inline-flex h-9 items-center gap-2 rounded-full border border-border bg-subtle pr-1.5 pl-3 text-sm text-muted-foreground hover:bg-accent" aria-label="Ir para">
+              <button type="button" onClick={() => setCommandOpen(true)} className="press inline-flex h-9 items-center gap-2 rounded-full border border-border bg-raised pr-1.5 pl-3 text-sm text-muted-foreground hover:bg-accent" aria-label="Ir para">
                 <SearchIcon className="size-3.5" />
                 <span className="hidden sm:inline">Ir para…</span>
                 <span className="hidden gap-0.5 sm:flex">
@@ -284,6 +285,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <Kbd>K</Kbd>
                 </span>
               </button>
+              <ThemeToggle className="text-muted-foreground" />
             </div>
           </header>
           <main className="flex-1 px-4 py-7 md:px-10 md:py-10">

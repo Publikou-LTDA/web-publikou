@@ -191,7 +191,7 @@ export function Review() {
                           <XIcon /> Errado <Kbd>E</Kbd>
                         </Button>
                         <Button size="lg" className="flex-1" onClick={() => submit(true)} loading={saving}>
-                          {!saving && <CheckIcon />} Certo <span className="ml-1 rounded border border-white/30 px-1 font-mono text-[11px] opacity-80">C</span>
+                          {!saving && <CheckIcon />} Certo <span className="ml-1 rounded border border-current/40 px-1 font-mono text-[11px]">C</span>
                         </Button>
                       </>
                     )}

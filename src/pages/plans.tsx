@@ -10,7 +10,7 @@ import type { Plan } from "@/types/api"
 export default function PlansPage() {
   const plans = useLoaderData<Plan[]>()
   return (
-    <div id="topo" className="min-h-dvh overflow-x-clip bg-background">
+    <div id="topo" className="min-h-dvh overflow-x-clip bg-panel">
       <SiteHeader />
       <main className="pt-16">
         <PlansSection plans={plans} />

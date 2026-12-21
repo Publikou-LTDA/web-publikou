@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto"
 import { describe, expect, it } from "vitest"
+import { THEME_SCRIPT } from "@/lib/theme"
 import { createApp } from "@server/app"
 
 const template = async () => "<html><head><!--app-head--></head><body><!--app-html--><!--app-data--></body></html>"
@@ -15,7 +16,7 @@ describe("security headers", () => {
     expect(csp).toContain("frame-ancestors 'none'")
     expect(csp.match(/script-src [^;]*/)?.[0]).not.toContain("unsafe-inline")
     const inline = [...(await res.text()).matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1])
-    expect(inline.length).toBeGreaterThan(0)
+    expect(inline).toContain(THEME_SCRIPT)
     for (const script of inline) expect(csp).toContain(`'sha256-${createHash("sha256").update(script).digest("base64")}'`)
   })
 

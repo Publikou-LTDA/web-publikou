@@ -7,6 +7,7 @@ import jetbrains from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-
 import outfitExt from "@fontsource-variable/outfit/files/outfit-latin-ext-wght-normal.woff2?url"
 import outfit from "@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url"
 import { pageMeta } from "@/lib/page-meta"
+import { THEME_SCRIPT } from "@/lib/theme"
 import { routes, type ServerContext } from "@/routes"
 
 const handler = createStaticHandler(routes)
@@ -32,8 +33,8 @@ export async function render(request: Request, plans: ServerContext["plans"]) {
     shared,
     html,
     // React writes one, to replay a form sent before the page starts. Text from data is always escaped.
-    scripts: [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]),
-    head: [`<title>${escapeHtml(title)}</title>`, `<meta name="description" content="${escapeHtml(description)}" />`, ...(noindex ? ['<meta name="robots" content="noindex" />'] : []), ...fonts].join("\n    "),
+    scripts: [THEME_SCRIPT, ...[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1])],
+    head: [`<script>${THEME_SCRIPT}</script>`, `<title>${escapeHtml(title)}</title>`, `<meta name="description" content="${escapeHtml(description)}" />`, ...(noindex ? ['<meta name="robots" content="noindex" />'] : []), ...fonts].join("\n    "),
     data: `window.__staticRouterHydrationData = ${data}`,
   }
 }
