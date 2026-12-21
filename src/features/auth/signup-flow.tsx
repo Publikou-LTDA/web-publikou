@@ -1,11 +1,12 @@
 import { Link } from "react-router"
 import { useActionState, useEffect, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { ArrowLeftIcon, ArrowRightIcon, LockIcon, MailIcon, PhoneIcon, UserIcon } from "lucide-react"
+import { ArrowLeftIcon, ArrowRightIcon, MailIcon, PhoneIcon, UserIcon } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Field, fieldMessageId } from "@/components/form/field"
 import { FormAlert } from "@/components/form/form-alert"
+import { PasswordInput } from "@/components/form/password-input"
 import { PasswordStrength } from "@/components/form/password-strength"
 import { EASE_OUT } from "@/components/motion/reveal"
 import { resendVerificationAction, signupAction, type ActionResult } from "./actions"
@@ -102,11 +103,9 @@ export function SignupFlow() {
                 </motion.div>
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.23 }}>
                   <Field id="signup-password" label="Senha" error={fieldError("password")}>
-                    <Input
+                    <PasswordInput
                       id="signup-password"
                       name="password"
-                      type="password"
-                      icon={<LockIcon />}
                       autoComplete="new-password"
                       value={values.password}
                       onChange={set("password")}
