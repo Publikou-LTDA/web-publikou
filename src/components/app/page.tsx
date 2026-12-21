@@ -79,7 +79,7 @@ export function Avatar({ name, className, tone = "bg-primary-soft text-primary-i
 
 export function Pill({ lead, children, sub }: { lead?: ReactNode; children: ReactNode; sub?: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background py-1 pr-3 pl-1 text-sm shadow-xs">
+    <span className="inline-flex items-center gap-2 rounded-full border border-line-strong py-1 pr-3 pl-1 text-sm shadow-xs">
       {lead}
       <span className="font-medium">{children}</span>
       {sub && <span className="font-mono text-xs text-muted-foreground">{sub}</span>}

@@ -11,6 +11,9 @@ type CompatRingProps = {
   className?: string
 }
 
+/** Text color of the score label, in step with the ring. */
+export const compatTone = (value: number) => (value >= 85 ? "text-primary-ink" : value >= 65 ? "text-foreground" : "text-muted-foreground")
+
 const ringColor = (value: number) => (value >= 85 ? "var(--primary)" : value >= 65 ? "var(--primary-mid)" : "var(--faint)")
 
 /** Compatibility score as a ring: solid blue from 85%, lighter blue from 65%, gray below. */

@@ -209,37 +209,36 @@ export function CompanyView({ supplier, tab }: { supplier: Supplier; tab: "inter
 
   return (
     <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-[28px] bg-primary-soft">
-        <Rings className="-top-28 -right-16 size-[380px]" width={1.5} fill="var(--background)" />
+      <section className="relative overflow-hidden rounded-[28px] bg-cover text-cover-foreground">
+        <Rings className="-top-28 -right-16 size-[380px]" width={1.5} color="rgba(255,255,255,.14)" />
         <Floaters
           className="hidden md:block"
           items={[
-            { shape: "square", className: "right-[34%] top-5 size-9", motion: "spin", duration: 16 },
-            { shape: "dots", className: "right-[46%] bottom-2 size-14", motion: "bob" },
-            { shape: "plus", className: "left-[56%] top-8 size-4", tone: "mid", motion: "sway" },
+            { shape: "square", className: "right-[34%] top-5 size-9", tone: "white", motion: "spin", duration: 16 },
+            { shape: "plus", className: "left-[56%] top-8 size-4", tone: "white", motion: "sway" },
           ]}
         />
         <div className="relative flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:p-8">
-          <Avatar name={supplierName(supplier)} className="size-20 text-2xl shadow-md ring-4 ring-background" tone="bg-primary text-primary-foreground" />
+          <Avatar name={supplierName(supplier)} className="size-20 text-2xl shadow-md ring-4 ring-cover-tile" tone="bg-white text-brand" />
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex flex-wrap gap-1.5">
-              <Badge variant="outline">{COMPANY_SIZE_LABEL[supplier.company_size]}</Badge>
+              <Badge variant="onBrand">{COMPANY_SIZE_LABEL[supplier.company_size]}</Badge>
               {PAID_PLANS && (
-                <Badge variant="outline">
+                <Badge variant="onBrand">
                   {auto ? <ZapIcon /> : <SearchIcon />} {auto ? "Busca automática" : "Busca manual"}
                 </Badge>
               )}
             </div>
             <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-[36px]">{supplierName(supplier)}</h1>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-cover-muted">
               {properName(supplier.legal_name)} · <span className="font-mono">{formatTaxId(supplier.tax_id)}</span>
             </p>
           </div>
           <div className="flex flex-wrap gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
-            <Button variant="outline" onClick={() => setEditing(true)}>
+            <Button variant="glass" onClick={() => setEditing(true)}>
               <PencilIcon /> Editar interesses
             </Button>
-            <Button onClick={() => navigate(`${base}/oportunidades`)}>
+            <Button variant="white" onClick={() => navigate(`${base}/oportunidades`)}>
               <TargetIcon /> Oportunidades
             </Button>
           </div>

@@ -154,14 +154,14 @@ function MethodsCard({ types }: { types: TypeStats[] }) {
               <span className="text-muted-foreground">{METHOD_LABEL[m.method]}</span>
               <span className="num font-semibold">{pct(m.share)}%</span>
             </div>
-            <Bar value={m.share / max} tone={PROBABLE.has(m.method) ? "bg-sky" : m.method === "none" ? "bg-faint" : "bg-primary"} />
+            <Bar value={m.share / max} tone={PROBABLE.has(m.method) ? "bg-warning" : m.method === "none" ? "bg-faint" : "bg-primary"} />
           </div>
         ))}
       </div>
       <CardFoot>
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span className="size-2 rounded-full bg-sky" />
-          Laranja: métodos &quot;provável&quot;, os que mais pedem conferência.
+          <span className="size-2 rounded-full bg-warning" />
+          Amarelo: métodos &quot;provável&quot;, os que mais pedem conferência.
         </span>
       </CardFoot>
     </Card>

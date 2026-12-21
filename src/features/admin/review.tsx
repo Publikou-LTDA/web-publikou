@@ -151,7 +151,7 @@ export function Review() {
                     <span>
                       Item {index + 1} da amostra · {type === "material" ? "Material" : "Serviço"} · não conferidos
                     </span>
-                    {item.classification_method && <Badge variant={PROBABLE.has(item.classification_method) ? "orange" : "blue"}>{METHOD_LABEL[item.classification_method]}</Badge>}
+                    {item.classification_method && <Badge variant={PROBABLE.has(item.classification_method) ? "warning" : "blue"}>{METHOD_LABEL[item.classification_method]}</Badge>}
                   </div>
                   <div className="space-y-5 p-6">
                     <div>

@@ -128,7 +128,7 @@ export function Onboarding() {
         ]}
       />
       <header className="relative flex items-center justify-between px-4 py-4 sm:px-8">
-        <Link to="/" aria-label="Publikou, página inicial" className="rounded-full focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none">
+        <Link to="/" aria-label="Publikou, página inicial" className="rounded-full focus-visible:ring-3 focus-visible:ring-ring/70 focus-visible:outline-none">
           <Logo height={24} />
         </Link>
         <HeaderAccount hideApp />

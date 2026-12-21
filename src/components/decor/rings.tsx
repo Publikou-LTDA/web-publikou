@@ -11,7 +11,7 @@ type RingsProps = {
 }
 
 /** Concentric circles: the brand's background motif. Position and size come from `className`. */
-export function Rings({ className, color = "var(--primary-line)", width = 1, fill }: RingsProps) {
+export function Rings({ className, color = "var(--decor)", width = 1, fill }: RingsProps) {
   return (
     <div aria-hidden className={cn("pointer-events-none absolute aspect-square", className)}>
       {[1, 0.74, 0.48, 0.22].map((scale, i) => (

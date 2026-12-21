@@ -257,7 +257,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
 
   return (
     <div className="space-y-6">
-      <section ref={hero} className="relative overflow-hidden rounded-[30px] bg-primary px-5 py-6 text-primary-foreground sm:px-9 sm:py-9">
+      <section ref={hero} className="relative overflow-hidden rounded-[30px] bg-cover px-5 py-6 text-cover-foreground sm:px-9 sm:py-9">
         <motion.div style={{ y: ringsY }} className="absolute -top-48 -right-32 size-[520px]">
           <Rings className="inset-0 size-full" color="rgba(255,255,255,.14)" width={1.5} />
         </motion.div>
@@ -271,15 +271,15 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
         />
         <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
           <div className="min-w-0">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 py-1 pr-3 pl-1 text-xs font-semibold">
-              <span className="grid size-6 place-items-center rounded-full bg-white text-[10px] text-[#005c9c]">{initials(supplierName(supplier))}</span>
+            <span className="inline-flex items-center gap-2 rounded-full bg-cover-tile py-1 pr-3 pl-1 text-xs font-semibold">
+              <span className="grid size-6 place-items-center rounded-full bg-white text-[10px] text-brand">{initials(supplierName(supplier))}</span>
               {supplierName(supplier)}
             </span>
             <h1 className="mt-4 font-heading text-[30px] leading-[1.1] font-semibold tracking-tight sm:text-[42px]">
               {greeting()}
               {firstName ? `, ${firstName}` : ""}.
               <br />
-              <span className="text-primary-foreground/80">{counts.all.data === undefined ? "Carregando…" : fresh ? `${plural(fresh, "compra combina", "compras combinam")} com você.` : totalAll ? "Tudo respondido por aqui." : "Ainda sem compras na lista."}</span>
+              <span className="text-cover-muted">{counts.all.data === undefined ? "Carregando…" : fresh ? `${plural(fresh, "compra combina", "compras combinam")} com você.` : totalAll ? "Tudo respondido por aqui." : "Ainda sem compras na lista."}</span>
             </h1>
             <div className="mt-6 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-2.5">
               {(
@@ -289,13 +289,13 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
                   [<HeartIcon key="h" />, "Me interessa", interestedCount, ""],
                 ] as const
               ).map(([icon, label, value, suffix], k) => (
-                <motion.div key={label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + k * 0.07, duration: 0.4, ease: EASE_OUT }} className="flex min-w-0 items-center gap-3 rounded-2xl bg-white/10 px-3 py-2.5 ring-1 ring-white/15 sm:px-4">
-                  <span className="hidden size-8 place-items-center rounded-full bg-white/15 sm:grid [&_svg]:size-4">{icon}</span>
+                <motion.div key={label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + k * 0.07, duration: 0.4, ease: EASE_OUT }} className="flex min-w-0 items-center gap-3 rounded-2xl bg-cover-tile px-3 py-2.5 sm:px-4">
+                  <span className="hidden size-8 place-items-center rounded-full bg-cover sm:grid [&_svg]:size-4">{icon}</span>
                   <div className="min-w-0">
                     <p className="font-heading text-xl leading-none font-semibold">
                       <CountUp to={value} suffix={suffix} />
                     </p>
-                    <p className="mt-0.5 text-[11px] text-primary-foreground/80">{label}</p>
+                    <p className="mt-0.5 text-[11px] text-cover-muted">{label}</p>
                   </div>
                 </motion.div>
               ))}
@@ -309,27 +309,27 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
               animate={{ opacity: 1, y: 0, rotate: 0 }}
               whileHover={{ y: -4, rotate: -1 }}
               transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.2 }}
-              className="relative hidden rounded-[24px] bg-white p-4 text-left text-[#0b1220] shadow-lg lg:block"
+              className="relative hidden rounded-[24px] bg-card p-4 text-left text-card-foreground shadow-lg lg:block"
             >
-              <span className="absolute -top-3 left-4 rounded-full bg-[#38b4f5] px-3 py-1 text-[11px] font-bold text-[#02233a] shadow-sm">Melhor do dia</span>
+              <span className="absolute -top-3 left-4 rounded-full bg-sky px-3 py-1 text-[11px] font-bold text-sky-foreground shadow-sm">Melhor do dia</span>
               <span className="mt-2 flex items-center gap-3">
                 <CompatRing percent={percentOf(best)} size={52} />
                 <span className="min-w-0">
                   <span className="line-clamp-2 text-sm leading-snug font-semibold">{objectOf(best)}</span>
-                  <span className="mt-0.5 block truncate text-xs text-[#5b6678]">{best.buyer_name}</span>
+                  <span className="mt-0.5 block truncate text-xs text-muted-foreground">{best.buyer_name}</span>
                 </span>
               </span>
-              <span className="mt-3 flex items-center justify-between rounded-2xl bg-[#f4f5f7] px-3 py-2 text-xs">
+              <span className="mt-3 flex items-center justify-between rounded-2xl bg-muted px-3 py-2 text-xs">
                 <span className="num font-semibold">{formatMoney(best.estimated_value)}</span>
-                <span className="font-semibold text-[#005c9c]">Ver agora →</span>
+                <span className="font-semibold text-primary-ink">Ver agora →</span>
               </span>
             </motion.button>
           )}
         </div>
-        <div className="relative mt-7 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[18px] bg-white/10 p-2.5 pl-4 ring-1 ring-white/15">
+        <div className="relative mt-7 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[18px] bg-cover-tile p-2.5 pl-4">
           <span className="flex min-w-0 items-center gap-2 text-sm">
             {!u ? (
-              <span className="text-primary-foreground/80">Carregando o uso…</span>
+              <span className="text-cover-muted">Carregando o uso…</span>
             ) : u.auto_match ? (
               <>
                 <span className="relative flex size-2">
@@ -338,7 +338,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
                 </span>
                 <span>
                   <span className="font-semibold">Busca automática</span>
-                  <span className="text-primary-foreground/80"> · {u.last_run_at ? `atualizada ${relativeTime(u.last_run_at)}` : "roda todo dia"}</span>
+                  <span className="text-cover-muted"> · {u.last_run_at ? `atualizada ${relativeTime(u.last_run_at)}` : "roda todo dia"}</span>
                 </span>
               </>
             ) : (
@@ -346,7 +346,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
                 <SearchIcon className="size-4" />
                 <span>
                   <span className="font-semibold">{PAID_PLANS ? "Busca manual" : "Busca"}</span>
-                  <span className="text-primary-foreground/80">
+                  <span className="text-cover-muted">
                     {PAID_PLANS && u.manual.week_limit != null ? ` · ${u.manual.week_used} de ${u.manual.week_limit} nesta semana` : ""}
                     {PAID_PLANS && u.manual.month_limit != null ? ` · ${u.manual.month_used} de ${u.manual.month_limit} no mês` : ""}
                     {u.last_run_at ? ` · última ${relativeTime(u.last_run_at)}` : ""}
@@ -356,9 +356,9 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
             )}
           </span>
           {universe > 0 && (
-            <div className="flex min-w-[160px] flex-1 items-center gap-2.5 text-xs text-primary-foreground/80">
-              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-primary-foreground/15">
-                <motion.span className="block h-full origin-left rounded-full bg-primary-foreground" initial={{ scaleX: 0 }} animate={{ scaleX: answered / universe }} transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.3 }} />
+            <div className="flex min-w-[160px] flex-1 items-center gap-2.5 text-xs text-cover-muted">
+              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-cover">
+                <motion.span className="block h-full origin-left rounded-full bg-white" initial={{ scaleX: 0 }} animate={{ scaleX: answered / universe }} transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.3 }} />
               </span>
               Você respondeu {answered} de {universe}
             </div>
@@ -367,7 +367,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
             type="button"
             disabled={blocked || noPrefs || running || !u}
             onClick={runMatch}
-            className="press ml-auto inline-flex h-9 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-[#005c9c] disabled:opacity-60"
+            className="press ml-auto inline-flex h-9 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-brand disabled:opacity-60"
           >
             {running ? <LoaderCircleIcon className="size-4 animate-spin" /> : <RefreshCwIcon className="size-4" />}
             {running ? "Buscando…" : "Buscar agora"}

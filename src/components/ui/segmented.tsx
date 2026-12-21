@@ -20,7 +20,7 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
             aria-selected={on}
             onClick={() => onChange(o.value)}
             className={cn(
-              "relative inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none [&_svg]:size-3.5",
+              "relative inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-ring/70 focus-visible:outline-none [&_svg]:size-3.5",
               on ? "text-primary-ink" : "hover:text-foreground"
             )}
           >

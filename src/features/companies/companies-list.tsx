@@ -2,11 +2,10 @@ import { Link, useNavigate } from "react-router"
 import { useState } from "react"
 import { motion } from "motion/react"
 import { Building2Icon, CheckIcon, ClockIcon, LockIcon, PlusIcon } from "lucide-react"
-import { cn } from "cn"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/components/ui/toaster"
-import { Avatar, Card, IconDot, LoadError, PageHead, Pill, Skeleton, StatusBadge } from "@/components/app/page"
+import { Avatar, Card, IconDot, LoadError, PageHead, Pill, Skeleton } from "@/components/app/page"
 import { Floaters } from "@/components/decor/floaters"
 import { Rings } from "@/components/decor/rings"
 import { EASE_OUT } from "@/components/motion/reveal"
@@ -30,18 +29,20 @@ function CompanyCard({ supplier, index }: { supplier: Supplier; index: number })
   return (
     <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} whileHover={{ y: -4 }} transition={{ delay: index * 0.07, duration: 0.45, ease: EASE_OUT }}>
       <Card className="flex h-full flex-col transition-shadow duration-200 hover:shadow-md">
-        <div className={cn("relative h-20 overflow-hidden", index % 2 ? "bg-sky-soft" : "bg-primary-soft")}>
-          <Rings className="-top-16 -right-10 size-[200px]" />
+        <div className="relative h-20 overflow-hidden bg-cover text-cover-foreground">
+          <Rings className="-top-16 -right-10 size-[200px]" color="rgba(255,255,255,.14)" />
           <Floaters
             items={[
-              { shape: "square", className: "right-[38%] top-3 size-7", motion: "spin", duration: 14 + index * 3 },
-              { shape: "plus", className: "right-[20%] bottom-3 size-4", tone: "mid", motion: "sway" },
-              { shape: "dots", className: "left-[30%] top-2 size-10", motion: "bob" },
+              { shape: "square", className: "right-[38%] top-3 size-7", tone: "white", motion: "spin", duration: 14 + index * 3 },
+              { shape: "plus", className: "right-[20%] bottom-3 size-4", tone: "white", motion: "sway" },
+              { shape: "dots", className: "left-[30%] top-2 size-10", tone: "white", motion: "bob" },
             ]}
           />
           {active?.id_supplier === supplier.id_supplier && (
             <span className="absolute top-4 left-4">
-              <StatusBadge status={null} label="Ativa" />
+              <Badge variant="onBrand" dot="bg-white">
+                Ativa
+              </Badge>
             </span>
           )}
         </div>

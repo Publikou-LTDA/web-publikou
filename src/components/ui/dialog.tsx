@@ -20,7 +20,7 @@ function DialogContent({ className, children, hideClose, ...props }: React.Compo
       >
         {children}
         {!hideClose && (
-          <DialogPrimitive.Close className="absolute top-4 right-4 grid size-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none" aria-label="Fechar">
+          <DialogPrimitive.Close className="absolute top-4 right-4 grid size-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/70 focus-visible:outline-none" aria-label="Fechar">
             <XIcon className="size-4" />
           </DialogPrimitive.Close>
         )}

@@ -5,7 +5,7 @@ import { cn } from "cn"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { StatusBadge } from "@/components/app/page"
-import { CompatRing } from "@/components/opportunity/compat-ring"
+import { compatTone, CompatRing } from "@/components/opportunity/compat-ring"
 import { formatDeadline } from "@/lib/dates"
 import { compatibilityLabel, formatMoney, MODALITY_LABEL } from "@/lib/format"
 import type { Opportunity } from "@/types/api"
@@ -50,21 +50,20 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
       onClick={onOpen}
       className={cn(
         "group relative cursor-pointer overflow-hidden rounded-[26px] border bg-card shadow-xs transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:shadow-lg",
-        o.status === "interested" ? "border-success-line" : "border-border hover:border-primary-line",
+        // Marked "Me interessa": a green outline, so the state reads from across the list.
+        o.status === "interested" ? "border-success" : "border-border hover:border-primary-line",
         o.status === "discarded" && "opacity-70"
       )}
     >
-      {/* Marked "Me interessa": a green edge so the state reads from across the list, not only in the footer. */}
-      {o.status === "interested" && <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-success" />}
       <div className="flex gap-5 p-4 sm:p-6">
         <div className="hidden w-[76px] shrink-0 flex-col items-center gap-1.5 sm:flex">
           <CompatRing percent={pct} size={66} />
-          <span className="text-center text-[11px] leading-tight font-semibold text-primary-ink">{compatibilityLabel(pct)}</span>
+          <span className={cn("text-center text-[11px] leading-tight font-semibold", compatTone(pct))}>{compatibilityLabel(pct)}</span>
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="sm:hidden">
-              <Badge>{pct}%</Badge>
+              <Badge variant={pct >= 85 ? "default" : pct >= 65 ? "blue" : "secondary"}>{pct}%</Badge>
             </span>
             {showsStatus(o) && <StatusBadge status={o.status} />}
             {closed && <Badge variant={closed === "Encerrada" ? "secondary" : "destructive"}>{closed}</Badge>}
@@ -77,7 +76,7 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
           </div>
           <h3 className="mt-2.5 font-heading text-[19px] leading-snug font-semibold transition-colors group-hover:text-primary-ink">
             {/* A button, so the keyboard opens the details too; the click goes up to the card. */}
-            <button type="button" className="line-clamp-3 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/40">
+            <button type="button" className="line-clamp-3 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/70">
               {objectOf(o)}
             </button>
           </h3>
@@ -89,8 +88,8 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
             {reasons.slice(0, 3).map((r) => (
-              <span key={r} className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-success-line bg-success-soft px-2.5 py-1 text-xs font-medium text-success">
-                <CheckIcon className="size-3 shrink-0" strokeWidth={3} />
+              <span key={r} className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-medium">
+                <CheckIcon className="size-3 shrink-0 text-success" strokeWidth={3} />
                 <span className="truncate">{r}</span>
               </span>
             ))}
@@ -101,7 +100,7 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
       <div className="grid grid-cols-2 border-t border-border bg-subtle sm:grid-cols-4">
         {facts.map(([icon, label, value, warn], k) => (
           <div key={label} className={cn("flex min-w-0 items-center gap-2.5 px-4 py-3 sm:px-5", k % 2 === 0 && "border-r border-border", k === 1 && "sm:border-r", k < 2 && "border-b border-border sm:border-b-0")}>
-            <span className={cn("hidden size-8 shrink-0 place-items-center rounded-full sm:grid [&_svg]:size-3.5", warn ? "bg-warning-soft text-warning" : "bg-background text-primary ring-1 ring-border")}>{icon}</span>
+            <span className={cn("hidden size-8 shrink-0 place-items-center rounded-full sm:grid [&_svg]:size-3.5", warn ? "bg-warning-soft text-warning" : "bg-muted text-muted-foreground")}>{icon}</span>
             <div className="min-w-0">
               <p className="text-[11px] text-muted-foreground">{label}</p>
               <p className={cn("num truncate text-sm font-semibold", warn && "text-warning")}>{value}</p>
@@ -116,8 +115,8 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
         <span className="hidden flex-1 sm:block" />
         {o.status === "interested" ? (
           <>
-            <motion.span initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 24 }} className="inline-flex h-10 items-center gap-2 rounded-full bg-success pr-4 pl-1.5 text-sm font-semibold text-success-foreground shadow-sm">
-              <motion.span initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 0.1, type: "spring", stiffness: 500, damping: 16 }} className="grid size-7 place-items-center rounded-full bg-white/25">
+            <motion.span initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 24 }} className="inline-flex h-10 items-center gap-2 rounded-full border border-success-line bg-success-soft pr-4 pl-1.5 text-sm font-semibold text-success">
+              <motion.span initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 0.1, type: "spring", stiffness: 500, damping: 16 }} className="grid size-7 place-items-center rounded-full bg-success text-success-foreground">
                 <HeartIcon className="size-3.5 fill-current" />
               </motion.span>
               Interesse marcado

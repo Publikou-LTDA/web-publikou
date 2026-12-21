@@ -12,7 +12,7 @@ export function Chip({ kind, children, onRemove }: { kind?: string; children: Re
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.9 }}
       transition={{ duration: 0.18 }}
-      className="inline-flex max-w-full items-center gap-1 rounded-full border border-border bg-background py-0.5 pr-1 pl-2.5 text-xs shadow-xs"
+      className="inline-flex max-w-full items-center gap-1 rounded-full border border-line-strong py-0.5 pr-1 pl-2.5 text-xs shadow-xs"
     >
       {kind && <span className="shrink-0 text-faint">{kind}</span>}
       <span className="truncate font-medium">{children}</span>
@@ -37,7 +37,7 @@ export function ToggleChip({ on, onClick, children, className, disabled }: { on:
       whileTap={{ scale: 0.95 }}
       onClick={onClick}
       className={cn(
-        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none disabled:opacity-60",
+        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/70 focus-visible:outline-none disabled:opacity-60",
         on ? "border-primary bg-primary-soft text-primary-ink" : "border-border bg-background text-muted-foreground hover:border-primary-line hover:text-foreground",
         className
       )}
@@ -62,7 +62,7 @@ export function ChoiceChips<T extends string>({ value, onChange, options, label 
             aria-checked={on}
             onClick={() => onChange(v)}
             className={cn(
-              "relative h-8 rounded-full px-3.5 text-[13px] font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none",
+              "relative h-8 rounded-full px-3.5 text-[13px] font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/70 focus-visible:outline-none",
               on ? "text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"
             )}
           >
