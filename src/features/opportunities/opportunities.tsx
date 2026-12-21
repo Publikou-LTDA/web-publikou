@@ -17,7 +17,7 @@ import { initials, supplierName, useApp } from "@/features/app/app-provider"
 import { usageKey, useUsage } from "@/features/app/usage-mini"
 import { usePreferences } from "@/features/companies/data"
 import { invalidate, useRemote } from "@/hooks/use-remote"
-import { formatDayMonth, relativeTime } from "@/lib/dates"
+import { formatDayMonth, formatDeadline, relativeTime } from "@/lib/dates"
 import { formatMoney } from "@/lib/format"
 import { InternalError, internalGet } from "@/lib/internal"
 import { apiMessage } from "@/lib/messages"
@@ -25,11 +25,23 @@ import type { Opportunity, Paginated, Supplier } from "@/types/api"
 import { runMatchAction, setOpportunityStatusAction } from "./actions"
 import { OppCard } from "./opp-card"
 import { OppDetail } from "./opp-detail"
-import { closedLabel, daysOf, percentOf, plural, tabQuery, type Tab } from "./utils"
+import { closedLabel, daysOf, objectOf, percentOf, plural, tabQuery, withStatus, type Tab } from "./utils"
 import { PAID_PLANS } from "@/lib/launch"
 import { procurementUrl } from "@/lib/procurement-url"
 
-const PAGE_SIZE = 25
+/** The most the backend accepts per page. */
+const PAGE_SIZE = 50
+/** Pages loaded at once. The list is grouped by deadline and the backend sorts by score, so the first page alone could hide one that closes today. */
+const FIRST_PAGES = 4
+
+async function fetchList(id: string, tab: Tab, closed: boolean) {
+  const get = (page: number) => internalGet<Paginated<Opportunity>>(`/supplier/${id}/opportunity`, { ...tabQuery(tab, closed), page, page_size: PAGE_SIZE })
+  const first = await get(1)
+  const pages = Math.min(FIRST_PAGES, Math.ceil(first.total / PAGE_SIZE))
+  const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, i) => get(i + 2)))
+  return { items: [first, ...rest].flatMap((r) => r.data), total: first.total }
+}
+
 const TAB_PARAM: Record<Tab, string | null> = { all: null, interested: "interesse", discarded: "descartadas" }
 
 function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
@@ -50,8 +62,8 @@ function greeting() {
 }
 
 /** Totals per tab (page_size=1), for the counters and the hero. */
-function useCount(id: string, tab: Tab, closed: boolean) {
-  return useRemote(`opps:${id}:count:${tab}:${closed}`, (signal) => internalGet<Paginated<Opportunity>>(`/supplier/${id}/opportunity`, { ...tabQuery(tab, closed), page: 1, page_size: 1 }, { signal }).then((r) => r.total))
+function useCount(id: string | null, tab: Tab, closed: boolean) {
+  return useRemote(id && `opps:${id}:count:${tab}:${closed}`, (signal) => internalGet<Paginated<Opportunity>>(`/supplier/${id}/opportunity`, { ...tabQuery(tab, closed), page: 1, page_size: 1 }, { signal }).then((r) => r.total))
 }
 
 /** /empresas/:id/oportunidades — GET .../opportunity, POST .../match, GET .../match/usage, PATCH /internal/opportunity/:id. */
@@ -69,7 +81,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
   const prefs = usePreferences(id)
   const counts = { all: useCount(id, "all", closed), interested: useCount(id, "interested", closed), discarded: useCount(id, "discarded", closed) }
 
-  const [list, setList] = useState<{ key: string; items: Opportunity[]; total: number; page: number } | null>(null)
+  const [list, setList] = useState<{ key: string; items: Opportunity[]; total: number } | null>(null)
   const [listError, setListError] = useState<unknown>(null)
   const [loadingMore, setLoadingMore] = useState(false)
   const [reload, setReload] = useState(0)
@@ -78,8 +90,8 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
   useEffect(() => {
     let alive = true
     setListError(null)
-    internalGet<Paginated<Opportunity>>(`/supplier/${id}/opportunity`, { ...tabQuery(tab, closed), page: 1, page_size: PAGE_SIZE }).then(
-      (res) => alive && setList({ key: listKey, items: res.data, total: res.total, page: 1 }),
+    fetchList(id, tab, closed).then(
+      (res) => alive && setList({ key: listKey, ...res }),
       (e) => alive && setListError(e)
     )
     return () => {
@@ -88,13 +100,16 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
   }, [id, tab, closed, listKey])
 
   const items = list?.key === listKey ? list.items : null
+  // The numbers at the top are about everything that is open, whatever the tab on screen.
+  const other = useRemote(tab === "all" ? null : `opps:${id}:count:open`, () => fetchList(id, "all", false))
+  const open = (tab === "all" ? items : other.data?.items)?.filter((o) => daysOf(o) >= 0)
 
   async function loadMore() {
     if (!list) return
     setLoadingMore(true)
     try {
-      const res = await internalGet<Paginated<Opportunity>>(`/supplier/${id}/opportunity`, { ...tabQuery(tab, closed), page: list.page + 1, page_size: PAGE_SIZE })
-      setList((l) => (l ? { ...l, items: [...l.items, ...res.data.filter((o) => !l.items.some((x) => x.id_opportunity_match === o.id_opportunity_match))], total: res.total, page: l.page + 1 } : l))
+      const res = await internalGet<Paginated<Opportunity>>(`/supplier/${id}/opportunity`, { ...tabQuery(tab, closed), page: Math.floor(list.items.length / PAGE_SIZE) + 1, page_size: PAGE_SIZE })
+      setList((l) => (l ? { ...l, items: [...l.items, ...res.data.filter((o) => !l.items.some((x) => x.id_opportunity_match === o.id_opportunity_match))], total: res.total } : l))
     } catch (e) {
       toast({ tone: "error", title: "Não conseguimos carregar mais", description: apiMessage(e instanceof InternalError ? e.code : "network") })
     } finally {
@@ -132,11 +147,21 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
 
   // ----- answers -----
   const [busy, setBusy] = useState<string | null>(null)
-  async function setStatus(o: Opportunity, status: "interested" | "discarded" | null, { quiet = false } = {}) {
+  // "Desfazer" may come after a change of tab: it acts on the list that is on screen then.
+  const view = useRef({ tab, closed, openId })
+  useEffect(() => {
+    view.current = { tab, closed, openId }
+  }, [tab, closed, openId])
+  async function setStatus(o: Opportunity, status: "interested" | "discarded" | null, { quiet = false, notice }: { quiet?: boolean; notice?: { title: string; description: string } } = {}) {
     const previous = o.status
-    const stillVisible = (s: Opportunity["status"]) => (tab === "all" ? s !== "discarded" : s === tab)
     const patch = (s: Opportunity["status"]) => {
-      setList((l) => (l ? { ...l, items: l.items.map((x) => (x.id_opportunity_match === o.id_opportunity_match ? { ...x, status: s } : x)).filter((x) => x.id_opportunity_match !== o.id_opportunity_match || stillVisible(s) || x.id_opportunity_match === openId) } : l))
+      const now = view.current
+      const fits = (now.tab === "all" ? s !== "discarded" : s === now.tab) && (now.closed || !closedLabel(o))
+      setList((l) => {
+        // The one open in the dialog stays in the list until it closes.
+        const reading = o.id_opportunity_match === now.openId && !!l?.items.some((x) => x.id_opportunity_match === o.id_opportunity_match)
+        return l && withStatus(l, o, s, fits || reading)
+      })
       setDetailFallback((d) => (d?.id_opportunity_match === o.id_opportunity_match ? { ...d, status: s } : d))
     }
     patch(status)
@@ -152,8 +177,8 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
     invalidate(`opps:${id}:top`)
     if (!quiet)
       toast({
-        title: status === "interested" ? 'Marcada como "Me interessa"' : status === "discarded" ? "Movida para Descartadas" : "Resposta desfeita",
-        description: o.procurement_object ?? o.description,
+        title: notice?.title ?? (status === "interested" ? 'Marcada como "Me interessa"' : status === "discarded" ? "Movida para Descartadas" : "Resposta desfeita"),
+        description: notice?.description ?? objectOf(o),
         action: status ? { label: "Desfazer", run: () => void setStatus({ ...o, status }, previous === "sent" ? null : (previous as "interested" | "discarded" | null), { quiet: true }) } : undefined,
       })
     return true
@@ -164,7 +189,10 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
     if (!url) return
     // Open first (popup blockers), then record the interest.
     window.open(url, "_blank", "noopener,noreferrer")
-    if (o.status !== "interested" && !closedLabel(o)) await setStatus(o, "interested", { quiet: true })
+    if (o.status !== "interested" && !closedLabel(o))
+      await setStatus(o, "interested", {
+        notice: { title: "Abrimos a compra no PNCP", description: `Marcamos como "Me interessa". As propostas encerram ${formatDeadline(o.proposal_closes_at, daysOf(o))}.` },
+      })
   }
 
   // ----- match -----
@@ -206,8 +234,11 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
   const answered = interestedCount + discardedCount
   const universe = totalAll + discardedCount
   const fresh = Math.max(0, totalAll - interestedCount)
-  const best = tab === "all" && items?.[0]
-  const soon = items?.filter((o) => daysOf(o) >= 0 && daysOf(o) <= 3).length ?? 0
+  const best = open?.[0]
+  const soon = open?.filter((o) => daysOf(o) <= 3).length ?? 0
+  // An interest whose deadline passed leaves the list; without a word, it would look lost.
+  const interestedEver = useCount(tab === "interested" && !closed ? id : null, "interested", true)
+  const hiddenClosed = tab === "interested" && !closed && counts.interested.data !== undefined ? Math.max(0, (interestedEver.data ?? 0) - counts.interested.data) : 0
 
   const hero = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: hero, offset: ["start start", "end start"] })
@@ -215,9 +246,10 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
   const dotsY = useTransform(scrollYProgress, [0, 1], [0, 50])
   const firstName = me?.user.full_name.split(/\s+/)[0] ?? ""
 
+  // Inside "soon" the first to close comes first; the others keep the order of the backend (best score).
   const groups: [string, string, React.ReactNode, string, Opportunity[]][] = items
     ? [
-        ["soon", "Encerram em até 3 dias", <ClockIcon key="c" />, "bg-warning-soft text-warning", items.filter((o) => daysOf(o) >= 0 && daysOf(o) <= 3)],
+        ["soon", "Encerram em até 3 dias", <ClockIcon key="c" />, "bg-warning-soft text-warning", items.filter((o) => daysOf(o) >= 0 && daysOf(o) <= 3).sort((a, b) => Date.parse(a.proposal_closes_at) - Date.parse(b.proposal_closes_at))],
         ["later", "Com mais tempo para preparar", <CalendarDaysIcon key="d" />, "bg-primary-soft text-primary", items.filter((o) => daysOf(o) > 3)],
         ["closed", "Encerradas, canceladas ou suspensas", <ArchiveIcon key="a" />, "bg-muted text-muted-foreground", items.filter((o) => daysOf(o) < 0)],
       ]
@@ -283,7 +315,7 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
               <span className="mt-2 flex items-center gap-3">
                 <CompatRing percent={percentOf(best)} size={52} />
                 <span className="min-w-0">
-                  <span className="line-clamp-2 text-sm leading-snug font-semibold">{best.procurement_object ?? best.description}</span>
+                  <span className="line-clamp-2 text-sm leading-snug font-semibold">{objectOf(best)}</span>
                   <span className="mt-0.5 block truncate text-xs text-[#5b6678]">{best.buyer_name}</span>
                 </span>
               </span>
@@ -392,6 +424,18 @@ export function Opportunities({ supplier }: { supplier: Supplier }) {
               Incluir encerradas
             </label>
           </div>
+
+          {hiddenClosed > 0 && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[20px] border border-border bg-subtle px-5 py-3 text-sm">
+              <ArchiveIcon className="size-4 shrink-0 text-muted-foreground" />
+              <p className="min-w-0 flex-1">
+                {hiddenClosed === 1 ? "1 compra que interessava já encerrou." : `${hiddenClosed} compras que interessavam já encerraram.`}
+              </p>
+              <Button size="sm" variant="outline" onClick={() => setClosed(true)}>
+                Mostrar
+              </Button>
+            </div>
+          )}
 
           {listError ? (
             <LoadError error={listError} onRetry={() => setReload((r) => r + 1)} />

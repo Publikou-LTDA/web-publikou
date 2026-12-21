@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Floaters } from "@/components/decor/floaters"
 import { IlluBuilding, IlluSearch, IlluTarget } from "@/components/illustrations"
+import { formatDeadline } from "@/lib/dates"
+import { deadlineLabel } from "@/lib/format"
 import { InternalError } from "@/lib/internal"
 import { apiMessage } from "@/lib/messages"
 import type { OpportunityStatus, RunStatus } from "@/types/api"
@@ -162,11 +164,12 @@ export function RunBadge({ status }: { status: RunStatus | "stopping" }) {
   )
 }
 
-export function DeadlineBadge({ days }: { days: number }) {
+/** With `closesAt`, the last two days also show the time: "Encerra hoje às 08:00". */
+export function DeadlineBadge({ days, closesAt }: { days: number; closesAt?: string }) {
   if (days < 0) return <Badge variant="secondary">Encerrada</Badge>
   return (
     <Badge variant={days <= 3 ? "warning" : "outline"}>
-      <ClockIcon /> {days === 0 ? "Encerra hoje" : days === 1 ? "Encerra amanhã" : `Encerra em ${days} dias`}
+      <ClockIcon /> {closesAt && days <= 1 ? `Encerra ${formatDeadline(closesAt, days)}` : deadlineLabel(days)}
     </Badge>
   )
 }

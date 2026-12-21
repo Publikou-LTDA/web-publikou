@@ -6,11 +6,14 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { StatusBadge } from "@/components/app/page"
 import { CompatRing } from "@/components/opportunity/compat-ring"
+import { formatDeadline } from "@/lib/dates"
 import { compatibilityLabel, formatMoney, MODALITY_LABEL } from "@/lib/format"
 import type { Opportunity } from "@/types/api"
-import { benefitsOf, closedLabel, daysOf, dueText, percentOf, plural, reasonsOf, showsStatus } from "./utils"
+import { benefitsOf, closedLabel, daysOf, objectOf, percentOf, plural, reasonsOf, showsStatus } from "./utils"
 import { OriginLink } from "./origin-link"
 import { procurementUrl } from "@/lib/procurement-url"
+
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 type Actions = {
   onOpen: () => void
@@ -27,8 +30,9 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
   const days = daysOf(o)
   const urgent = days >= 0 && days <= 3
   const closed = closedLabel(o)
-  const reasons = reasonsOf(o)
   const benefit = benefitsOf(o)[0]
+  // The ME/EPP benefit already has its own badge above the title.
+  const reasons = reasonsOf(o).filter((r) => !benefit || !r.endsWith("ME/EPP"))
   const [pop, setPop] = useState(0)
   const stop = (fn: () => void) => (e: MouseEvent) => {
     e.stopPropagation()
@@ -36,7 +40,7 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
   }
   const facts: [ReactNode, string, string, boolean][] = [
     [<WalletIcon key="w" />, "Valor estimado", formatMoney(o.estimated_value), false],
-    [<ClockIcon key="c" />, "Prazo da proposta", closed ?? dueText(days), urgent],
+    [<ClockIcon key="c" />, days > 1 ? `Prazo · em ${days} dias` : "Prazo da proposta", closed ?? capital(formatDeadline(o.proposal_closes_at, days)), urgent],
     [<MapPinIcon key="m" />, "Local", `${o.city_name}/${o.state_code}`, false],
     [<LayersIcon key="l" />, "Itens compatíveis", plural(o.matched_item_count ?? o.items.length, "item", "itens"), false],
   ]
@@ -71,7 +75,12 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
               </span>
             )}
           </div>
-          <h3 className="mt-2.5 font-heading text-[19px] leading-snug font-semibold transition-colors group-hover:text-primary-ink">{o.procurement_object ?? o.description}</h3>
+          <h3 className="mt-2.5 font-heading text-[19px] leading-snug font-semibold transition-colors group-hover:text-primary-ink">
+            {/* A button, so the keyboard opens the details too; the click goes up to the card. */}
+            <button type="button" className="line-clamp-3 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/40">
+              {objectOf(o)}
+            </button>
+          </h3>
           <p className="mt-1 flex items-center gap-1.5 truncate text-sm text-muted-foreground">
             <LandmarkIcon className="size-3.5 shrink-0" />
             <span className="truncate">
@@ -79,13 +88,13 @@ export function OppCard({ o, onOpen, onInterested, onDiscard, onUndo, onParticip
             </span>
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            {reasons.slice(0, 2).map((r) => (
+            {reasons.slice(0, 3).map((r) => (
               <span key={r} className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-success-line bg-success-soft px-2.5 py-1 text-xs font-medium text-success">
                 <CheckIcon className="size-3 shrink-0" strokeWidth={3} />
                 <span className="truncate">{r}</span>
               </span>
             ))}
-            {reasons.length > 2 && <span className="text-xs font-medium text-muted-foreground">+{reasons.length - 2}</span>}
+            {reasons.length > 3 && <span className="text-xs font-medium text-muted-foreground">+{reasons.length - 3}</span>}
           </div>
         </div>
       </div>

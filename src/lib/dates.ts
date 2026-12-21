@@ -18,6 +18,19 @@ export const formatDate = (iso: string) => date.format(new Date(iso))
 export const formatShortDate = (iso: string) => shortDate.format(new Date(iso))
 /** "23/11" */
 export const formatShortDay = (iso: string) => short.format(new Date(iso))
+const weekdayDate = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" })
+
+/**
+ * Deadline with the time, because most procurements stop taking proposals in the morning: "hoje às 08:00",
+ * "amanhã às 09:00", "23/12 às 08:00". `days` comes from `daysUntil`.
+ */
+export function formatDeadline(iso: string, days: number) {
+  const day = days === 0 ? "hoje" : days === 1 ? "amanhã" : formatShortDay(iso)
+  return `${day} às ${time.format(new Date(iso))}`
+}
+/** "quinta-feira, 07/01/2027, às 07:00" */
+export const formatFullDeadline = (iso: string) => `${weekdayDate.format(new Date(iso))}, às ${time.format(new Date(iso))}`
+
 /** "23/11 07:18" */
 export const formatShortDateTime = (iso: string) => `${short.format(new Date(iso))} ${time.format(new Date(iso))}`
 
