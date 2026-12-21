@@ -37,7 +37,7 @@ export function FinalCta() {
 
   return (
     <section ref={ref} className="cta-timeline px-4 py-20">
-      <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 overflow-hidden rounded-[40px] bg-primary px-7 py-14 text-primary-foreground sm:px-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:py-20">
+      <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 overflow-hidden rounded-[40px] bg-cover px-7 py-14 text-cover-foreground sm:px-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:py-20">
         <motion.div style={desktop ? { y: ringsA } : vars({ "--y0": "-90px", "--y1": "90px" })} className="cta-move-phone absolute -top-48 -left-48 size-[560px]">
           <Rings className="inset-0 size-full" color="rgba(255,255,255,.14)" width={1.5} />
         </motion.div>
@@ -53,11 +53,11 @@ export function FinalCta() {
           ]}
         />
         <Reveal className="relative space-y-6">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-[13px] font-medium">
+          <span className="inline-flex items-center gap-2 rounded-full bg-cover-tile px-4 py-1.5 text-[13px] font-medium">
             <SparklesIcon className="size-3.5" /> Grátis para começar
           </span>
           <h2 className="font-heading text-[36px] leading-[1.05] font-semibold tracking-tight sm:text-[52px]">Sua próxima venda pode ter sido publicada hoje.</h2>
-          <p className="max-w-md text-lg text-primary-foreground/80">Cadastre a empresa em 3 minutos. A gente lê o PNCP todo dia e mostra o que combina com você.</p>
+          <p className="max-w-md text-lg text-cover-muted">Cadastre a empresa em 3 minutos. A gente lê o PNCP todo dia e mostra o que combina com você.</p>
           <div className="flex flex-wrap gap-3">
             <Button asChild size="xl" variant="white">
               <Link to="/criar-conta">
@@ -68,10 +68,10 @@ export function FinalCta() {
               <Link to="/entrar">Já tenho conta</Link>
             </Button>
           </div>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-primary-foreground/80">
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-cover-muted">
             {["Sem cartão de crédito", "Para MEI, ME e EPP", "CNPJ com letras aceito"].map((t) => (
               <li key={t} className="flex items-center gap-2">
-                <span className="grid size-5 place-items-center rounded-full bg-white/20">
+                <span className="grid size-5 place-items-center rounded-full bg-cover-tile">
                   <CheckIcon className="size-3" strokeWidth={3} />
                 </span>
                 {t}
@@ -91,7 +91,7 @@ export function FinalCta() {
               <motion.div
                 key={o.id}
                 style={desktop ? { rotate, x, y } : phoneFan[i]}
-                className="cta-move-phone absolute top-6 left-1/2 -ml-[105px] w-[210px] rounded-[26px] bg-white p-3.5 text-[#0b1220] shadow-lg sm:-ml-[135px] sm:w-[270px] sm:p-4"
+                className="cta-move-phone absolute top-6 left-1/2 -ml-[105px] w-[210px] rounded-[26px] bg-card p-3.5 text-card-foreground shadow-lg sm:-ml-[135px] sm:w-[270px] sm:p-4"
               >
                 {/* Phones: the card is too narrow for the ring and the deadline side by side, so the badges get their own row. */}
                 <div className="mb-2.5 flex flex-wrap items-center gap-1.5 sm:hidden">{badges}</div>
@@ -100,11 +100,11 @@ export function FinalCta() {
                   <div className="min-w-0 flex-1">
                     <div className="mb-1.5 hidden flex-wrap items-center gap-1.5 sm:flex">{badges}</div>
                     <p className="truncate text-sm font-semibold">{o.object}</p>
-                    <p className="truncate text-xs text-[#5b6678]">{o.buyer}</p>
+                    <p className="truncate text-xs text-muted-foreground">{o.buyer}</p>
                   </div>
                 </div>
-                <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl bg-[#f4f5f7] px-3 py-2 text-xs">
-                  <span className="min-w-0 truncate text-[#5b6678]">{MODALITY_LABEL[o.modality]}</span>
+                <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl bg-muted px-3 py-2 text-xs">
+                  <span className="min-w-0 truncate text-muted-foreground">{MODALITY_LABEL[o.modality]}</span>
                   <span className="num shrink-0 font-semibold">{formatMoney(o.value)}</span>
                 </div>
               </motion.div>

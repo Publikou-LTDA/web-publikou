@@ -19,10 +19,10 @@ export type Floater = {
 }
 
 const TONE: Record<ShapeTone, string> = {
-  line: "var(--primary-line)",
+  line: "var(--decor)",
   soft: "var(--primary-soft)",
   sky: "var(--sky-soft)",
-  skyLine: "var(--sky-line)",
+  skyLine: "var(--decor)",
   blue: "var(--primary)",
   mid: "var(--primary-mid)",
   white: "rgba(255,255,255,.22)",

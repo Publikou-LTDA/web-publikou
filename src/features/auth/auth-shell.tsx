@@ -45,7 +45,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
         ]}
       />
       <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE_OUT }} className="relative mb-7">
-        <Link to="/" aria-label="Publikou, página inicial" className="block rounded-full focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none">
+        <Link to="/" aria-label="Publikou, página inicial" className="block rounded-full focus-visible:ring-3 focus-visible:ring-ring/70 focus-visible:outline-none">
           <Logo height={28} />
         </Link>
       </motion.div>

@@ -22,6 +22,13 @@ export function compatibilityLabel(percent: number): string {
   return "Pouco compatível"
 }
 
+/** What to do with each band. The score measures the fit with the preferences, not the chance of winning. */
+export function compatibilityAdvice(percent: number): string {
+  if (percent >= 85) return "Combina bem com o que você vende. Vale ler o edital."
+  if (percent >= 65) return "Combina em parte. Confira os itens antes de decidir."
+  return "Combina pouco. Veja se algum item serve para você."
+}
+
 export function deadlineLabel(daysLeft: number): string {
   if (daysLeft < 0) return "Encerrada"
   if (daysLeft === 0) return "Encerra hoje"

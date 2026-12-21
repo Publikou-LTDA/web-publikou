@@ -34,8 +34,17 @@
   --color-sky-line: var(--sky-line);
   --color-sky-ink: var(--sky-ink);
   --color-deep: var(--deep);
-  /* Brand blue that stays the same in both themes, for blue blocks with white text. */
+  /* Brand blue that stays the same in both themes, for text on white. */
   --color-brand: #0073c1;
+  /*
+   * Covers: the one big blue region of a page, with white text, the same in both themes. The light blue (--primary) is only
+   * for what can be clicked, what is selected and the score, so a cover never competes with a button.
+   */
+  --color-cover: #00568f;
+  --color-cover-foreground: #ffffff;
+  --color-cover-muted: #cfe5f6;
+  --color-cover-tile: #17689f;
+  --color-line-strong: var(--line-strong);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-success-soft: var(--success-soft);
@@ -43,6 +52,7 @@
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-warning-line: var(--warning-line);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-soft: var(--destructive-soft);
   --shadow-xs: 0 1px 2px 0 rgb(16 24 40 / 0.06), 0 1px 3px 0 rgb(16 24 40 / 0.04);
   --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
@@ -102,11 +112,14 @@
   --popover-foreground: #0b1220;
   --muted: #eceff3;
   --muted-foreground: #4b5669;
-  --faint: #8590a3;
+  --faint: #667085;
   --accent: #e4e8ee;
   --accent-foreground: #0b1220;
   --border: #dce0e7;
-  --input: #cdd3dc;
+  /* outline of buttons, a step above the separators */
+  --line-strong: #b4bbc7;
+  /* outline of fields: 3:1 against the surfaces */
+  --input: #7f8897;
   --ring: #0073c1;
   /* brand · Azul Publikou + Céu */
   --primary: #0073c1;
@@ -114,6 +127,8 @@
   --primary-hover: #00609f;
   --primary-soft: #eef6fc;
   --primary-line: #d9ebf8;
+  /* background shapes: quieter than any border */
+  --decor: #d9ebf8;
   --primary-ink: #005c9c;
   --primary-mid: #7db8e5;
   --secondary: #eef6fc;
@@ -125,7 +140,7 @@
   --sky-ink: #0369a1;
   --deep: #00091a;
   /* states */
-  --success: #12a150;
+  --success: #0b7a3b;
   --success-foreground: #ffffff;
   --success-soft: #ecfdf3;
   --success-line: #c6f0d6;
@@ -133,6 +148,7 @@
   --warning-soft: #fffaeb;
   --warning-line: #fedf89;
   --destructive: #d92d20;
+  --destructive-foreground: #ffffff;
   --destructive-soft: #fef3f2;
   --chart-1: #0073c1;
   --chart-2: #38b4f5;
@@ -152,55 +168,58 @@
 .dark {
   color-scheme: dark;
   /* black and neutral grays */
-  --background: #18181b;
-  --foreground: #ededef;
-  --canvas: #111113;
-  --side: #111113;
-  --panel: #18181b;
-  --subtle: #202024;
+  --background: #141417;
+  --foreground: #f3f3f5;
+  --canvas: #0b0b0d;
+  --side: #0b0b0d;
+  --panel: #141417;
+  --subtle: #242429;
   --card: #1d1d21;
-  --card-foreground: #ededef;
-  --popover: #1d1d21;
-  --popover-foreground: #ededef;
-  --muted: #26262b;
-  --muted-foreground: #9d9da6;
-  --faint: #8e8e97;
-  --accent: #2c2c31;
-  --accent-foreground: #ededef;
-  --border: #2a2a2f;
-  --input: #35353b;
+  --card-foreground: #f3f3f5;
+  --popover: #242429;
+  --popover-foreground: #f3f3f5;
+  --muted: #2d2d33;
+  --muted-foreground: #b0b0ba;
+  --faint: #9b9ba6;
+  --accent: #37373e;
+  --accent-foreground: #f3f3f5;
+  --border: #33333a;
+  --line-strong: #4c4c55;
+  --input: #72727d;
   --ring: #4aa8ec;
   --primary: #4aa8ec;
   --primary-foreground: #04131f;
   --primary-hover: #66b6ef;
-  --primary-soft: #14263a;
-  --primary-line: #1e3a56;
-  --primary-ink: #8cc8f5;
-  --primary-mid: #2f6f9f;
-  --secondary: #14263a;
-  --secondary-foreground: #8cc8f5;
+  --primary-soft: #13304a;
+  --primary-line: #275a85;
+  --decor: #1b3650;
+  --primary-ink: #9ad0f8;
+  --primary-mid: #3f88bf;
+  --secondary: #13304a;
+  --secondary-foreground: #9ad0f8;
   --sky: #7dd0ff;
   --sky-foreground: #04131f;
-  --sky-soft: #13283a;
-  --sky-line: #1e3d55;
+  --sky-soft: #13304a;
+  --sky-line: #275a85;
   --sky-ink: #9fdcff;
-  --deep: #0b0b0d;
+  --deep: #060607;
   --success: #4ade80;
   --success-foreground: #052e16;
-  --success-soft: #13261a;
-  --success-line: #1f4a2c;
+  --success-soft: #12291b;
+  --success-line: #2a6b40;
   --warning: #fbbf24;
-  --warning-soft: #2a2210;
-  --warning-line: #4a3c16;
+  --warning-soft: #2c230f;
+  --warning-line: #6b5216;
   --destructive: #f87171;
-  --destructive-soft: #2c1515;
-  --sidebar: #111113;
-  --sidebar-foreground: #ededef;
+  --destructive-foreground: #2b0707;
+  --destructive-soft: #321717;
+  --sidebar: #0b0b0d;
+  --sidebar-foreground: #f3f3f5;
   --sidebar-primary: #4aa8ec;
   --sidebar-primary-foreground: #04131f;
   --sidebar-accent: #1d1d21;
-  --sidebar-accent-foreground: #ededef;
-  --sidebar-border: #2a2a2f;
+  --sidebar-accent-foreground: #f3f3f5;
+  --sidebar-border: #33333a;
   --sidebar-ring: #4aa8ec;
 }
 
@@ -218,6 +237,16 @@
   }
   h1, h2, h3 {
     text-wrap: balance;
+  }
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  input, textarea {
+    caret-color: var(--primary);
+  }
+  * {
+    scrollbar-color: var(--line-strong) transparent;
   }
   @media (prefers-reduced-motion: reduce) {
     html {

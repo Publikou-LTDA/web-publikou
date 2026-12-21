@@ -80,12 +80,12 @@ export function Account() {
 
   return (
     <div className="space-y-6">
-      <section ref={cover} className="relative overflow-hidden rounded-[30px] bg-deep text-white">
+      <section ref={cover} className="relative overflow-hidden rounded-[30px] bg-cover text-cover-foreground">
         <motion.div style={{ y: y1 }} className="absolute -top-40 -right-24 size-[520px]">
-          <Rings className="inset-0 size-full" color="rgba(125,184,229,.22)" width={1.5} />
+          <Rings className="inset-0 size-full" color="rgba(255,255,255,.14)" width={1.5} />
         </motion.div>
         <motion.div style={{ y: y2 }} className="absolute bottom-[-180px] -left-20 size-[360px]">
-          <Rings className="inset-0 size-full" color="rgba(125,184,229,.14)" />
+          <Rings className="inset-0 size-full" color="rgba(255,255,255,.12)" />
         </motion.div>
         <Floaters
           items={[
@@ -97,22 +97,22 @@ export function Account() {
         />
         <div className="relative flex flex-col gap-6 px-6 pt-16 pb-7 sm:flex-row sm:items-end sm:px-10 sm:pt-24 sm:pb-9">
           <motion.div initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.45, ease: EASE_OUT }} className="relative w-fit">
-            <Avatar name={user.full_name} className="size-24 text-3xl ring-4 ring-white/10 sm:size-28" tone="bg-primary text-primary-foreground" />
-            <span className="absolute right-1 bottom-1 grid size-7 place-items-center rounded-full bg-[#38b4f5] text-[#02233a] ring-4 ring-deep">{adm ? <ShieldCheckIcon className="size-3.5" /> : <BadgeCheckIcon className="size-3.5" />}</span>
+            <Avatar name={user.full_name} className="size-24 text-3xl ring-4 ring-cover-tile sm:size-28" tone="bg-white text-brand" />
+            <span className="absolute right-1 bottom-1 grid size-7 place-items-center rounded-full bg-sky text-sky-foreground ring-4 ring-cover">{adm ? <ShieldCheckIcon className="size-3.5" /> : <BadgeCheckIcon className="size-3.5" />}</span>
           </motion.div>
           <div className="min-w-0 flex-1 space-y-2">
             <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-[40px]">{user.full_name}</h1>
-            <p className="text-[#b3c6dc]">
+            <p className="text-cover-muted">
               {user.email}
               {user.phone ? ` · ${formatPhone(user.phone)}` : ""}
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
-              <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium">{adm ? "Administrador" : "Fornecedor"}</span>
-              <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium">Desde {formatShortDate(user.created_at)}</span>
-              <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium">{user.email_verified_at ? "E-mail confirmado" : "E-mail não confirmado"}</span>
+              <span className="rounded-full bg-cover-tile px-3 py-1 text-xs font-medium">{adm ? "Administrador" : "Fornecedor"}</span>
+              <span className="rounded-full bg-cover-tile px-3 py-1 text-xs font-medium">Desde {formatShortDate(user.created_at)}</span>
+              <span className="rounded-full bg-cover-tile px-3 py-1 text-xs font-medium">{user.email_verified_at ? "E-mail confirmado" : "E-mail não confirmado"}</span>
             </div>
           </div>
-          <button type="button" onClick={() => logoutAction()} className="press inline-flex h-10 w-fit items-center gap-2 rounded-full bg-white/10 px-5 text-sm font-semibold hover:bg-white/15">
+          <button type="button" onClick={() => logoutAction()} className="press inline-flex h-10 w-fit items-center gap-2 rounded-full bg-cover-tile px-5 text-sm font-semibold hover:bg-white hover:text-brand">
             <LogOutIcon className="size-4" /> Sair
           </button>
         </div>
@@ -158,27 +158,27 @@ export function Account() {
         {/* Planos pagos ainda não lançados: o cartão do plano não aparece. */}
         {PAID_PLANS && (
         <div className="lg:col-span-5">
-          <div className="relative h-full min-h-[260px] overflow-hidden rounded-[26px] bg-primary p-6 text-white shadow-md">
+          <div className="relative h-full min-h-[260px] overflow-hidden rounded-[26px] bg-cover p-6 text-cover-foreground shadow-md">
             <Rings className="-right-20 -bottom-24 size-[300px]" color="rgba(255,255,255,.16)" />
             <div className="relative flex h-full flex-col">
               <div className="flex items-center justify-between">
                 <img src="/brand/publikou-simbolo-branco.svg" alt="" className="h-[26px]" />
-                <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">{auto ? "Busca automática" : "Busca manual"}</span>
+                <span className="rounded-full bg-cover-tile px-3 py-1 text-xs font-semibold">{auto ? "Busca automática" : "Busca manual"}</span>
               </div>
-              <p className="mt-8 text-sm text-white/70">Seu plano</p>
+              <p className="mt-8 text-sm text-cover-muted">Seu plano</p>
               <p className="font-heading text-4xl font-semibold">{plan.name}</p>
-              <p className="text-white/80">{priceLabel(plan)}</p>
+              <p className="text-cover-muted">{priceLabel(plan)}</p>
               <div className="mt-auto pt-6">
                 <div className="flex justify-between text-sm">
-                  <span className="text-white/70">Empresas</span>
+                  <span className="text-cover-muted">Empresas</span>
                   <span className="num font-semibold">
                     {count} de {limit == null ? "∞" : limit}
                   </span>
                 </div>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20">
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-cover-tile">
                   <div className="h-full origin-left rounded-full bg-white" style={{ transform: `scaleX(${limit ? Math.min(1, count / limit) : 0.2})` }} />
                 </div>
-                <Link to="/plano" className="press mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-[#005c9c]">
+                <Link to="/plano" className="press mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-brand">
                   Ver planos <ArrowRightIcon className="size-4" />
                 </Link>
               </div>

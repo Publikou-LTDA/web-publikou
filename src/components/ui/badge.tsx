@@ -10,14 +10,13 @@ const badgeVariants = cva(
       variant: {
         default: "bg-primary text-primary-foreground",
         secondary: "bg-muted text-muted-foreground",
-        outline: "border-border bg-background text-foreground",
+        outline: "border-line-strong text-foreground",
         blue: "border-primary-line bg-primary-soft text-primary-ink",
         sky: "border-sky-line bg-sky-soft text-sky-ink",
-        orange: "border-sky-line bg-sky-soft text-sky-ink",
         success: "border-success-line bg-success-soft text-success",
         warning: "border-warning-line bg-warning-soft text-warning",
-        destructive: "bg-destructive-soft text-destructive",
-        onBrand: "bg-white/15 text-white",
+        destructive: "border-destructive/40 bg-destructive-soft text-destructive",
+        onBrand: "bg-cover-tile text-cover-foreground",
       },
     },
     defaultVariants: {

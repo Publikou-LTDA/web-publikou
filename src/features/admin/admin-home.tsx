@@ -163,7 +163,7 @@ export function AdminHome() {
             <motion.div key={j.job} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05, duration: 0.35, ease: EASE_OUT }}>
               <Card className="flex h-full flex-col">
                 <div className="flex flex-1 items-start gap-3 p-5">
-                  <IconDot icon={j.icon} className="size-10" tone={j.danger ? "bg-destructive-soft text-destructive" : "bg-primary-soft text-primary"} />
+                  <IconDot icon={j.icon} className="size-10" />
                   <div className="min-w-0 flex-1">
                     <p className="font-mono text-sm font-semibold">{j.job}</p>
                     <p className="mt-0.5 text-sm text-muted-foreground">{j.text}</p>
