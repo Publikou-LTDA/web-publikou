@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { ChevronDownIcon, ChevronRightIcon, LayersIcon, PackageIcon, PlusIcon, RotateCwIcon, SearchIcon, WrenchIcon } from "lucide-react"
 import { cn } from "cn"
@@ -29,6 +29,14 @@ function without<T>(record: Record<string, T>, id: string) {
 export function ProductsPicker({ form, update }: Props) {
   const [type, setType] = useState<ItemType>("material")
   const [group, setGroup] = useState<string | null>(null)
+  const columns = useRef<HTMLDivElement>(null)
+
+  function pickGroup(id: string) {
+    setGroup(id)
+    // On phones the columns sit side by side: go to the categories. On wide screens there is nothing to scroll.
+    const next = columns.current?.children[1] as HTMLElement | undefined
+    if (next) columns.current?.scrollTo({ left: next.offsetLeft - columns.current.offsetLeft })
+  }
 
   function toggleClass(c: PickClass) {
     if (form.classes[c.id]) update({ classes: without(form.classes, c.id) })
@@ -62,8 +70,8 @@ export function ProductsPicker({ form, update }: Props) {
         />
         <CatalogSearch type={type} form={form} onItem={toggleItem} onClass={toggleClass} onKeyword={addKeyword} />
       </div>
-      <div className="-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-1 sm:mx-0 sm:grid sm:h-[420px] sm:grid-cols-[220px_minmax(0,1fr)_260px] sm:overflow-visible sm:px-0 sm:pb-0">
-        <Groups type={type} current={group} onPick={setGroup} form={form} />
+      <div ref={columns} className="-mx-1 flex snap-x motion-safe:scroll-smooth snap-mandatory gap-3 overflow-x-auto px-1 pb-1 sm:mx-0 sm:grid sm:h-[420px] sm:grid-cols-[220px_minmax(0,1fr)_260px] sm:overflow-visible sm:px-0 sm:pb-0">
+        <Groups type={type} current={group} onPick={pickGroup} form={form} />
         <Classes type={type} groupId={group} form={form} onClass={toggleClass} onItem={toggleItem} />
         <Picked form={form} update={update} onKeyword={addKeyword} />
       </div>
@@ -147,7 +155,7 @@ function Classes({ type, groupId, form, onClass, onItem }: { type: ItemType; gro
           <div className="grid h-full place-items-center p-6 text-center text-sm text-faint">
             <span>
               <LayersIcon className="mx-auto mb-2 size-6" />
-              Escolha uma área ao lado para ver as categorias.
+              Escolha uma área para ver as categorias.
             </span>
           </div>
         ) : classes.error ? (
@@ -278,18 +286,18 @@ function CatalogSearch({ type, form, onItem, onClass, onKeyword }: { type: ItemT
               <p className="p-3 text-sm text-muted-foreground">Buscando…</p>
             ) : results.length ? (
               results.map((i, idx) => (
-                <div key={i.id_catalog_item} role="option" aria-selected={idx === active} onMouseEnter={() => setActive(idx)} className={cn("flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm", idx === active && "bg-primary-soft")}>
+                <div key={i.id_catalog_item} role="option" aria-selected={idx === active} onMouseEnter={() => setActive(idx)} className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl px-2.5 py-2 text-sm sm:flex-nowrap", idx === active && "bg-primary-soft")}>
                   <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">{i.type === "service" ? <WrenchIcon className="size-3.5" /> : <PackageIcon className="size-3.5" />}</span>
-                  <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(i)} className="min-w-0 flex-1 text-left">
+                  <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(i)} className="min-w-0 basis-[calc(100%-2.75rem)] text-left sm:flex-1 sm:basis-0">
                     <span className="block truncate font-semibold">{catalogName(i.name)}</span>
                     <span className="block truncate text-xs text-muted-foreground">
                       {TYPE_LABEL[i.type]} · {catalogName(i.group_name)} › {catalogName(i.class_name)}
                     </span>
                   </button>
-                  <ToggleChip on={!!form.items[i.id_catalog_item]} onClick={() => pick(i)} className="h-7 text-xs">
+                  <ToggleChip on={!!form.items[i.id_catalog_item]} onClick={() => pick(i)} className="ml-11 h-7 text-xs sm:ml-0">
                     Item
                   </ToggleChip>
-                  <ToggleChip on={!!form.classes[i.id_catalog_class]} onClick={() => onClass({ id: i.id_catalog_class, name: i.class_name, type: i.type, group: i.id_catalog_group })} className="hidden h-7 text-xs sm:inline-flex">
+                  <ToggleChip on={!!form.classes[i.id_catalog_class]} onClick={() => onClass({ id: i.id_catalog_class, name: i.class_name, type: i.type, group: i.id_catalog_group })} className="h-7 text-xs">
                     Categoria
                   </ToggleChip>
                 </div>
@@ -342,7 +350,7 @@ function Picked({ form, update, onKeyword }: { form: PreferencesForm; update: (p
                 </Chip>
               ))}
               {form.keywords.map((k) => (
-                <Chip key={`k${k}`} kind="Palavra" onRemove={() => update({ keywords: form.keywords.filter((x) => x !== k) })}>
+                <Chip key={`k${k}`} kind="Palavra-chave" onRemove={() => update({ keywords: form.keywords.filter((x) => x !== k) })}>
                   {k}
                 </Chip>
               ))}

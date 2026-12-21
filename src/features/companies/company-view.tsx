@@ -11,7 +11,8 @@ import { Rings } from "@/components/decor/rings"
 import { CompatRing } from "@/components/opportunity/compat-ring"
 import { supplierName, useApp } from "@/features/app/app-provider"
 import { UsageCard } from "@/features/app/usage-mini"
-import { daysUntil, formatDate } from "@/lib/dates"
+import { daysOf, objectOf, plural } from "@/features/opportunities/utils"
+import { formatDate } from "@/lib/dates"
 import { catalogName, COMPANY_SIZE_LABEL, formatMoney, formatTaxId, MODALITY_LABEL, properName, scoreToPercent } from "@/lib/format"
 import type { PreferencesRes, Supplier } from "@/types/api"
 import { usePreferences, useTopOpportunities } from "./data"
@@ -36,7 +37,7 @@ function Interests({ supplier, prefs, onEdit }: { supplier: Supplier; prefs: Pre
         <CardHead
           band
           title="Produtos e serviços"
-          description="Item é mais preciso. Classe pega tudo da categoria."
+          description="Item é mais preciso. Categoria traz tudo o que está dentro dela."
           action={
             <Button size="sm" variant="outline" onClick={onEdit}>
               <PencilIcon /> Editar
@@ -50,19 +51,19 @@ function Interests({ supplier, prefs, onEdit }: { supplier: Supplier; prefs: Pre
             </Chip>
           ))}
           {classIds.map((id) => (
-            <Chip key={`c${id}`} kind="Classe">
-              {catalogName(classes.get(id) ?? "Classe")}
+            <Chip key={`c${id}`} kind="Categoria">
+              {catalogName(classes.get(id) ?? "Categoria")}
             </Chip>
           ))}
           {keywords.map((k) => (
-            <Chip key={`t${k}`} kind="Termo">
+            <Chip key={`t${k}`} kind="Palavra-chave">
               {k}
             </Chip>
           ))}
         </div>
         <CardFoot>
           <span className="text-xs text-muted-foreground">
-            {itemIds.length} itens · {classIds.length} classes · {keywords.length} termos
+            {[plural(itemIds.length, "item", "itens"), plural(classIds.length, "categoria", "categorias"), plural(keywords.length, "palavra-chave", "palavras-chave")].join(" · ")}
           </span>
         </CardFoot>
       </Card>
@@ -71,7 +72,7 @@ function Interests({ supplier, prefs, onEdit }: { supplier: Supplier; prefs: Pre
         <div className="flex flex-wrap gap-1.5 p-5">
           {locations.length ? (
             locations.map((l, i) => (
-              <Chip key={i} kind={l.id_city ? "Cidade" : "UF"}>
+              <Chip key={i} kind={l.id_city ? "Cidade" : "Estado"}>
                 {l.city_name ? `${properName(l.city_name)}/${l.state_code}` : `${l.state_code} inteiro`}
               </Chip>
             ))
@@ -128,11 +129,11 @@ function Interests({ supplier, prefs, onEdit }: { supplier: Supplier; prefs: Pre
                 <button type="button" onClick={() => navigate(`/empresas/${supplier.id_supplier}/oportunidades?abrir=${o.id_opportunity_match}`)} className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-subtle">
                   <CompatRing percent={scoreToPercent(o.score)} size={38} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold">{o.procurement_object ?? o.description}</span>
+                    <span className="block truncate text-sm font-semibold">{objectOf(o)}</span>
                     <span className="block truncate text-xs text-muted-foreground">{o.buyer_name}</span>
                   </span>
                   <span className="hidden sm:block">
-                    <DeadlineBadge days={daysUntil(o.proposal_closes_at)} />
+                    <DeadlineBadge days={daysOf(o)} closesAt={o.proposal_closes_at} />
                   </span>
                 </button>
               </li>

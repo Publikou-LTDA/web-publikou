@@ -15,6 +15,7 @@ import { invalidate } from "@/hooks/use-remote"
 import { InternalError, internalGet } from "@/lib/internal"
 import type { Paginated, Supplier } from "@/types/api"
 import { savePreferencesAction } from "./actions"
+import { clearDraft, readDraft, saveDraft } from "./draft"
 import { EMPTY_FORM, pickedCount, toRequest, type PreferencesForm } from "./form"
 import { onboardingMessage } from "./messages"
 import { ProductsPicker } from "./products-picker"
@@ -66,8 +67,10 @@ export function Onboarding() {
             (e) => e instanceof InternalError && e.status === 404
           )
           if (missing && alive) {
+            const draft = readDraft(s.id_supplier)
             setSupplier(s)
-            setStep({ index: 1, dir: 1 })
+            if (draft) setForm(draft.form)
+            setStep({ index: draft && pickedCount(draft.form) ? draft.step : 1, dir: 1 })
             break
           }
         }
@@ -82,6 +85,10 @@ export function Onboarding() {
     }
   }, [])
 
+  useEffect(() => {
+    if (supplier && !resuming) saveDraft(supplier.id_supplier, { form, step: step.index })
+  }, [supplier, resuming, form, step.index])
+
   const update = useCallback((patch: Partial<PreferencesForm>) => setForm((f) => ({ ...f, ...patch })), [])
   const goTo = (index: number) => setStep((s) => ({ index, dir: index > s.index ? 1 : -1 }))
   const current = STEPS[step.index]
@@ -92,7 +99,10 @@ export function Onboarding() {
     startSaving(async () => {
       let res = await savePreferencesAction(supplier.id_supplier, toRequest(form), "POST")
       if (!res.ok && res.code === "error.preferences_already_registered") res = await savePreferencesAction(supplier.id_supplier, toRequest(form), "PUT")
-      if (res.ok) setWelcome(readFirstName())
+      if (res.ok) {
+        clearDraft(supplier.id_supplier)
+        setWelcome(readFirstName())
+      }
       else if (res.code === "unauthorized") navigate(`/entrar?sessao=expirada&voltar=/empresas/nova`)
       else setSaveError(onboardingMessage(res.code))
     })
